@@ -14,6 +14,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 import accelerator
+import carrier_match
 import halves
 import interarea
 import rolling
@@ -695,6 +696,7 @@ def ranked(table, audio=None, lookup=None):
         if panel is not None and alt is not None:
             stats.update(overtone_margin=float(panel[peak]-panel[alt]),
                          overtone_deficit=float(panel.max()-panel[peak]))
+            stats.update(carrier_match.confirm(table,lookup,peak,stats))
     if optical_shift is not None:
         stats['local_fit_shift_s'] = float(optical_shift[peak])
     if spatial is not None:

@@ -425,6 +425,12 @@ function audit(result) {
     item('Comparison','Distant Nordic station');
     box.append(make('p','Rapid fluctuations can move in opposite directions across the Nordic grid. This model checks that pattern at half-second intervals. The score gaps below compare Nordic candidates, with a separate check for the size of the full search.'));
   }
+  if(s.carrier_support!=null) {
+    item('Regional hum check',best.regional_carrier_check?'Supports this interval':'No extra support');
+    item('Regional score after search penalty',s.carrier_support.toFixed(2));
+    item('Regional score gap',s.carrier_gap.toFixed(2));
+    box.append(make('p','This additional check uses simultaneous grid measurements from mainland Europe to model how hum can vary between sites. Two noise settings must favor the same time. The scores use the same recording and are not probabilities.'));
+  }
   item('Curve correlation',s.correlation.toFixed(3));
   item('Change correlation',s.changes.toFixed(3));
   if(s.shape_budget!=null) {

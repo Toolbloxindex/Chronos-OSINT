@@ -77,6 +77,29 @@ def queries(measured):
     return out, cc
 
 
+def carrier_supported(match):
+    """Two regional phase fits and the original search select one interval.
+
+    The models use related data. Require a clear, stable carrier, support
+    from the broader spectrum, and both slopes and levels to match. The
+    regional score is already penalized for the number of eligible starts.
+    """
+    s = match['stats']
+    p = match['plan']
+    info = p.trace.info
+    return bool(match['grid']=='de' and p.rate==1 and p.trace.kind=='audio'
+                and s.get('carrier_support',0.)>=7. and s.get('carrier_gap',0.)>=4.
+                and s.get('carrier_deficit',99.)<=.01 and s.get('carrier_noise',99.)<=4.
+                and abs(s.get('clock_bias_mhz',99.))<=4. and abs(s['bias'])<=5.
+                and abs(s.get('phase_shift_s',99.))<1.4
+                and s.get('phase_deficit',99.)<=.5 and s.get('overtone_deficit',99.)<=.5
+                and s.get('overtone_margin',0.)>=15. and s.get('phase_margin',0.)>=.20
+                and s.get('frequency_margin',-99.)>=-np.log(1.5)
+                and s['correlation']>=.97 and s['changes']>=.75 and min(s['halves'])>=.90
+                and .80<=s['gain']<=1.2 and s['fit']<=1.5 and s['variation']>=2.
+                and info.get('db',0.)>=5. and info.get('coherence',0.)>=.25)
+
+
 def checks(match):
     p, s = match['plan'], match['stats']
     stream = p.trace
@@ -155,12 +178,13 @@ def checks(match):
                 reasons.append(FIT)
         else:
             threshold, spread = (1.30, 1.78) if n < 80 else (1.18, 1.7)
+            regional_mic = carrier_supported(match)
             if n < 30:
                 reasons.append(SHORT)
             if (abs(s.get('phase_shift_s', 0)) >= 1.59 and
                     abs(s.get('phase_loss', 0)) > 2*n):
                 reasons.append(UNSTABLE)
-            if n < 80 and s.get('frequency_margin', 1.) < .18:
+            if n < 80 and s.get('frequency_margin', 1.) < .18 and not regional_mic:
                 # Direct carrier fitting can lock onto a harmonic at the
                 # wrong time. On a short excerpt it must also beat its
                 # runner-up on the measured frequency changes alone by
@@ -188,6 +212,10 @@ def checks(match):
                                      if n < 80 else (1., 1.40))
                 threshold = max(threshold, min_gap)
                 spread = max(spread, min_tail)
+            if regional_mic:
+                # The two meter fits have their own distinct-time margins.
+                # Retain minimum separation on the original ranking too.
+                threshold, spread = .5, 1.2
             if (s['correlation'] < .82 or s['changes'] < .35 or s['fit'] > 11
                     or min(s['halves']) < .30):
                 reasons.append(FIT)
@@ -281,6 +309,62 @@ def same(a, b):
     return a['grid'] == b['grid'] and abs(a['start']-b['start']) <= 5
 
 
+PAIR_FRACTION = .85
+
+
+def paired_support(a, v, joint=None):
+    """Limited support for a marginal microphone match from an optical search.
+
+    Both sensors see one electrical process. Agreement on a smooth ramp is
+    cheap, especially for a short clip. Require agreement on fluctuations,
+    a stable high-contrast lamp, a wide panel of microphone harmonics and
+    two separate full-archive searches. The blend can only veto a conflict.
+    """
+    pa, pv = a['plan'], v['plan']
+    mic, cam = pa.trace, pv.trace
+    sa, sv = a['stats'], v['stats']
+    if (pa.rate != 1 or pv.rate != 1 or mic.relative or cam.relative
+            or mic.kind != 'audio' or cam.kind != 'video'
+            or mic.spectrum is None or cam.optical is None or cam.info.get('moving')
+            or a['grid'] != v['grid'] or abs(a['start']-v['start']) > 2
+            or a['reasons'] != [OTHER] or set(v['reasons'])-{OTHER, MULTISCALE}
+            or joint and (not same(joint, a) or not same(joint, v))):
+        return False
+    if (min(mic.quality, cam.quality) < .6 or mic.info.get('coherence',0.) < .25
+            or mic.info.get('db',0.) < 5 or cam.info.get('coherence',0.) < .8
+            or cam.info.get('db',0.) < 16 or len(mic.info.get('harmonics',[])) < 3):
+        return False
+    for m in (a, v):
+        s = m['stats']
+        if (s['separation'] < PAIR_FRACTION*m['required']
+                or s['tail_gap'] < PAIR_FRACTION*m['required_tail']
+                or s['correlation'] < .97 or s['changes'] < .8 or s['fit'] > 1.5
+                or min(s['halves']) < .92 or not .8 < s['gain'] < 1.25
+                or abs(s['bias']) > 4 or s['variation'] < 2):
+            return False
+    if (sa.get('frequency_margin',0.) < .5 or sa.get('phase_margin',0.) < .25
+            or sa.get('phase_deficit',99.) > .5 or abs(sa.get('clock_bias_mhz',99.)) > 4
+            or sa.get('overtone_deficit',99.) > .5
+            or sa.get('overtone_margin',0.) < mic.seconds):
+        return False
+    if MULTISCALE in v['reasons']:
+        # A geographically separated meter can disagree at high frequency.
+        # Limit the exception to the grid used for the regional model.
+        if (v['grid'] != 'de' or sv.get('detail_margin',-1.) < -.2
+                or sv.get('slow_margin',0.) < .15 or sv.get('regional_margin',0.) < 3.
+                or sv.get('regional_support',0.) < np.log(max(v['count'],1))+10):
+            return False
+    span = agreement(mic, cam)
+    if not span:
+        return False
+    start, end, x, y, cc, offset = span
+    if end-start < 45 or cc < .95 or offset > 3:
+        return False
+    u, w = [(z-ndi.gaussian_filter1d(z,30))[35:-35:5] for z in (x,y)]
+    return bool(corr(u,w) >= .8 and corr(np.diff(u),np.diff(w)) >= .6
+                and np.std(u-w) < 1.)
+
+
 def evaluate(tables, kinds=None):
     """Return one decision plus independent audit results for the streams.
 
@@ -347,8 +431,9 @@ def evaluate(tables, kinds=None):
     # Both channels can prefer the *same* wrong interval if it tracks a
     # similar load ramp. They share the underlying signal. Give agreement
     # limited credit only if at least one stream is close to passing alone.
-    # For 1 Hz records the same load ramp can fool both channels. The
-    # limited credit was studied only for the high-rate optical signature.
+    if (corroboration and not conflict and not v['accepted']
+            and paired_support(a, v, joint)):
+        a.update(accepted=True, corroborated=True, support_fraction=PAIR_FRACTION, reasons=[])
     if corroboration and not conflict and a['plan'].rate >= 1 and v['plan'].rate > 1:
         for m in (a, v):
             s = m['stats']

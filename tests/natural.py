@@ -21,19 +21,24 @@ import verdict
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'research'
 GROUPS = ('commons', 'vision', 'vigo', 'pilot', 'boots', 'visiondev', 'motiondev',
-          'handheld', 'outdoor')
+          'handheld', 'outdoor', 'everyday', 'visionextra')
 MODES = ('audio', 'video', 'auto')
 COUNTS = dict(vision=8, commons=9, vigo=7, pilot=1, boots=1,
-              visiondev=6, motiondev=5, handheld=14, outdoor=4)
+              visiondev=3, visionextra=3, motiondev=5, handheld=14, outdoor=4, everyday=24)
 
 
 def files(group):
     measurements = CACHE/'measurements'
     if group == 'commons':
         paths = [p for p in measurements.glob('*.npz') if p.stem.isdigit()]
-    elif group in ('vision','visiondev'):
-        folder = 'vision' if group == 'vision' else 'vision-dev'
-        paths = list((CACHE/folder).glob('D??.npz'))
+    elif group == 'everyday':
+        paths = list((CACHE/group).glob('*.npz'))
+    elif group == 'vision':
+        paths = list((CACHE/group).glob('D??.npz'))
+    elif group in ('visiondev','visionextra'):
+        # Chosen before any measurement of the three additional validation phones.
+        ids = ('D09','D22','D33') if group=='visiondev' else ('D11','D14','D17')
+        paths = [CACHE/'vision-dev'/(k+'.npz') for k in ids]
     elif group in ('motiondev','handheld','outdoor'):
         from fetch_advio import DEVELOPMENT, INDOOR, OUTDOOR
         ids = {'motiondev': DEVELOPMENT, 'handheld': INDOOR, 'outdoor': OUTDOOR}[group]

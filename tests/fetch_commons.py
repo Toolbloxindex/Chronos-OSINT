@@ -19,8 +19,8 @@ import collect
 SOURCES = json.loads(Path(__file__).with_name('commons.json').read_text())
 
 
-def fetch(key, folder):
-    item = SOURCES[key]
+def fetch(key, folder, sources=SOURCES):
+    item = sources[key]
     folder.mkdir(exist_ok=True, parents=True)
     if collect.current(folder/(key + '.npz')):
         return False
@@ -45,9 +45,12 @@ def fetch(key, folder):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--folder', type=Path, default=Path('research/measurements'))
+    parser.add_argument('--folder', type=Path)
+    parser.add_argument('--everyday', action='store_true',help='Use the second, single-uploader cohort.')
     parser.add_argument('ids', nargs='*')
     args = parser.parse_args()
-    for key in args.ids or SOURCES:
-        if fetch(key, args.folder):
-            time.sleep(4)
+    folder = args.folder or Path('research/everyday' if args.everyday else 'research/measurements')
+    source = json.loads(Path(__file__).with_name('everyday.json').read_text()) if args.everyday else SOURCES
+    for key in args.ids or source:
+        if fetch(key, folder, source):
+            time.sleep(65)

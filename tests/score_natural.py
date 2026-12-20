@@ -39,7 +39,12 @@ def label(row):
     if group == 'commons':
         region, day, device, note = COMMONS[key]
         source = 'Author date'
-    elif group in ('vision','visiondev'):
+    elif group == 'everyday':
+        items = json.loads(Path(__file__).with_name('everyday.json').read_text())
+        r = items[key]
+        region,day,device,note = 'de',r['date'],r['device'],r['note']
+        source = 'Author date, Commons device category, '+r['stratum']+' group'
+    elif group in ('vision','visiondev','visionextra'):
         from fetch_vision import MODELS, DEVICES_DEV
         folder = 'vision' if group == 'vision' else 'vision-dev'
         with (natural.CACHE/folder/(key+'.csv')).open(encoding='utf-8-sig',errors='replace') as f:
