@@ -125,6 +125,8 @@ def compact(match, offset, curves=False, clock=None):
         row['gap_reduction_pct'] = int(round(100*(1.-factor)))
     if 'carrier_support' in s:
         row['regional_carrier_check'] = verdict.carrier_supported(match)
+    if 'initial_gap' in s:
+        row['multiline_check'] = verdict.multiline_supported(match)
     if curves:
         step = max(1, int(np.ceil(len(p.values)/900)))
         row.update(

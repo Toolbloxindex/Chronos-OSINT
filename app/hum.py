@@ -342,6 +342,82 @@ def noise_tracking(audio, hz, y, seed):
     return measured, v, orders, idx
 
 
+def distinct_lines(observed):
+    """Count coherent frequencies, collapsing duplicate channel copies."""
+    if observed is None:
+        return 0
+    _, z, k, power, _ = observed
+    strength = (10*len(z))*abs(z.mean(0))**2/np.maximum(power,1.e-6)
+    return int(np.unique(k[strength>16.]).size)
+
+
+def line_support(spectrum):
+    """Coherent energy on distinct orders. Multiple channels count once.
+
+    Divide the squared coherent average by mean power before averaging.
+    The scale is the number of short-time samples. These are strength
+    measures for comparing fits, not independent observations or p-values.
+    """
+    if spectrum is None:
+        return (0., 0., 0, 0)
+    _, z, k, power, _ = spectrum
+    channels = int((k == k[0]).sum())
+    ratio = (10*len(z))*abs(z.mean(0))**2/np.maximum(power, 1.e-6)
+    ratio = ratio.reshape(-1,channels).max(1)
+    score = np.maximum(0.,ratio-10.)
+    return (float(score.sum()), float(score.sum()-score.max()),
+            int((ratio[1:16:2]>16.).sum()), int((ratio[:16]>16.).sum()))
+
+
+def reacquire(audio, original, v, h, db, snr, order):
+    """Try one other pitch before lookup if a steady tone dominates.
+
+    A mechanical or electronic whine can capture the strongest line while
+    several quieter harmonics follow a different clock. Exclude that line
+    and fit the remaining even orders. Replace the first trajectory only
+    when several distinct lines cohere better, even after discounting the
+    strongest. Neither proposal has seen a reference.
+    """
+    n = original.seconds
+    level = abs(original.y.mean())
+    nearly_fixed = original.y.std()<1.6
+    mass, rest, even, _ = line_support(original.spectrum)
+    if not nearly_fixed and level<=40. and even>=2:
+        return None
+    lead = original.info['harmonic']
+    take = order[(h[order]%2==0)&(h[order]!=lead)&(db[order]>1.5)][:6]
+    hs = h[take]
+    if len(np.unique(hs))<2:
+        return None
+    y, residual, _ = refine(v[:,take], hs, snr[take], track(v[:,take],hs,snr[take]))
+    strength, profile = evidence(v[:,take],residual)
+    result = noise_tracking(audio,50,y[:n*10],np.unique(hs))
+    if result is None:
+        return None
+    measured, full, orders, idx = result
+    if abs(measured.mean())>175 or not 1.6<measured.std()<39:
+        return None
+    spectrum = confirmation(measured,full,orders)
+    energy, other, count, _ = line_support(spectrum)
+    if (count < 3 or count <= even or energy < 105. or other < max(50.,1.35*rest)
+            or not (nearly_fixed or level>max(40.,2*abs(measured.mean()))
+                    or even<2 and (energy>1.3*mass or other>3.*rest))):
+        return None
+    line = float(db[take].max())
+    coherent = float(np.median(strength))
+    quality = np.clip((line-1)/11,0,1)**.7*.58 + min(1.,np.sqrt(coherent)*2.4)*.42
+    if quality<.38:
+        return None
+    info = dict(method='Multiline hum recovery', db=rounded(line), coherence=rounded(coherent,4),
+                harmonic=int(hs[0]), line_hz=int(50*hs[0]), channels=original.info['channels'],
+                excluded_seed_hz=int(50*lead), checked_harmonics=int(orders[-1]),
+                supported_harmonics=distinct_lines(spectrum),
+                harmonics=np.unique(orders[idx]).astype(int).tolist())
+    return Trace('audio',measured,info,profile[:n*10].reshape(n,10).mean(1),quality,
+                 phasors=confirmation(measured,full[:,idx],orders[idx]),spectrum=spectrum,
+                 notes=[f'A competing tone near {50*lead} Hz was left out of the initial fit.'])
+
+
 def estimate(audio, hz=50, select=True):
     if len(audio) < 8*FS:
         raise WeakSignal('Use at least eight seconds of continuous audio.')
@@ -351,6 +427,7 @@ def estimate(audio, hz=50, select=True):
     full_v, full_h, carrier = phasors(audio, hz, 16, True)
     v, h = full_v[:, :16*channels], full_h[:16*channels]
     db, snr, order = rank_lines(v, h, hz)
+    candidates = v, h, db, snr, order
     j, energy, observation = carrier
     direct = direct_carrier(observation, h[j], energy)
     if direct is not None and db[j] > 12:
@@ -439,6 +516,8 @@ def estimate(audio, hz=50, select=True):
                             harmonics=np.unique(h).astype(int).tolist(),
                             checked_harmonics=int(orders[-1]))
     aux = confirmation(y[:n*10], v[:n*10], h) if n <= 240 else None
+    if sigma>=1 and aux is not None:
+        info['supported_harmonics'] = distinct_lines(spectrum if spectrum is not None else aux)
     if (hz == 50 and sigma >= 1 and 28 <= n <= 100 and channels <= 4
             and quality >= .28 and acoustic.MODEL.is_file()):
         # Refine only the trajectory used to generate proposals. Leave the
@@ -449,8 +528,13 @@ def estimate(audio, hz=50, select=True):
         if result is not None:
             y, correction = result
             info.update(acoustic_correction_mhz=rounded(correction, 4))
-    return Trace('audio', y[:n*10], info, per_sec, quality, sigma=sigma, notes=notes,
-                 phasors=aux, spectrum=spectrum)
+    result = Trace('audio', y[:n*10], info, per_sec, quality, sigma=sigma, notes=notes,
+                   phasors=aux, spectrum=spectrum)
+    if hz==50 and 28<=n<=120 and channels<=4 and sigma>=1 and quality>=.18:
+        other = reacquire(audio,result,*candidates)
+        if other is not None:
+            return other
+    return result
 
 
 def confirmation(frequency, v, harmonic):

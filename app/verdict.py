@@ -14,6 +14,7 @@ from retrieve import combined
 from traces import Trace, corr, rounded
 
 WEAK = 'There is too little consistent electrical signal in this excerpt.'
+ONE_LINE = 'A second supporting tone is missing. In a short recording, a motor can mimic electrical hum.'
 FLAT = 'The frequency changes too little to identify a recording time.'
 REPEATS = 'This short pattern can repeat at other times. Try a longer continuous excerpt.'
 SHORT = 'This excerpt is too short to separate similar grid patterns.'
@@ -100,6 +101,38 @@ def carrier_supported(match):
                 and info.get('db',0.)>=5. and info.get('coherence',0.)>=.25)
 
 
+def multiline_supported(match):
+    """Require the same initial and final interval and several strong lines.
+
+    On both rankings, require at least log(2) separation from the nearest
+    distinct rival and log(3) from the distribution of other peaks. The
+    raw search uses squared error. The reranked score includes phase.
+    """
+    p, s = match['plan'], match['stats']
+    if ('initial_gap' not in s or p.rate!=1 or p.trace.kind!='audio'
+            or not 60<=p.trace.seconds<=120 or p.trace.relative
+            or p.trace.info.get('line_hz',1)!=50*p.trace.info.get('harmonic',0)
+            or s['distinct']<20):
+        return False
+    if (s['strong_orders']<3 or s['carrier_energy']<200. or s['secondary_energy']<75.
+            or s['initial_gap']<np.log(2.) or s['initial_tail']<np.log(3.)
+            or s['frequency_margin']<np.log(2.) or s['phase_margin']<.15
+            or s['phase_deficit']>.5 or s['overtone_deficit']>.5
+            or abs(s['clock_bias_mhz'])>5. or abs(s['phase_shift_s'])>1.3):
+        return False
+    # With a modest gain from the overtone panel, require additional
+    # support from both regional models after the archive size penalty.
+    if s['overtone_margin'] < .5*p.trace.seconds and not (
+            match['grid']=='de' and s['overtone_margin']>=5.
+            and s.get('carrier_support',0.)>0. and s.get('carrier_gap',0.)>=5.
+            and s.get('carrier_deficit',99.)<=.01):
+        return False
+    return bool(s['correlation']>=.96 and s['changes']>=.85 and min(s['halves'])>=.90
+                and abs(s['bias'])<=5. and s['variation']>=2.5 and s['fit']<=1.5
+                and .80<=s['gain']<=1.2 and p.trace.info.get('db',0.)>=4.5
+                and p.trace.info.get('coherence',0.)>=.15)
+
+
 def checks(match):
     p, s = match['plan'], match['stats']
     stream = p.trace
@@ -181,6 +214,9 @@ def checks(match):
             regional_mic = carrier_supported(match)
             if n < 30:
                 reasons.append(SHORT)
+            if (n<60 and info.get('line_hz',1)==50*info.get('harmonic',0)
+                    and info.get('supported_harmonics',0)<2):
+                reasons.append(ONE_LINE)
             if (abs(s.get('phase_shift_s', 0)) >= 1.59 and
                     abs(s.get('phase_loss', 0)) > 2*n):
                 reasons.append(UNSTABLE)
@@ -212,7 +248,9 @@ def checks(match):
                                      if n < 80 else (1., 1.40))
                 threshold = max(threshold, min_gap)
                 spread = max(spread, min_tail)
-            if regional_mic:
+            if multiline_supported(match):
+                threshold, spread = np.log(2.), np.log(3.)
+            elif regional_mic:
                 # The two meter fits have their own distinct-time margins.
                 # Retain minimum separation on the original ranking too.
                 threshold, spread = .5, 1.2

@@ -134,6 +134,7 @@ window.ChronosReport=(()=>{
       if(best.checks.alignment_step_s!=null)item('Finer timing check',best.checks.alignment_step_s+' s');
       if(best.checks.area_support!=null)item('Comparison','Distant Nordic station · gaps within grid');
       if(best.regional_carrier_check)item('Regional hum check','Both noise settings support the same interval');
+      if(best.multiline_check)item('Microphone harmonics',best.checks.strong_orders+' strong orders with frequency and phase support');
       item('Score gap / required',best.checks.separation.toFixed(3)+' / '+best.required_gap.toFixed(3));
       item('Wider gap / required',best.checks.tail_gap.toFixed(3)+' / '+best.required_tail_gap.toFixed(3));
       put(audit,'small','Score gaps measure how well the leading interval separates from competitors. A high correlation alone can occur by chance.'+(best.corroborated?' Agreement between sound and light reduced the required gaps by '+(best.gap_reduction_pct??30)+'%.':''));

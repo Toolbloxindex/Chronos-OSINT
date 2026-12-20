@@ -19,7 +19,7 @@ import halves
 import interarea
 import rolling
 import regional
-from hum import phase_fit, broad_fit, cross_support
+from hum import phase_fit, broad_fit, cross_support, line_support
 from archive import DEFAULT
 from bank import blocks, intervals, bounded_map, four_second_runs
 from capture import Cancelled
@@ -697,6 +697,18 @@ def ranked(table, audio=None, lookup=None):
             stats.update(overtone_margin=float(panel[peak]-panel[alt]),
                          overtone_deficit=float(panel.max()-panel[peak]))
             stats.update(carrier_match.confirm(table,lookup,peak,stats))
+            if p.rate==1 and 60<=p.trace.seconds<=120 and len(separate)>=20:
+                # The phase fit can reorder the frequency shortlist. Check
+                # the global alternatives by frequency alone, not just the
+                # runner-up after reranking with the same microphone.
+                near = (lookup==lookup[peak]) & (di<=2)
+                far = (lookup!=lookup[peak]) | (di>10)
+                loss = max(.001, float(-table.scores[near].max()))
+                rivals = np.partition(-table.scores[far],9)
+                mass, rest, _, lines = line_support(p.trace.spectrum)
+                stats.update(initial_gap=float(np.log(max(.001,rivals[:10].min())/loss)),
+                             initial_tail=float(np.log(max(.001,rivals[9])/loss)),
+                             carrier_energy=mass, secondary_energy=rest, strong_orders=lines)
     if optical_shift is not None:
         stats['local_fit_shift_s'] = float(optical_shift[peak])
     if spatial is not None:
