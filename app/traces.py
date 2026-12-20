@@ -11,6 +11,10 @@ import math
 
 import numpy as np
 
+# High-rate archives retain the faster changes tracked by a clear 120 Hz
+# lamp. Keep this bandwidth identical in phase extraction and reference fit.
+LIGHT_BAND = .60
+
 
 class WeakSignal(ValueError):
     """The selected stream cannot supply a stable signature."""

@@ -12,7 +12,7 @@ from scipy import fft, linalg
 import aperture
 import isolate
 import motion
-from traces import Trace, WeakSignal, rounded, useful_span, corr, rms
+from traces import LIGHT_BAND, Trace, WeakSignal, rounded, useful_span, corr, rms
 
 RATES = np.array([12, 15, 20, 24000/1001, 24, 25, 30000/1001, 30, 48, 50,
                   60000/1001, 60, 90, 100, 120, 144, 240])
@@ -515,6 +515,12 @@ def initial_measurement(m, pts, hz=50, select=True):
         quality *= .25
     sigma = 1.6
     detail = None
+    rapid = None
+    if hz == 60 and db >= 19 and coherence >= .80 and noise <= 1.8:
+        # Preserve the ordinary trajectory for whole-second references
+        # and for comparing with sound. Use the finer observation only
+        # when the reference actually contains subsecond measurements.
+        rapid = velocity(phase, LIGHT_BAND)
     if hz == 50 and db >= 14 and coherence > .55 and noise < 1.8 and n <= 180:
         detail = velocity(phase, .525)
         if n < 27:
@@ -524,4 +530,4 @@ def initial_measurement(m, pts, hz=50, select=True):
         else:
             info['method'] = 'Multiscale illumination phase'
     return Trace('video', y, info, profile, quality, sigma=sigma, notes=notes,
-                 optical=detail)
+                 optical=detail, rapid=rapid)

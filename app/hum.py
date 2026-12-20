@@ -583,9 +583,10 @@ def measure_hum(audio, hz, select):
             info.update(method='Coherent overtone tracking',
                         harmonics=np.unique(h).astype(int).tolist(),
                         weight=rounded(weight, 7))
-        # The noise model was validated on short 50 Hz recordings. A
-        # constant transfer function is less plausible over long scenes.
-        if hz == 50 and 28 <= n <= 100 and channels <= 4 and quality >= .28:
+        # A constant transfer function is less plausible over long scenes.
+        # Keep the longer-window path restricted to measured hum.
+        if (hz == 50 and 28 <= n <= 180 and channels <= 4 and quality >= .28
+                and (n <= 100 or (line >= 4 and coherent >= .10))):
             tracked = noise_tracking(audio, hz, y[:n*10], np.unique(h))
             if tracked is not None:
                 y, full, orders, idx = tracked
@@ -597,7 +598,8 @@ def measure_hum(audio, hz, select):
     aux = confirmation(y[:n*10], v[:n*10], h) if n <= 240 else None
     if sigma>=1 and aux is not None:
         info['supported_harmonics'] = distinct_lines(spectrum if spectrum is not None else aux)
-    if (hz == 50 and sigma >= 1 and 28 <= n <= 100 and channels <= 4
+    if (hz == 50 and sigma >= 1 and 28 <= n <= 180 and channels <= 4
+            and (n <= 100 or (line >= 4 and coherent >= .10))
             and quality >= .28 and acoustic.MODEL.is_file()):
         # Refine only the trajectory used to generate proposals. Leave the
         # direct observations and their phase origin unchanged. A candidate

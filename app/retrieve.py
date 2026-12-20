@@ -23,7 +23,7 @@ from hum import RAPID_SIGMA, phase_fit, broad_fit, cross_support, line_support
 from archive import DEFAULT
 from bank import blocks, intervals, bounded_map, four_second_runs
 from capture import Cancelled
-from traces import Trace, corr, rounded
+from traces import LIGHT_BAND, Trace, corr, rounded
 
 DEFAULT_WORKERS = min(4, max(1, (os.cpu_count() or 2)-1))
 
@@ -65,6 +65,14 @@ class Plan:
 
 
 def plan(trace, high_rate=False):
+    if (high_rate and trace.kind == 'video' and not trace.relative
+            and getattr(trace, 'rapid', None) is not None):
+        # Compare absolute illumination and a measured 10 Hz reference on
+        # the same 200 ms lattice. Discard one second at either edge.
+        rate = 5
+        q = np.ascontiguousarray(trace.rapid[::2][rate:-rate], dtype=float)
+        guard = max(rate, int(np.ceil(4*LIGHT_BAND*rate)))
+        return Plan(trace, q, rate, LIGHT_BAND, rate, 1., .04, guard, 4)
     if trace.kind == 'video' and trace.info.get('moving') and not high_rate:
         # The motion network estimates the absolute grid frequency and
         # uses a 1.6 s bandwidth. Preserve the recorder's level as evidence.
@@ -453,7 +461,7 @@ def resilient(p, refs):
 def optical_fit(query, references):
     """Compare two time scales, allowing for the unknown subsecond alignment.
 
-    Both signals are already on a 1 Hz lattice. Only the leading candidates
+    Both signals are on a common sample lattice. Only the leading candidates
     are refined. The time correction uses the local slope of the reference
     and cannot cross a gap or move an interval by more than one sample.
     """
@@ -745,7 +753,7 @@ def ranked(table, audio=None, lookup=None):
             stats.update(overtone_margin=float(panel[peak]-panel[alt]),
                          overtone_deficit=float(panel.max()-panel[peak]))
             stats.update(carrier_match.confirm(table,lookup,peak,stats))
-            if p.rate==1 and 60<=p.trace.seconds<=120 and len(separate)>=20:
+            if p.rate==1 and 60<=p.trace.seconds<=carrier_match.WIDE_LIMIT and len(separate)>=20:
                 # The phase fit can reorder the frequency shortlist. Check
                 # the global alternatives by frequency alone, not just the
                 # runner-up after reranking with the same microphone.
@@ -757,8 +765,9 @@ def ranked(table, audio=None, lookup=None):
                 stats.update(initial_gap=float(np.log(max(.001,rivals[:10].min())/loss)),
                              initial_tail=float(np.log(max(.001,rivals[9])/loss)),
                              carrier_energy=mass, secondary_energy=rest, strong_orders=lines)
+                stats.update(carrier_match.wide_confirm(table,lookup,peak,stats,power,panel))
     if optical_shift is not None:
-        stats['local_fit_shift_s'] = float(optical_shift[peak])
+        stats['local_fit_shift_s'] = float(optical_shift[peak]/p.rate)
     if spatial is not None:
         far = (lookup != lookup[peak]) | (di > 10)
         for key, values in spatial.items():

@@ -127,6 +127,8 @@ def compact(match, offset, curves=False, clock=None):
         row['rapid_check'] = verdict.rapid_supported(match)
     if 'carrier_support' in s:
         row['regional_carrier_check'] = verdict.carrier_supported(match)
+    if 'wide_support' in s:
+        row['distant_carrier_check'] = verdict.wide_supported(match)
     if 'initial_gap' in s:
         row['multiline_check'] = verdict.multiline_supported(match)
     if curves:

@@ -101,6 +101,27 @@ def carrier_supported(match):
                 and info.get('db',0.)>=5. and info.get('coherence',0.)>=.25)
 
 
+def wide_supported(match):
+    """Support under different inter-station covariances, at one time."""
+    s = match['stats']
+    if s.get('wide_support',0.) < 7.:
+        return False
+    p = match['plan']
+    t = p.trace
+    return bool(match['grid']=='de' and p.rate==1 and t.kind=='audio'
+                and 60<=t.seconds<=180 and t.info.get('supported_harmonics',0)>=4
+                and s['wide_gap']>=5. and s['wide_deficit']<=.01 and s['wide_noise']<=4.
+                and s['wide_phase']>=max(15.,.35*t.seconds)
+                and s['wide_panel']>=max(30.,.5*t.seconds)
+                and s['initial_gap']>=.40 and s['initial_tail']>=.65
+                and s['phase_margin']>.04 and s['frequency_margin']>=.40
+                and abs(s['clock_bias_mhz'])<=3. and abs(s['phase_shift_s'])<1.2
+                and s['correlation']>=.97 and s['changes']>=.65 and min(s['halves'])>=.90
+                and .80<=s['gain']<=1.2 and abs(s['bias'])<=4. and s['fit']<=2.
+                and s['variation']>=2. and s['distinct']>=20
+                and t.info.get('db',0.)>=5. and t.info.get('coherence',0.)>=.20)
+
+
 def multiline_supported(match):
     """Require the same initial and final interval and several strong lines.
 
@@ -159,7 +180,7 @@ def carrier_gaps(plan):
     effective = n
     if plan.rate == 1 and .56 < plan.trace.sigma < 1:
         effective = 2+max(0,n-2*plan.trim)*.56/plan.trace.sigma
-    return ((1.85, 2.5) if effective < 14 else (1.35, 1.95) if effective < 23
+    return ((1.85, 2.5) if effective < 14 else (1.35, 1.95) if effective < 30
             else (1.05, 1.50) if effective < 40 else (.85, 1.25))
 
 
@@ -213,13 +234,23 @@ def checks(match):
                 or info.get('amplitude', 0) < .05):
             reasons.append(WEAK)
         if high:
-            threshold, spread = ((.75, 1.05) if n < 12 else (.65, .95) if n < 15
-                                 else (.55, .81) if n < 20 else (.44, .68) if n < 35
-                                 else (.35, .50))
-            shape = (.90 if n < 30 else .82 if n < 60 else .74)
-            if (s['top'] < shape or s['changes'] < (.66 if n < 25 else .38)
-                    or s['correlation'] < .72 or not .28 < s['gain'] < 2.4):
+            threshold, spread = ((.80, 1.15) if n < 12 else (.70, 1.) if n < 15
+                                 else (.60, .90) if n < 25 else (.55, .85))
+            # At nearly synchronous frame rates the absolute optical gain
+            # is uncertain. An unrelated ramp can follow almost perfectly
+            # if both gain and level are arbitrary. Check the original
+            # level too, even when sound prefers the same time.
+            if (s['top'] < .90 or s['changes'] < (.80 if n < 20 else .67)
+                    or s['correlation'] < .98 or abs(s['bias']) > 4.
+                    or not .50 < s['gain'] < 1.65):
                 reasons.append(FIT)
+            if n < 30 and (s['correlation']**2 < .99 or s['top'] < .95):
+                # With unknown optical gain, less than half a minute can
+                # look almost identical at two different times. Unless
+                # the fit explains 99% of the level variance and preserves
+                # the faster changes, demand a fourfold score advantage.
+                if gap < np.log(4.) or tail < np.log(6.):
+                    reasons.append(MULTISCALE)
         else:
             threshold, spread = (.85, 1.22) if n < 60 else (.57, .93)
             if n < 25:
@@ -243,11 +274,18 @@ def checks(match):
             # sub-millihertz residuals after removing the slow drift.
             if n <= 60 and s.get('carrier_residual_mhz',0.) > .30+.01*n:
                 reasons.append(MULTISCALE)
+            # A complete one-second record still rounds the reference to
+            # whole mHz. If disagreement is larger than rounding noise,
+            # a short match must be especially distinct. Never treat an
+            # interpolated half second as a measured sample.
+            if n < 30 and s.get('alignment_step_s', 1.) >= 1. and s['fit'] > .35:
+                threshold, spread = max(threshold, 1.85), max(spread, 2.55)
             if (s['correlation'] < .94 or s['changes'] < .72 or s['fit'] > (1.1 if n < 30 else 3.5)
                     or abs(s['bias']) > 10):
                 reasons.append(FIT)
         else:
             threshold, spread = (1.30, 1.78) if n < 80 else (1.18, 1.7)
+            wide_mic = wide_supported(match)
             regional_mic = carrier_supported(match)
             if n < 30:
                 reasons.append(SHORT)
@@ -296,6 +334,14 @@ def checks(match):
                 # The two meter fits have their own distinct-time margins.
                 # Retain minimum separation on the original ranking too.
                 threshold, spread = .5, 1.2
+            elif wide_mic:
+                threshold, spread = .65, .95
+            if n < 105 and (info.get('coherence', 0.) < .1 or info.get('db', 0.) < 4.):
+                # Faint hum can follow the same broad ramp as the lamp at
+                # an unrelated time. Require fivefold error separation
+                # from the nearest rival and tenfold from the wider field.
+                threshold = max(threshold, np.log(5.))
+                spread = max(spread, np.log(10.))
             if (s['correlation'] < .82 or s['changes'] < .35 or s['fit'] > 11
                     or min(s['halves']) < .30):
                 reasons.append(FIT)
@@ -308,6 +354,13 @@ def checks(match):
             reasons.append(SHORT)
         threshold, spread = ((1.85, 2.55) if n < 15 else (1.42, 2.1) if n < 23
                              else (1.09, 1.58) if n < 40 else (.86, 1.28))
+        if p.rate > 1:
+            # A high-rate record compares two precise local measurements.
+            # Even an excellent correlation can hide a different ramp.
+            if (s['fit'] > .85 or s['changes'] < .80 or abs(s['bias']) > 5.
+                    or s['correlation'] < .97):
+                reasons.append(FIT)
+            threshold, spread = max(threshold, 1.25), max(spread, 1.75)
         if (s['correlation'] < .94 or s['changes'] < .67 or s['fit'] > (1.2 if n < 30 else 3.)
                 or abs(s['bias']) > 10):
             reasons.append(FIT)
@@ -514,7 +567,11 @@ def evaluate(tables, kinds=None):
     if (corroboration and not conflict and not v['accepted']
             and paired_support(a, v, joint)):
         a.update(accepted=True, corroborated=True, support_fraction=PAIR_FRACTION, reasons=[])
-    if corroboration and not conflict and a['plan'].rate >= 1 and v['plan'].rate > 1:
+    if (corroboration and not conflict and a['plan'].rate >= 1
+            and v['plan'].rate > 1 and v['plan'].trace.relative
+            and a['plan'].trace.info.get('coherence', 0.) > .18
+            and a['plan'].trace.info.get('db', 0.) >= 4.
+            and v['stats']['separation'] >= .5):
         for m in (a, v):
             s = m['stats']
             if (m['reasons'] == [OTHER] and s['separation'] >= .70*m['required']

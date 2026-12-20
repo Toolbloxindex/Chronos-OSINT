@@ -20,6 +20,7 @@ import regional
 
 MIN_SECONDS = 45
 MAX_SECONDS = 120
+WIDE_LIMIT = 180
 NOISE = (.55, 1., 1.9, 3.8, 7.5, 15.)
 
 
@@ -55,14 +56,14 @@ def observe(trace):
     return np.diff(base+d)[2:-2], noise
 
 
-@lru_cache(maxsize=12)
-def predicted(n):
+@lru_cache(maxsize=24)
+def predicted(n, case=1):
     """Conditional mean operator and two covariance matrices in mHz²."""
-    if not MIN_SECONDS <= n <= MAX_SECONDS:
+    if not MIN_SECONDS <= n <= (WIDE_LIMIT if case in (2,3) else MAX_SECONDS):
         raise ValueError('Unsupported phase observation length.')
-    # Use the second synchronized receiver. Compare the change
+    # Use one synchronized receiver profile. Compare the change
     # between adjacent phase averages with a smoothed meter trajectory.
-    m = regional.profiles()[1]
+    m = regional.profiles()[case]
     k = np.arange(n)
     t = k[2:-3]
     h = np.array([.04,.46,.46,.04])
@@ -79,10 +80,10 @@ def predicted(n):
     return operator,b-cross.T@operator,b,diff@diff.T
 
 
-def evidence(raw, observation, extra):
+def evidence(raw, observation, extra, case=1):
     """Fit bounded timing shifts and marginalize over phase noise."""
     obs, noise = observation
-    operator,conditional,independent,angles = predicted(raw.shape[1])
+    operator,conditional,independent,angles = predicted(raw.shape[1],case)
     samples = raw.astype(float)
     expected = samples@operator
     slope = np.gradient(samples,axis=1)@operator
@@ -134,3 +135,45 @@ def confirm(table, lookup, peak, stats):
         loss.append(score.max()-best)
     return dict(carrier_support=float(min(support)),carrier_gap=float(min(gap)),
                 carrier_deficit=float(max(loss)),carrier_noise=float(obs[1]))
+
+
+def wide_confirm(table, lookup, peak, stats, power, panel):
+    """Test a shared interval under two less correlated receiver profiles.
+
+    Across a large grid, rapid fluctuations at two receivers may differ
+    substantially even when the slower changes match. Require both spatial
+    models to support the original winner. Each one competes against every
+    shortlisted region. The scores use the same microphone, so we take
+    their minimum and never multiply evidence from these comparisons.
+    """
+    p = table.plan
+    t = p.trace
+    if (str(lookup[peak]) != 'de' or p.rate != 1 or p.sigma < 1.
+            or t.kind != 'audio' or t.spectrum is None or t.relative
+            or not 60 <= t.seconds <= WIDE_LIMIT or t.quality < .50
+            or table.raw is None or not regional.MODEL.is_file()
+            or t.info.get('supported_harmonics',0) < 4
+            or len(table.scores) < 40 or stats['correlation'] < .96
+            or stats['changes'] < .6 or stats['fit'] > 2.
+            or stats.get('initial_gap',0.) < .25):
+        return {}
+    obs = observe(t)
+    if obs is None:
+        return {}
+    near = (lookup=='de') & (abs(table.starts-table.starts[peak]) <= 2.)
+    far = (lookup!='de') | (abs(table.starts-table.starts[peak]) > 10.)
+    if not far.any():
+        return {}
+    gaps, support, losses = [], [], []
+    for case in (2,3):
+        score = evidence(table.raw,obs,.5,case)
+        best = score[near].max()
+        # Count all eligible starts, with an additional factor of two
+        # for the alternative spatial test on the same measurement.
+        support.append(best-np.log(max(1,2*table.count)))
+        gaps.append(best-score[far].max())
+        losses.append(score.max()-best)
+    return dict(wide_support=float(min(support)),wide_gap=float(min(gaps)),
+                wide_deficit=float(max(losses)),wide_noise=float(obs[1]),
+                wide_phase=float(power[near].max()-power[far].max()),
+                wide_panel=float(panel[near].max()-panel[far].max()))

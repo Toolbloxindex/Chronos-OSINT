@@ -570,6 +570,11 @@ function audit(result) {
     item('Regional score gap',s.carrier_gap.toFixed(2));
     box.append(make('p','This additional check uses simultaneous grid measurements from mainland Europe to model how hum can vary between sites. Two noise settings must favor the same time. The scores use the same recording and are not probabilities.'));
   }
+  if(s.wide_support!=null) {
+    item('Distant grid monitors',best.distant_carrier_check?'Both models agree':'No extra support');
+    item('Lower score after search penalty',s.wide_support.toFixed(2));
+    box.append(make('p','Grid fluctuations can vary over long distances. This check compares the hum with two patterns measured between European stations. Both use the same recording.'));
+  }
   if(s.initial_gap!=null) {
     item('Strong microphone harmonics',String(s.strong_orders));
     item('Frequency-only gap',s.initial_gap.toFixed(2));

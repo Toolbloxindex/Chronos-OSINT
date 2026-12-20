@@ -27,6 +27,41 @@ def observation(n=65):
 
 
 class CarrierTests(unittest.TestCase):
+    def test_long_phase_has_two_spatial_checks_and_distinct_rivals(self):
+        tab,g,s = observation(150)
+        p = tab.plan
+        p.trace.info['supported_harmonics'] = 5
+        s['initial_gap'] = 1.
+        score = np.zeros(len(g))
+        score[0] = 100.
+        send = lambda: carrier_match.wide_confirm(tab,g,0,s,score,score)
+        a = send()
+        self.assertGreater(a['wide_gap'],5.)
+        self.assertEqual(a['wide_phase'],100.)
+        tab.raw[12] = tab.raw[0]
+        self.assertAlmostEqual(send()['wide_gap'],0.,5)
+        # A nearby alternative describes the same interval.
+        tab.starts[12] = tab.starts[0]+1
+        self.assertGreater(send()['wide_gap'],5.)
+        g[12] = 'gb'
+        self.assertAlmostEqual(send()['wide_gap'],0.,5)
+        p.trace.info['supported_harmonics'] = 1
+        self.assertEqual(send(),{})
+
+    def test_distant_models_must_agree(self):
+        tab,g,s = observation(100)
+        tab.plan.trace.info['supported_harmonics'] = 7
+        s['initial_gap'] = 1.15
+        a,b = np.zeros(len(g)),np.zeros(len(g))
+        a[0],b[1] = 200.,160.
+        with patch.object(carrier_match,'evidence',side_effect=[a,b]):
+            r = carrier_match.wide_confirm(tab,g,0,s,a,a)
+        self.assertLess(r['wide_gap'],0.)
+        self.assertFalse(verdict.wide_supported(dict(grid='de',stats=r,plan=tab.plan)))
+        for case in (2,3):
+            with self.assertRaises(ValueError):
+                carrier_match.predicted(181,case)
+
     def test_seconds_are_centered_between_phase_averages(self):
         # An autocorrelation impulse isolates the four integration taps.
         n = 51

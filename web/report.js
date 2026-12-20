@@ -135,6 +135,7 @@ window.ChronosReport=(()=>{
       if(best.rapid_check)item('Fast hum changes','Half-second detail agrees');
       if(best.checks.area_support!=null)item('Comparison','Distant Nordic station · gaps within grid');
       if(best.regional_carrier_check)item('Regional hum check','Both noise settings support the same interval');
+      if(best.distant_carrier_check)item('Distant grid monitors','Both models support this interval using the same recording');
       if(best.multiline_check)item('Microphone harmonics',best.checks.strong_orders+' strong orders with frequency and phase support');
       item('Score gap / required',best.checks.separation.toFixed(3)+' / '+best.required_gap.toFixed(3));
       item('Wider gap / required',best.checks.tail_gap.toFixed(3)+' / '+best.required_tail_gap.toFixed(3));
