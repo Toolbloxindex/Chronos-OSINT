@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import unittest
 
 import instrument
+import verdict
 
 
 class TrackStatusTest(unittest.TestCase):
@@ -40,6 +41,16 @@ class TrackStatusTest(unittest.TestCase):
         self.assertEqual('Supported jointly',r['audio']['label'])
         self.assertEqual('Inconclusive',r['video']['label'])
         self.assertEqual('Too close.',r['video']['detail'])
+
+    def test_real_causes_are_distinct(self):
+        media = {'streams':['audio','video']}
+        report = {'decision':{'verdict':'insufficient'},'channels':{
+            'audio':{'passed':False,'reasons':[verdict.OTHER]},
+            'video':{'passed':False,'reasons':[verdict.WEAK,verdict.OTHER]}}}
+        r = instrument.track_status(media,'auto',{},{},report)
+        self.assertEqual('Ambiguous',r['audio']['label'])
+        self.assertEqual('Weak signal',r['video']['label'])
+        self.assertIn('light',r['video']['detail'])
 
 
 if __name__ == '__main__':

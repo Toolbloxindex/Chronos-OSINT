@@ -45,9 +45,10 @@
           <input type="file" id="files" multiple hidden accept="audio/*,video/*,.m4a,.aac,.mov,.flac,.wav,.mp3,.ogg,.avi,.mp4,.mkv,.webm,.opus,.aiff,.mts,.ts">
           <input type="file" id="companion" hidden accept="audio/*,.wav,.aiff,.mp3,.flac,.m4a,.ogg,.aac,.opus">
           <div class="input-state" id="empty">
-            <h2>Drop a video or audio file here</h2>
+            <h2><span class="pointer-copy">Drop a video or audio file here</span><span class="touch-copy">Add a video or audio recording</span></h2>
             <p id="formats">MP4, MOV, WAV, MP3 and more</p>
-            <button type="button" class="primary" id="browse"><i data-icon="upload"></i>Choose file</button>
+            <button type="button" class="primary" id="browse" aria-describedby="formats"><i data-icon="upload"></i>Choose file</button>
+            <p class="local-note"><i data-icon="lock"></i>Your file stays on this computer</p>
           </div>
           <div class="input-state" id="selected" hidden>
             <div id="filelist"></div>
@@ -69,6 +70,7 @@
             <h2>Search settings</h2>
             <button type="button" class="icon-btn" id="reset" title="Reset settings" aria-label="Reset search settings"><i data-icon="reset"></i></button>
           </div>
+          <p class="control-hint">Choose where you recorded the clip. Auto checks both sound and light.</p>
           <fieldset id="fields">
             <div class="field">
               <label for="grid">Power grid</label>
@@ -151,18 +153,24 @@
           <div id="start-time"></div>
           <p id="explanation"></p>
           <p class="extra" id="demo-note" hidden></p>
-          <button type="button" class="secondary" id="extend" hidden><i data-icon="clock"></i>Try a longer excerpt</button>
+          <div class="retry-actions">
+            <button type="button" class="secondary" id="check-both" hidden><i data-icon="layers"></i>Check both tracks</button>
+            <button type="button" class="secondary" id="extend" hidden><i data-icon="clock"></i>Try a longer excerpt</button>
+          </div>
         </div>
         <dl id="readout"></dl>
       </div>
       <div id="chart-wrap" hidden>
         <section class="comparison">
           <div class="comparison-head"><h2 id="chart-title">Frequency comparison</h2>
-            <div class="legend"><span>Recording</span><span>Reference</span></div>
+            <div class="chart-tools">
+              <div id="chart-legend" class="legend"><span>Recording</span><span>Reference</span></div>
+              <button id="difference" type="button" aria-pressed="false" aria-controls="chart">Difference</button>
+            </div>
           </div>
           <p id="chart-hint"></p>
           <div id="chart-holder"><canvas id="chart" tabindex="0" role="img" aria-label="Measured and reference frequency changes. Use arrow keys to inspect samples."></canvas><div id="chart-tip" hidden></div></div>
-          <div id="chart-caption"></div>
+          <div id="chart-caption" aria-live="polite"></div>
         </section>
       </div>
       <section class="paper evidence">

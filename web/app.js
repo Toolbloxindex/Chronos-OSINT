@@ -138,6 +138,8 @@ function refresh() {
   show('custom',custom);
   $('skip').disabled=$('seconds').disabled=!custom;
   show('settings-note',(kr||na||config?.practice)&&!busy);
+  if($('settings-note').hidden)$('run').removeAttribute('aria-describedby');
+  else $('run').setAttribute('aria-describedby','settings-note');
   text('settings-note',config?.practice?'Practice data only · Ireland, July 2015 · Continental Europe, May 2019 · Great Britain, March 2025. Install Chronos.grid for wider coverage.':
     kr?'Korea covers only 17, 19, 21, 23 and 25 September 2021 in Korean local time.':
     na?'20 March – 12 May 2026 only, with gaps. Times from archived gauge plots are approximate.':'');
@@ -172,6 +174,11 @@ function choose(input) {
   if(files.length===2 || (files.length&&isSound(files[0])&&mode()==='video'))$('settings').elements.mode.value='auto';
   if(!modePicked)$('settings').elements.mode.value='auto';
   error();listFiles();refresh();
+  if(files.length) {
+    $('run').focus({preventScroll:true});
+    if(matchMedia('(max-width:830px)').matches)$('drop').scrollIntoView({block:'start'});
+    $('run').scrollIntoView({block:'nearest'});
+  }else if(!$('workspace').hidden)$('browse').focus({preventScroll:true});
 }
 $('browse').onclick=$('change').onclick=()=>$('files').click();
 $('add').onclick=()=>$('companion').click();
@@ -320,22 +327,30 @@ function clockReading(iso) {
 function details(label,value) {
   $('readout').append(make('dt',label),make('dd',value));
 }
-function inspectPlot(key) {
+function inspectPlot(key,difference=false) {
   showing=key;
   const row=lastResult.channels[key];
   const ok=lastResult.decision.verdict==='candidate'&&row?.passed;
+  document.querySelectorAll('.plot-switch').forEach(button=>{
+    const active=button.dataset.channel===key;
+    button.setAttribute('aria-expanded',String(active));
+    button.textContent=active?'Hide plot':button.dataset.rejected==='yes'?'View rejected plot':'View plot';
+    button.setAttribute('aria-label',button.textContent+' · '+kinds[button.dataset.channel]);
+  });
   if(!row?.plot) {show('chart-wrap',false);ChronosDraw.showPlot(null);return;}
   show('chart-wrap');
-  text('chart-title',ok?'Frequency comparison':'Closest pattern · unconfirmed');
-  text('chart-hint',row.relative?'Shape of the frequency changes, scaled to compare uncertain light intensity.':'Deviation from '+lastResult.nominal_hz+' Hz in millihertz, shown against elapsed time.');
-  const cc=row.checks.correlation.toFixed(3);
-  text('chart-caption',kinds[key]+'  /  '+gridName[row.grid]+'  /  Correlation '+cc+'  /  '+row.seconds+' s analyzed');
-  ChronosDraw.showPlot(row);
-  document.querySelectorAll('.plot-switch').forEach(button=>{
-    button.textContent=button.dataset.channel===key?'Showing':'View plot';
-    button.disabled=button.dataset.channel===key;
-  });
+  show('chart-legend',!difference);
+  $('difference').setAttribute('aria-pressed',String(difference));
+  text('chart-title',!ok?'Rejected comparison':difference?'Frequency difference':'Frequency comparison');
+  const normal=row.relative?'Scaled changes in frequency, shown against elapsed time.':'Deviation from '+lastResult.nominal_hz+' Hz in millihertz, shown against elapsed time.';
+  const delta=row.relative?'Recording minus reference after scaling each curve to unit variance.':'Recording minus reference, in millihertz. Recorder drift can shift the whole curve.';
+  text('chart-hint',(ok?'':'This interval failed the checks. Unrelated signals can look very similar in a large search. ')+(difference?delta:normal));
+  const cc='Correlation '+row.checks.correlation.toFixed(3);
+  const gap='Gap '+row.checks.separation.toFixed(2)+' / '+row.required_gap.toFixed(2)+' required';
+  text('chart-caption',[kinds[key],gridName[row.grid],ok?cc:gap,row.seconds+' s analyzed'].join('  /  '));
+  ChronosDraw.showPlot(row,difference);
 }
+$('difference').onclick=()=>inspectPlot(showing,$('difference').getAttribute('aria-pressed')!=='true');
 function signals(result) {
   const box=$('signals');box.replaceChildren();
   const keys=['audio','video','both'];
@@ -370,15 +385,23 @@ function signals(result) {
     if(status)heading.append(make('span',status.label,'signal-state'+(channel?.passed&&result.decision.verdict==='candidate'?' supported':'')));
     words.append(heading,make('p',[desc,skipped].filter(Boolean).join(' ')));
     row.append(icon(key==='both'?'layers':key),words);
-    if(channel&&Object.keys(result.channels).length>1) {
+    if(channel) {
       const button=make('button','View plot','plot-switch');
       button.dataset.channel=key;
-      button.onclick=()=>inspectPlot(key);row.append(button);
+      button.dataset.rejected=channel.passed&&result.decision.verdict==='candidate'?'no':'yes';
+      button.setAttribute('aria-controls','chart-wrap');
+      button.onclick=()=>{
+        inspectPlot(showing===key?null:key);
+        if(showing)$('chart-wrap').scrollIntoView({block:'nearest'});
+      };
+      row.append(button);
     }
     box.append(row);
   }
   if(result.audio_video_correlation!=null) {
-    const p=make('p','Sound and light correlation '+result.audio_video_correlation.toFixed(3)+'.','extra');
+    const cc=result.audio_video_correlation;
+    const lead=cc<.3?'The tracks show little agreement. ':cc<.8?'The tracks agree on some changes. ':'The tracks show similar changes. ';
+    const p=make('p',lead+'Sound and light correlation '+cc.toFixed(3)+'.','extra');
     box.append(p);
   }
 }
@@ -418,7 +441,7 @@ function audit(result) {
   }
   item('Score gap / required',s.separation.toFixed(3)+' / '+best.required_gap.toFixed(3));
   item('Gap to the wider field / required',s.tail_gap.toFixed(3)+' / '+best.required_tail_gap.toFixed(3));
-  if(best.corroborated)box.append(make('p','Separate sound and light searches chose the same interval. The required gaps include a 30% reduction for that agreement.'));
+  if(best.corroborated)box.append(make('p','Separate sound and light searches chose the same interval. The required gaps include a '+(best.gap_reduction_pct??30)+'% reduction for that agreement.'));
   if(!best.relative)item('Residual spread',s.fit.toFixed(2)+' mHz');
   const opts=result.options;
   if(opts.from||opts.to)item('Date restriction (UTC)',(opts.from||'Earliest')+' to '+(opts.to||'Latest'));
@@ -451,7 +474,8 @@ function present(result) {
   show('start-time',ok);
   if(ok)clockReading(d.candidate_start_utc);
   else text('outcome','Insufficient evidence');
-  const matchInfo=d.independent_agreement?'Sound and light independently point to the same time. ':d.leading_channel==='audio'?'The electrical hum matches a pattern in the archive. ':d.leading_channel==='video'?'Changes in the light match a pattern in the archive. ':'Sound and light support this candidate. ';
+  const bothPassed=result.channels.audio?.passed&&result.channels.video?.passed;
+  const matchInfo=d.independent_agreement?(bothPassed?'Sound and light both passed the checks for this interval. ':row?.corroborated?'The microphone and camera ranked this interval first. It passed with support from both tracks. ':'Both tracks ranked this interval first. Only the '+(result.channels.audio?.passed?'audio':'video')+' passed the checks on its own. '):d.leading_channel==='audio'?'The electrical hum matches a pattern in the archive. ':d.leading_channel==='video'?'Changes in the light match a pattern in the archive. ':'Sound and light support this candidate. ';
   let explanation=ok?matchInfo+(d.clock_note||'Allow for recorder drift and local variation of several seconds or more.'):d.reasons.slice(0,2).join(' ');
   if(ok&&result.options.offset>0)explanation+=' The estimate includes the '+result.options.offset+' s skipped at the start.';
   if(!ok) {
@@ -467,16 +491,19 @@ function present(result) {
   text('demo-note',demo==='room'?'Example · Real brightness measurements from a research camera in Spain. This sample skips video decoding.':demo==='tone'?'Example · A generated 24-second hum from a real British grid trace.':'');
   $('readout').replaceChildren();
   details(ok?'Grid':'Search',gridName[ok?d.grid:result.options.grid]);
-  if(row)details('Signal',kinds[row.kind]);
+  const inspected=result.media.streams.filter(k=>result.options.mode==='auto'||result.options.mode===k);
+  if(inspected.length)details('Checked',inspected.length===2?kinds.both:kinds[inspected[0]]);
+  if(row&&inspected.length>1)details('Leading signal',kinds[row.kind]);
   const duration=row?.seconds||Math.floor(result.media.audio_seconds||result.media.video_seconds||0);
   details('Excerpt',number(duration)+' '+six(duration));
   if(d.eligible_starts)details('Starts checked',number(d.eligible_starts));
   details('Processing',result.seconds_spent.total.toFixed(2)+' s');
   const more=!ok&&!demo&&files.length&&result.options.seconds<900&&(!result.media.duration||result.media.duration>result.options.offset+result.options.seconds+5);
   show('extend',more);
+  show('check-both',!demo&&files.length===1&&result.options.mode!=='auto'&&result.media.streams.includes('audio')&&result.media.streams.includes('video'));
   signals(result);audit(result);text('caveat',result.caveat+' All times refer to the current file, which may have been trimmed.');
   show('workspace',false);show('results');
-  inspectPlot(d.leading_channel);
+  inspectPlot(ok?d.leading_channel:null);
   window.scrollTo(0,0);$('outcome').focus({preventScroll:true});
 }
 function returnToForm(resetFiles=false) {
@@ -490,6 +517,12 @@ function returnToForm(resetFiles=false) {
 }
 $('back').onclick=()=>returnToForm();
 $('new').onclick=()=>returnToForm(true);
+$('check-both').onclick=()=>{
+  returnToForm();
+  modePicked=false;
+  $('settings').elements.mode.value='auto';
+  refresh();start();
+};
 $('extend').onclick=()=>{
   const opt=lastResult.options;
   returnToForm();

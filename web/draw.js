@@ -120,12 +120,14 @@ const ChronosDraw = (() => {
     if (!currentPlot) return;
     const s=surface(chart);
     if(!s)return;
-    const {c,w,h}=s, {plot,relative}=currentPlot;
-    const a=relative ? normalize(plot.measured):plot.measured;
+    const {c,w,h}=s, {plot,relative,difference}=currentPlot;
+    const observed=relative ? normalize(plot.measured):plot.measured;
     const b=relative ? normalize(plot.reference):plot.reference;
+    const a=difference?observed.map((v,i)=>v-b[i]):observed;
     const n=a.length;
-    const low=Math.min(...a,...b),high=Math.max(...a,...b);
-    const range=Math.max(.4,high-low), top=high+range*.1, bottom=low-range*.1;
+    const absMax=Math.max(.05,...a.map(Math.abs));
+    const low=difference?-absMax:Math.min(...a,...b),high=difference?absMax:Math.max(...a,...b);
+    const range=Math.max(.1,high-low), top=high+range*.1, bottom=low-range*.1;
     const left=w<470 ? 43 : 54, right=w-12, up=8, down=h-27;
     const x=i=>left+(right-left)*i/Math.max(1,n-1);
     const y=v=>down-(down-up)*(v-bottom)/(top-bottom);
@@ -136,7 +138,7 @@ const ChronosDraw = (() => {
       const tick=bottom+(top-bottom)*j/4;
       const yy=y(tick);
       line(c,left,yy,right,yy,'rgba(178,219,207,.13)');
-      c.fillText(tick.toFixed(range<6?1:0).replace(/^-0(\.0)?$/,'0$1'),left-10,yy);
+      c.fillText(tick.toFixed(range<.6?2:range<6?1:0).replace(/^-0(\.0+)?$/,'0$1'),left-10,yy);
     }
     if(bottom<0&&top>0)line(c,left,y(0),right,y(0),'rgba(178,219,207,.2)');
     const columns=w<460 ? 3:6;
@@ -151,23 +153,28 @@ const ChronosDraw = (() => {
       arr.forEach((v,i)=>i===0?c.moveTo(x(i),y(v)):c.lineTo(x(i),y(v)));
       c.strokeStyle=color;c.lineWidth=weight;c.stroke();c.setLineDash([]);
     }
-    trace(a,'#ff8757',[],2.45);trace(b,'#81eed5',[6,5],2.1);
+    trace(a,'#ff8757',[],2.45);
+    if(!difference)trace(b,'#81eed5',[6,5],2.1);
     if(focusIndex===null){tip.hidden=true;return;}
     const i=Math.max(0,Math.min(n-1,focusIndex)),px=x(i);
     line(c,px,up,px,down,'rgba(241,245,242,.5)');
-    for(const [v,color] of [[a[i],'#ff8757'],[b[i],'#81eed5']]) {
+    const markers=[[a[i],'#ff8757']];
+    if(!difference)markers.push([b[i],'#81eed5']);
+    for(const [v,color] of markers) {
       dot(c,px,y(v),4.8,'#111817');dot(c,px,y(v),3.2,color);
     }
     const units=relative?' σ':' mHz';
-    const value=(plot.start+i*plot.step).toFixed(1)+' s\nRecording  '+dec(a[i])+units+'\nReference  '+dec(b[i])+units;
+    const value=(plot.start+i*plot.step).toFixed(1)+' s'+(difference?
+      '\nDifference  '+dec(a[i])+units:'\nRecording  '+dec(a[i])+units+'\nReference  '+dec(b[i])+units);
     tip.textContent=value;tip.hidden=false;
     const width=tip.offsetWidth;
     tip.style.left=Math.max(0,Math.min(w-width-3,px+width+18<w?px+12:px-width-12))+'px';
     tip.style.top='12px';
     chart.setAttribute('aria-label','Frequency comparison. '+value.replaceAll('\n',', '));
   }
-  function showPlot(row) {
-    currentPlot=row;focusIndex=null;tip.hidden=true;
+  function showPlot(row,difference=false) {
+    currentPlot=row?{...row,difference}:null;focusIndex=null;coords=null;tip.hidden=true;
+    chart.setAttribute('aria-label',(difference?'Recording minus reference. ':'Recording and reference. ')+'Use arrow keys to inspect samples.');
     if(row)drawChart();
   }
   chart.addEventListener('pointermove',ev=>{

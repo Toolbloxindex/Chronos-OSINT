@@ -113,7 +113,7 @@ def compact(match, offset, curves=False, clock=None):
 
     stats = {k: (list(map(lambda x: rounded(x, 4), v)) if isinstance(v, list)
                  else rounded(v, 5) if v is not None else None) for k, v in s.items()}
-    factor = .70 if match.get('corroborated') else 1.
+    factor = match.get('support_fraction',.70) if match.get('corroborated') else 1.
     row = dict(kind=match['kind'], grid=match['grid'], eligible_starts=int(match['count']),
                leading_start_utc=format_time(match['grid'], match['start']), passed=bool(match['accepted']),
                reasons=match['reasons'], checks=stats, required_gap=rounded(factor*match['required'], 3),
@@ -121,6 +121,8 @@ def compact(match, offset, curves=False, clock=None):
                method=p.trace.info['method'], relative=p.trace.relative, reference_step_s=1/p.rate,
                corroborated=bool(match.get('corroborated')),
                excerpt_start=offset+p.trace.start, seconds=p.trace.seconds)
+    if match.get('corroborated'):
+        row['gap_reduction_pct'] = int(round(100*(1.-factor)))
     if curves:
         step = max(1, int(np.ceil(len(p.values)/900)))
         row.update(
@@ -219,7 +221,25 @@ def track_status(media, mode, readings, skipped, payload):
             label, detail = 'No measurement', skipped[kind]
         elif ch:
             if not ch['passed']:
-                label, detail = 'Inconclusive', ch['reasons'][0] if ch['reasons'] else ''
+                reasons = ch['reasons']
+                if verdict.WEAK in reasons:
+                    label = 'Weak signal'
+                    detail = ('Try a quieter stretch with a continuous electrical hum.' if kind=='audio'
+                              else 'Try a steady view under electric lights.' if kind=='video'
+                              else 'Neither track supplies enough consistent signal.')
+                elif verdict.FLAT in reasons:
+                    label, detail = 'Little variation', verdict.FLAT
+                elif verdict.SHORT in reasons or verdict.REPEATS in reasons:
+                    label, detail = 'Too short', 'Use a longer continuous section with the original timing.'
+                elif verdict.FEW in reasons:
+                    label, detail = 'Limited coverage', 'Try a wider date range on the same grid.'
+                elif verdict.FIT in reasons or verdict.UNSTABLE in reasons:
+                    label = 'Poor fit' if verdict.FIT in reasons else 'Unstable timing'
+                    detail = verdict.FIT if verdict.FIT in reasons else verdict.UNSTABLE
+                elif reasons == [verdict.OTHER]:
+                    label, detail = 'Ambiguous', 'Several intervals fit this pattern too closely to choose one.'
+                else:
+                    label, detail = 'Inconclusive', reasons[0] if reasons else ''
             elif payload['decision']['verdict'] != 'candidate':
                 label, detail = 'Conflict', 'This comparison conflicts with another check.'
             elif ch['corroborated']:

@@ -102,7 +102,7 @@ window.ChronosReport=(()=>{
     if(best)fact('Leading signal',ui.kinds[best.kind]);
     if(best)fact('Measured interval',best.excerpt_start+'–'+(best.excerpt_start+best.seconds)+' s');
     fact('Processing time',r.seconds_spent.total.toFixed(2)+' s');
-    if(best?.plot) {
+    if(ok&&best?.plot) {
       const figure=put(body,'figure');
       const cap=put(figure,'figcaption');
       put(cap,'strong',ok?'Frequency comparison':'Closest pattern · unconfirmed');
@@ -117,7 +117,7 @@ window.ChronosReport=(()=>{
       if(!m&&!r.skipped[k]&&!channel&&!status)continue;
       const row=put(section,'div',undefined,'row');
       put(row,'b',ui.kinds[k]);
-      const desc=(!channel&&status?.detail)||r.skipped[k]||[channel?.method||m?.method,m?.line_hz?m.line_hz+' Hz':'',m?.fps?m.fps.toFixed(2)+' fps':'',
+      const desc=((!channel||!ok||!channel.passed)&&status?.detail)||r.skipped[k]||[channel?.method||m?.method,m?.line_hz?m.line_hz+' Hz':'',m?.fps?m.fps.toFixed(2)+' fps':'',
         channel?'Correlation '+channel.checks.correlation.toFixed(3):'No eligible match'].filter(Boolean).join(' · ');
       put(row,'span',[status?.label,desc].filter(Boolean).join(' · '));
     }
@@ -135,7 +135,7 @@ window.ChronosReport=(()=>{
       if(best.checks.area_support!=null)item('Comparison','Distant Nordic station · gaps within grid');
       item('Score gap / required',best.checks.separation.toFixed(3)+' / '+best.required_gap.toFixed(3));
       item('Wider gap / required',best.checks.tail_gap.toFixed(3)+' / '+best.required_tail_gap.toFixed(3));
-      put(audit,'small','Score gaps measure how well the leading interval separates from competitors. A high correlation alone can occur by chance.'+(best.corroborated?' Agreement between sound and light reduced the required gaps by 30%.':''));
+      put(audit,'small','Score gaps measure how well the leading interval separates from competitors. A high correlation alone can occur by chance.'+(best.corroborated?' Agreement between sound and light reduced the required gaps by '+(best.gap_reduction_pct??30)+'%.':''));
     }
     const credits=r.reference_credits||{};
     const source=ok?credits[d.grid]:null;
