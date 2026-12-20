@@ -2,7 +2,7 @@
 
 **Estimate when a recording started from electrical hum and light flicker.** Chronos follows tiny changes in the frequency of the power grid and searches historical measurements for the same pattern. The analysis runs on your computer.
 
-[Watch the camera footage](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
+[Watch Chronos analyze a video](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
 
 ![Chronos showing the spectrum of a calibration signal, search controls and monthly grid coverage](docs/analyzer.png)
 
@@ -14,7 +14,7 @@
 
 ### Light on a wall · 90 seconds
 
-[Watch in your browser](https://www.tomdco.com/projects/chronos#demo) · [Download MP4](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/vigo.mp4) · [Original recording](https://doi.org/10.5281/zenodo.3549379)
+[Watch the 90-second clip](https://www.tomdco.com/videos/chronos/vigo.mp4) · [Download MP4](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/vigo.mp4) · [Original recording](https://doi.org/10.5281/zenodo.3549379)
 
 For about a minute, the camera sees an orange wall and a stool. Then someone walks past. We removed the audio track so the only timing evidence comes from changes in the light. The 90-second clip gave **8 May 2019 at 18:05:05 UTC**, about 15 seconds later than the camera’s filename time. This is a worked example with an approximate clock.
 

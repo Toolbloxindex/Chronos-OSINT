@@ -25,7 +25,7 @@ In Britain the grid runs close to 50 Hz. The small variations over time are what
 
 A camera offers a second way in. Electric lights can change brightness quickly enough for different rows of a frame to see slightly different light. Motion, exposure changes and the way a lamp is powered all affect how much of that variation survives.
 
-For the [video example](https://www.tomdco.com/projects/chronos#demo), I took 90 seconds from a fixed camera in Spain and removed the audio track. At first it looks like a picture of an empty room. A person walks past about a minute in. Chronos put the start at **8 May 2019, 18:05:05 UTC** using the light alone. That’s about 15 seconds later than the start suggested by the original filename, assuming Spanish summer time.
+For the [video example](https://www.tomdco.com/videos/chronos/vigo.mp4), I took 90 seconds from a fixed camera in Spain and removed the audio track. At first it looks like a picture of an empty room. A person walks past about a minute in. [Watch the search](https://www.tomdco.com/projects/chronos#demo) to see how Chronos put the start at **8 May 2019, 18:05:05 UTC** using the light alone. That’s about 15 seconds later than the start suggested by the original filename, assuming Spanish summer time.
 
 ![Light recovered from the silent camera clip compared with continental European grid measurements](docs/light-reading.png)
 
