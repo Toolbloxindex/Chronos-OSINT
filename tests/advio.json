@@ -1,0 +1,99 @@
+{
+  "doi": "10.5281/zenodo.1476931",
+  "files": {
+    "advio-01.zip": {
+      "md5": "3d39f5a30f1d9fcd18cb0274bfe7c6f9",
+      "size": 199009400
+    },
+    "advio-02.zip": {
+      "md5": "5d619caf61ee924d75db674dce5b5148",
+      "size": 163472219
+    },
+    "advio-03.zip": {
+      "md5": "76773454a210ab28ba5da1b2911cab75",
+      "size": 124728687
+    },
+    "advio-04.zip": {
+      "md5": "d76a82248c27f977723d27fbb3f39213",
+      "size": 110740585
+    },
+    "advio-05.zip": {
+      "md5": "131f37f303619e3a8ff9806ca896c86b",
+      "size": 131657913
+    },
+    "advio-06.zip": {
+      "md5": "8c66b6e17bf10001e1c91f52f11a12bc",
+      "size": 210000595
+    },
+    "advio-07.zip": {
+      "md5": "ec22ead3bdc9a153f2423b9a60e854ee",
+      "size": 74009013
+    },
+    "advio-08.zip": {
+      "md5": "7f6ef2a5417b5e09dab48037407a23be",
+      "size": 81766101
+    },
+    "advio-09.zip": {
+      "md5": "a5fedb98e2f50954c670e61d04642286",
+      "size": 70695364
+    },
+    "advio-10.zip": {
+      "md5": "93bb216bf8c2e24473eed246f4041a9f",
+      "size": 94374165
+    },
+    "advio-11.zip": {
+      "md5": "29372a8bc4063920a102eae5a3c4acfa",
+      "size": 156713273
+    },
+    "advio-12.zip": {
+      "md5": "0289d49bb7901abb34a624242f249988",
+      "size": 86125666
+    },
+    "advio-13.zip": {
+      "md5": "f838f36f4b6aa3c9a2375a39e7a26128",
+      "size": 137269248
+    },
+    "advio-14.zip": {
+      "md5": "04b1a475813d93b7f198945b588350be",
+      "size": 139189043
+    },
+    "advio-15.zip": {
+      "md5": "f5febcd087acd90531aea98efff71c7c",
+      "size": 54845329
+    },
+    "advio-16.zip": {
+      "md5": "19eb64584a43af468ffabd6b4305ac91",
+      "size": 133025378
+    },
+    "advio-17.zip": {
+      "md5": "ed86ea48759576323e50a16a44f6cd85",
+      "size": 160543225
+    },
+    "advio-18.zip": {
+      "md5": "7fff0e6fdc559c30bab84fdde502b3f8",
+      "size": 205020280
+    },
+    "advio-19.zip": {
+      "md5": "0bb1dcc18754b766252ab6d38b2caa8d",
+      "size": 110871860
+    },
+    "advio-20.zip": {
+      "md5": "2f7a99c24960acf0be73e9ec235e8e24",
+      "size": 195538352
+    },
+    "advio-21.zip": {
+      "md5": "b96da89895c81c5dd15d95f142729873",
+      "size": 209791503
+    },
+    "advio-22.zip": {
+      "md5": "8099d5a0e19ae2e8ae1a553bcd9cfbf5",
+      "size": 254664089
+    },
+    "advio-23.zip": {
+      "md5": "2ae1f7b95a25077a5a94578fc2435600",
+      "size": 134340011
+    }
+  },
+  "license": "cc-by-nc-4.0",
+  "record": 1476931
+}

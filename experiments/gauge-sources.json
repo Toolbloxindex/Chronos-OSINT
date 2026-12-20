@@ -1,0 +1,307 @@
+{
+  "audio": {
+    "Fan": {
+      "path": "sample_data/audio_samples/samples_that_match/Fan/fan_on_iphone_apr20at11_36.wav",
+      "sha": "5b92bd3b33a98d71815643c693e1716a05d80a1a",
+      "size": 65359694
+    },
+    "Microwave": {
+      "path": "sample_data/audio_samples/samples_that_dont_match/Microwave/microwave_hum_apr20.m4a",
+      "sha": "9474d20222baac609253ceff4848936369f39e02",
+      "size": 3993841
+    },
+    "Transformer": {
+      "path": "sample_data/audio_samples/samples_that_dont_match/Transformer/Outdoor_transformer_station_apr23.m4a",
+      "sha": "559cd9e3d7f70efe431418a50f25dafc06cf9d23",
+      "size": 1970342
+    },
+    "bose_headphones_near_fan": {
+      "path": "sample_data/audio_samples/samples_that_dont_match/bose_headphones_near_fan/Bose_headphones_next_to_fan_May11at2_24.m4a",
+      "sha": "6f2878be840ce6187798a90dd7b264dff0012b76",
+      "size": 901795
+    },
+    "fan2": {
+      "path": "sample_data/audio_samples/samples_that_match/fan2/fan_on_ipad_apr23at11_18.m4a",
+      "sha": "d3250954caa258ba8cb5113fb928d6da028935e8",
+      "size": 5673916
+    },
+    "macbook_pro_bathroom_exhaust_fan": {
+      "path": "sample_data/audio_samples/samples_that_dont_match/macbook_pro_bathroom_exhaust_fan/Exhaust_fan_in_bathroom_on_macbook_May11at2_26.m4a",
+      "sha": "bc5467ab1bd70ec69b603e218d151c720ef0a868",
+      "size": 2703631
+    }
+  },
+  "base": "https://raw.githubusercontent.com/nate-griff/enf/6c91f229ff76b3f95350c0ad2362f0246db83ea8/",
+  "days": {
+    "2026-03-20": {
+      "path": "source_data/grid_data/2026-03-20.csv",
+      "sha": "ac7b3bd3aee147abbf3a6f70b56ffdb13abea7c5",
+      "size": 259820
+    },
+    "2026-03-21": {
+      "path": "source_data/grid_data/2026-03-21.csv",
+      "sha": "d7694a3e2a3bd601b213d44a9a8bea89f012bc67",
+      "size": 20375720
+    },
+    "2026-03-22": {
+      "path": "source_data/grid_data/2026-03-22.csv",
+      "sha": "521de5151b1c74733866d203cb66fbc2cf866c73",
+      "size": 20310292
+    },
+    "2026-03-23": {
+      "path": "source_data/grid_data/2026-03-23.csv",
+      "sha": "648dfd7d2c4e00960c0f0b65bdd32d9baafd79d7",
+      "size": 20410962
+    },
+    "2026-03-24": {
+      "path": "source_data/grid_data/2026-03-24.csv",
+      "sha": "ee2b5ffbd7a926fbe9100729a8342e74845ce435",
+      "size": 20357203
+    },
+    "2026-03-25": {
+      "path": "source_data/grid_data/2026-03-25.csv",
+      "sha": "4352d9c3968ca8a2d495efc949dda330afa2e8b7",
+      "size": 20368936
+    },
+    "2026-03-26": {
+      "path": "source_data/grid_data/2026-03-26.csv",
+      "sha": "6515e247a862faa7d06f5429d621bc19ac9e02e1",
+      "size": 20371838
+    },
+    "2026-03-27": {
+      "path": "source_data/grid_data/2026-03-27.csv",
+      "sha": "c17c5b9d091013c1ac2653300a1e1a5517be1019",
+      "size": 20151712
+    },
+    "2026-03-28": {
+      "path": "source_data/grid_data/2026-03-28.csv",
+      "sha": "88eb443384493eb2c37f8ebc201927c27484a1e9",
+      "size": 20399410
+    },
+    "2026-03-29": {
+      "path": "source_data/grid_data/2026-03-29.csv",
+      "sha": "15df97e6c05c5738b72b40d32ded553a694aa02c",
+      "size": 20378579
+    },
+    "2026-03-30": {
+      "path": "source_data/grid_data/2026-03-30.csv",
+      "sha": "b02804f2b28fd2e122c616d9e9acba0b49fc735f",
+      "size": 20307409
+    },
+    "2026-03-31": {
+      "path": "source_data/grid_data/2026-03-31.csv",
+      "sha": "3625a4deea7703cd39d48f606ba8c1d0d82bce6f",
+      "size": 20385929
+    },
+    "2026-04-01": {
+      "path": "source_data/grid_data/2026-04-01.csv",
+      "sha": "54130bbd4643c45c8efefdf80e309243c2ef197e",
+      "size": 20396321
+    },
+    "2026-04-02": {
+      "path": "source_data/grid_data/2026-04-02.csv",
+      "sha": "032927a6c785007cbf146a7c0c8fc7ec9f229a70",
+      "size": 20311318
+    },
+    "2026-04-03": {
+      "path": "source_data/grid_data/2026-04-03.csv",
+      "sha": "9ef4163b791d4bec021b2bc7e990a658326c8dc2",
+      "size": 19726245
+    },
+    "2026-04-04": {
+      "path": "source_data/grid_data/2026-04-04.csv",
+      "sha": "bb5fd60022b2117e8827344b8ab205c153884779",
+      "size": 20380176
+    },
+    "2026-04-05": {
+      "path": "source_data/grid_data/2026-04-05.csv",
+      "sha": "1bb37c665cb1cf9925cb6a47d0baa421b26c7bf8",
+      "size": 13341909
+    },
+    "2026-04-06": {
+      "path": "source_data/grid_data/2026-04-06.csv",
+      "sha": "918d993db64f65ffe59588589ef372c07f684030",
+      "size": 20302976
+    },
+    "2026-04-07": {
+      "path": "source_data/grid_data/2026-04-07.csv",
+      "sha": "10d7ffcba854087937e21cd584683e981d89cda8",
+      "size": 20326451
+    },
+    "2026-04-08": {
+      "path": "source_data/grid_data/2026-04-08.csv",
+      "sha": "549d5262b50771ef03473f5ef385ab868b74752b",
+      "size": 20347532
+    },
+    "2026-04-09": {
+      "path": "source_data/grid_data/2026-04-09.csv",
+      "sha": "19bd95c57094cd5432776d7703d731854f36f462",
+      "size": 20322464
+    },
+    "2026-04-10": {
+      "path": "source_data/grid_data/2026-04-10.csv",
+      "sha": "ce89a851c984b06bf2ad7e10f11d5f31e6d9bce7",
+      "size": 20169328
+    },
+    "2026-04-11": {
+      "path": "source_data/grid_data/2026-04-11.csv",
+      "sha": "2675186bbb545d99e5f11bf3d03a5c15c5c01064",
+      "size": 20340897
+    },
+    "2026-04-12": {
+      "path": "source_data/grid_data/2026-04-12.csv",
+      "sha": "fa6e95435d40e7745490cf9c356e98f8ad9a4afb",
+      "size": 20283626
+    },
+    "2026-04-13": {
+      "path": "source_data/grid_data/2026-04-13.csv",
+      "sha": "a5adebf338139eabab6d4233f1b7a0d6290b3d1a",
+      "size": 20244110
+    },
+    "2026-04-14": {
+      "path": "source_data/grid_data/2026-04-14.csv",
+      "sha": "0a33c9100476a5d73f081ae9655ba4afd7a91bae",
+      "size": 20227645
+    },
+    "2026-04-15": {
+      "path": "source_data/grid_data/2026-04-15.csv",
+      "sha": "eb0efbab561035092a948fc15ddab271bae8d421",
+      "size": 20235115
+    },
+    "2026-04-16": {
+      "path": "source_data/grid_data/2026-04-16.csv",
+      "sha": "32e834a0d1f639b897d83b3b57f17a550de9d23c",
+      "size": 20286112
+    },
+    "2026-04-17": {
+      "path": "source_data/grid_data/2026-04-17.csv",
+      "sha": "7e60c0e3bf147763f2c56124b7bbc57a41e38b0a",
+      "size": 20210837
+    },
+    "2026-04-18": {
+      "path": "source_data/grid_data/2026-04-18.csv",
+      "sha": "cc22b604c7eac8153cb06fc3d7b315c0eb037842",
+      "size": 20168831
+    },
+    "2026-04-19": {
+      "path": "source_data/grid_data/2026-04-19.csv",
+      "sha": "2924516ea273f066059c92b46f4fc1eddc5b1637",
+      "size": 20266523
+    },
+    "2026-04-20": {
+      "path": "source_data/grid_data/2026-04-20.csv",
+      "sha": "df756545d84fff18d0f81029d32c88cca8515ba6",
+      "size": 20331590
+    },
+    "2026-04-21": {
+      "path": "source_data/grid_data/2026-04-21.csv",
+      "sha": "aabb6093c30a4c1bb2cfef0e9477dc7a2df1e800",
+      "size": 20364727
+    },
+    "2026-04-22": {
+      "path": "source_data/grid_data/2026-04-22.csv",
+      "sha": "8ff8da9ce2b048f46f919072ae54f22ff9cdffb8",
+      "size": 20283340
+    },
+    "2026-04-23": {
+      "path": "source_data/grid_data/2026-04-23.csv",
+      "sha": "61e6d8c51a21dd95776ff8241ad94e992669e8ff",
+      "size": 18941376
+    },
+    "2026-04-24": {
+      "path": "source_data/grid_data/2026-04-24.csv",
+      "sha": "f64a723019285f56a2696959d1b45372681c3ca5",
+      "size": 20310154
+    },
+    "2026-04-25": {
+      "path": "source_data/grid_data/2026-04-25.csv",
+      "sha": "8eb5ec4798b19a6eb21c0c42cc646611cba63d4f",
+      "size": 20306429
+    },
+    "2026-04-26": {
+      "path": "source_data/grid_data/2026-04-26.csv",
+      "sha": "11c2007d46bae60dc3850f7e6897c77e6da7ac34",
+      "size": 20311010
+    },
+    "2026-04-27": {
+      "path": "source_data/grid_data/2026-04-27.csv",
+      "sha": "ab5ee878ceefd026db9020b4094a5a5332099dbe",
+      "size": 20273789
+    },
+    "2026-04-28": {
+      "path": "source_data/grid_data/2026-04-28.csv",
+      "sha": "54d766b7181656cc2d55729c14b92ff76c6a9593",
+      "size": 20256514
+    },
+    "2026-04-29": {
+      "path": "source_data/grid_data/2026-04-29.csv",
+      "sha": "e14b74a1016d75bb66d0526bf08d44f96b25c6ad",
+      "size": 20166713
+    },
+    "2026-04-30": {
+      "path": "source_data/grid_data/2026-04-30.csv",
+      "sha": "adcc37e7fa5f363e9d0ca165058c4f30b619432b",
+      "size": 20189492
+    },
+    "2026-05-01": {
+      "path": "source_data/grid_data/2026-05-01.csv",
+      "sha": "2da0127db30ca8b770c165962c309595344e45bb",
+      "size": 20234745
+    },
+    "2026-05-02": {
+      "path": "source_data/grid_data/2026-05-02.csv",
+      "sha": "03a65334a26a8152ae06c858dd04264b29a9aaac",
+      "size": 20341812
+    },
+    "2026-05-03": {
+      "path": "source_data/grid_data/2026-05-03.csv",
+      "sha": "d80aa154d50a16ed98cac9dbd0cea05b3e3f485f",
+      "size": 20234684
+    },
+    "2026-05-04": {
+      "path": "source_data/grid_data/2026-05-04.csv",
+      "sha": "fe3b0d37e7b5be69cc5cecbf2b5de332a7504ec9",
+      "size": 20139578
+    },
+    "2026-05-05": {
+      "path": "source_data/grid_data/2026-05-05.csv",
+      "sha": "22ee31f88cea8a85b687fdc6c4cde86b50bde607",
+      "size": 20204057
+    },
+    "2026-05-06": {
+      "path": "source_data/grid_data/2026-05-06.csv",
+      "sha": "0dbafbd86cb965057224beda5a32560d33abd213",
+      "size": 20198244
+    },
+    "2026-05-07": {
+      "path": "source_data/grid_data/2026-05-07.csv",
+      "sha": "238ad1d65f92da373407a9dafe71ac36d1cb8545",
+      "size": 20077836
+    },
+    "2026-05-08": {
+      "path": "source_data/grid_data/2026-05-08.csv",
+      "sha": "5fbf47e330d0c69d210da168fcc5c416386c28f5",
+      "size": 20202476
+    },
+    "2026-05-09": {
+      "path": "source_data/grid_data/2026-05-09.csv",
+      "sha": "0bdc86c52bf73a31bf193a285149aa7295e66875",
+      "size": 20245928
+    },
+    "2026-05-10": {
+      "path": "source_data/grid_data/2026-05-10.csv",
+      "sha": "3bef7d6be594c9b238c8f6c0f5bf50623487507d",
+      "size": 20195842
+    },
+    "2026-05-11": {
+      "path": "source_data/grid_data/2026-05-11.csv",
+      "sha": "1b4c8f627929ca251b6f395ef969becd349efc56",
+      "size": 20200876
+    },
+    "2026-05-12": {
+      "path": "source_data/grid_data/2026-05-12.csv",
+      "sha": "9520a3a0d9effc9099c00ce515bea19874fa4869",
+      "size": 15877696
+    }
+  }
+}

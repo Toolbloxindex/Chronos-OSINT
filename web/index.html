@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="chronos" content="__LOCAL_TOKEN__">
+  <title>Chronos · Recording time analyzer</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/draw.js" defer></script>
+  <script src="/report.js" defer></script>
+  <script src="/excerpt.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Chronos home"><img src="/mark.svg" alt="" width="34" height="34">Chronos</a>
+      <nav aria-label="Resources">
+        <button type="button" class="quiet" id="coverage"><i data-icon="globe"></i>Coverage</button>
+        <button type="button" class="quiet" id="guide"><i data-icon="help"></i>How it works</button>
+        <span class="divider"></span>
+        <button class="privacy" id="privacy"><i data-icon="lock"></i>Local only</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="error" role="alert" hidden><span></span><button aria-label="Dismiss error" data-icon="close"></button></div>
+    <section id="workspace">
+      <div class="intro">
+        <div>
+          <h1>When was this recorded?</h1>
+          <p>Match electrical hum and light flicker to historical power grid measurements.</p>
+        </div>
+        <button class="secondary example-open" type="button"><i data-icon="play"></i>Try an example</button>
+      </div>
+      <div class="instrument">
+        <section class="screen" id="drop" aria-label="Recording input">
+          <div class="scope" aria-hidden="true">
+            <canvas id="scope"></canvas>
+            <div class="scope-head"><span class="watch"><i></i><span id="status">Standby</span></span><span id="carrier">50 Hz</span></div>
+          </div>
+          <input type="file" id="files" multiple hidden accept="audio/*,video/*,.m4a,.aac,.mov,.flac,.wav,.mp3,.ogg,.avi,.mp4,.mkv,.webm,.opus,.aiff,.mts,.ts">
+          <input type="file" id="companion" hidden accept="audio/*,.wav,.aiff,.mp3,.flac,.m4a,.ogg,.aac,.opus">
+          <div class="input-state" id="empty">
+            <h2>Drop a video or audio file here</h2>
+            <p id="formats">MP4, MOV, WAV, MP3 and more</p>
+            <button type="button" class="primary" id="browse"><i data-icon="upload"></i>Choose file</button>
+          </div>
+          <div class="input-state" id="selected" hidden>
+            <div id="filelist"></div>
+            <div class="file-actions">
+              <button type="button" class="text-btn" id="change"><i data-icon="swap"></i>Replace file</button>
+              <button type="button" class="text-btn" id="add"><i data-icon="add"></i>Add matching audio</button>
+            </div>
+            <p id="align-note" hidden>Both files should start at the same moment.</p>
+          </div>
+          <div class="input-state" id="running" hidden>
+            <div class="taskline" role="status" id="task">Opening the recording</div>
+            <div class="meter"><progress id="progress" max="1" value=".01" aria-label="Analysis progress"></progress><span id="percent">1%</span></div>
+            <button class="text-btn" type="button" id="cancel"><i data-icon="stop"></i>Cancel</button>
+          </div>
+          <div class="drop-focus" hidden>Drop to select</div>
+        </section>
+        <form class="controls paper" id="settings">
+          <div class="control-head">
+            <h2>Search settings</h2>
+            <button type="button" class="icon-btn" id="reset" title="Reset settings" aria-label="Reset search settings"><i data-icon="reset"></i></button>
+          </div>
+          <fieldset id="fields">
+            <div class="field">
+              <label for="grid">Power grid</label>
+              <div class="select"><i data-icon="globe"></i><select id="grid" name="grid">
+                <optgroup label="Europe · 50 Hz">
+                  <option value="eu">All European grids</option>
+                  <option value="de">Continental Europe</option>
+                  <option value="gb">Great Britain</option>
+                  <option value="nordic">Nordic grid</option>
+                  <option value="ie">Island of Ireland</option>
+                </optgroup>
+                <optgroup label="North America · 60 Hz · Mar–May 2026" id="na-group">
+                  <option value="na">North America · sample</option>
+                  <option value="ei">Eastern Interconnection</option>
+                  <option value="we">Western Interconnection</option>
+                  <option value="tx">Texas · ERCOT</option>
+                  <option value="qc">Québec</option>
+                </optgroup>
+                <optgroup label="Korea · 60 Hz · Sep 2021">
+                  <option value="kr">Korea · five study days</option>
+                </optgroup>
+              </select><i data-icon="down"></i></div>
+            </div>
+            <fieldset class="field">
+              <legend>Signal source</legend>
+              <div class="toggle" id="modes">
+                <label><input type="radio" name="mode" value="auto" checked><span><i data-icon="layers"></i>Auto</span></label>
+                <label><input type="radio" name="mode" value="audio"><span><i data-icon="audio"></i>Audio</span></label>
+                <label><input type="radio" name="mode" value="video"><span><i data-icon="video"></i>Video</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="length">Excerpt</label>
+              <div class="select"><i data-icon="clock"></i><select id="length">
+                <option value="180">First 3 minutes</option>
+                <option value="120">First 2 minutes</option>
+                <option value="60">First minute</option>
+                <option value="30">First 30 seconds</option>
+                <option value="15">First 15 seconds</option>
+                <option value="900">Full file · up to 15 minutes</option>
+                <option value="custom">Custom excerpt</option>
+              </select><i data-icon="down"></i></div>
+              <div class="pair" id="custom" hidden>
+                <label>Start (seconds)<input id="skip" type="number" step="1" min="0" max="86399" value="0" required></label>
+                <label>Length (seconds)<input id="seconds" type="number" step="1" min="8" max="900" value="120" required></label>
+              </div>
+            </div>
+            <div class="range-wrap">
+              <button id="date-toggle" aria-expanded="false" aria-controls="dates" type="button"><i data-icon="calendar"></i><span>Limit search by date</span><i data-icon="down"></i></button>
+              <div id="dates" hidden>
+                <div class="pair">
+                  <label>From (UTC)<input type="date" id="from"></label>
+                  <label>To (UTC)<input type="date" id="to"></label>
+                </div>
+                <button class="text-btn" id="clear-dates" type="button">Clear dates</button>
+              </div>
+            </div>
+          </fieldset>
+          <div id="settings-note" hidden></div>
+          <button type="submit" class="run" id="run" disabled><span>Analyze recording</span><i data-icon="right"></i></button>
+        </form>
+      </div>
+      <section class="advice" aria-label="Recording tips">
+        <i data-icon="bulb"></i>
+        <p><strong>For a clearer reading</strong> use an original, continuous clip under electric lights. One to three minutes works best. Shorter clips can work with a strong signal.</p>
+      </section>
+    </section>
+    <section id="results" hidden aria-labelledby="outcome">
+      <div class="actions">
+        <button type="button" class="quiet" id="back"><i data-icon="left"></i>Back to recording</button>
+        <div class="inline">
+          <button type="button" class="quiet" id="export"><i data-icon="download"></i>Save report</button>
+          <button type="button" class="secondary" id="new"><i data-icon="add"></i>New recording</button>
+        </div>
+      </div>
+      <div class="summary" id="summary">
+        <div class="summary-text">
+          <div class="eyebrow" id="finding"></div>
+          <h1 id="outcome" tabindex="-1"></h1>
+          <div id="start-time"></div>
+          <p id="explanation"></p>
+          <p class="extra" id="demo-note" hidden></p>
+          <button type="button" class="secondary" id="extend" hidden><i data-icon="clock"></i>Try a longer excerpt</button>
+        </div>
+        <dl id="readout"></dl>
+      </div>
+      <div id="chart-wrap" hidden>
+        <section class="comparison">
+          <div class="comparison-head"><h2 id="chart-title">Frequency comparison</h2>
+            <div class="legend"><span>Recording</span><span>Reference</span></div>
+          </div>
+          <p id="chart-hint"></p>
+          <div id="chart-holder"><canvas id="chart" tabindex="0" role="img" aria-label="Measured and reference frequency changes. Use arrow keys to inspect samples."></canvas><div id="chart-tip" hidden></div></div>
+          <div id="chart-caption"></div>
+        </section>
+      </div>
+      <section class="paper evidence">
+        <h2>Signal details</h2>
+        <div id="signals"></div>
+        <details id="audit" hidden>
+          <summary>Inspect the search <i data-icon="down"></i></summary>
+          <div id="audit-content"></div>
+        </details>
+      </section>
+      <div class="advice"><i data-icon="info"></i><p id="caveat"></p></div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <span><span class="live"></span><span id="service">Connecting to local engine</span></span>
+    <button class="quiet" id="foot-about"><i data-icon="shield"></i>How your files stay private</button>
+  </footer>
+
+  <dialog id="examples" aria-labelledby="ex-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="ex-title">Try an example</h2><button class="icon-btn close" aria-label="Close examples"><i data-icon="close"></i></button></div>
+      <p>Run a fresh search on this device. Both samples use the full available European archive.</p>
+      <button class="example-card" data-demo="room"><i data-icon="video"></i><span><strong>Room lighting</strong><small>2 min · Real camera measurements</small></span><i data-icon="right"></i></button>
+      <button class="example-card" data-demo="tone"><i data-icon="audio"></i><span><strong>Clean electrical hum</strong><small>24 sec · Synthesized audio</small></span><i data-icon="right"></i></button>
+      <p class="fine">The first example uses brightness measurements from a research video by S. Fernández-Menduiña and F. Pérez-González, <a href="https://doi.org/10.5281/zenodo.3549379" target="_blank" rel="noreferrer">CC BY 4.0</a>. The second uses historical GB grid changes. <a href="/examples/tone.wav" download="Chronos-tone.wav">Download the WAV</a>.</p>
+    </div>
+  </dialog>
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="save-title">Save report</h2><button class="icon-btn close" aria-label="Close save options"><i data-icon="close"></i></button></div>
+      <p>These files stay on your device. Each export leaves out the recording and its filename.</p>
+      <button class="example-card" data-format="html"><i data-icon="layers"></i><span><strong>Printable report</strong><small>HTML · Open offline or print to PDF</small></span><i data-icon="download"></i></button>
+      <button class="example-card" data-format="csv"><i data-icon="audio"></i><span><strong>Leading comparison</strong><small>CSV · Elapsed time and both curves</small></span><i data-icon="download"></i></button>
+      <button class="example-card" data-format="json"><i data-icon="globe"></i><span><strong>Full analysis</strong><small>JSON · All signals, settings and scores</small></span><i data-icon="download"></i></button>
+      <p class="fine">Only the JSON includes rejected times and ranked alternatives. Treat them as diagnostics.</p>
+    </div>
+  </dialog>
+  <dialog id="coverage-dialog" aria-labelledby="coverage-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="coverage-title">Grid coverage</h2><button class="icon-btn close" aria-label="Close coverage"><i data-icon="close"></i></button></div>
+      <p>Choose the grid where the recording was made. A missing interval can lead to a convincing wrong time.</p>
+      <div id="coverage-tabs" role="group" aria-label="Reference grids"></div>
+      <p id="zone-desc"></p>
+      <p class="micro" id="zone-summary"></p>
+      <div id="heat" aria-label="Monthly coverage by year"></div>
+      <div class="color-key"><span>Missing</span><i></i><i></i><i></i><i></i><span>Complete</span></div>
+      <div id="month-detail" role="status"></div>
+      <div class="row-end"><button class="secondary" type="button" id="use-grid">Use this grid</button></div>
+      <p class="fine">Times use UTC. Color shows the fraction of measured seconds in a month. Short gaps interrupt a search. Some older records have a reading every four seconds and need at least two minutes of signal.</p>
+    </div>
+  </dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="guide-title">How Chronos works</h2><button class="icon-btn close" aria-label="Close guide"><i data-icon="close"></i></button></div>
+      <p>Power networks speed up and slow down slightly as supply and demand change. These small changes can appear in the buzz of a microphone or the flicker of electric lights.</p>
+      <h3>What it measures</h3>
+      <p>Chronos tracks line-frequency harmonics in sound and changing brightness across camera rows. It searches historical measurements for the same pattern. Auto mode uses either signal or both when they agree.</p>
+      <h3>How to get a useful reading</h3>
+      <ul>
+        <li>Start with unedited footage, steady lighting and original audio. Outdoor scenes, battery lights, music and stabilization can hide the signal.</li>
+        <li>Choose the correct power grid if you know it. A known date range can reduce the number of lookalikes. Check coverage first.</li>
+        <li>Choose video and a matching audio file together if both begin at the same time. You can also analyze either file on its own.</li>
+        <li>The minimum excerpt is eight seconds. Most real recordings need substantially longer. Try another part of the file if the signal is weak.</li>
+        <li>Europe covers four grids with gaps. North America covers parts of March to May 2026. Korea covers five study days in September 2021. Other grids require separate measurements.</li>
+      </ul>
+      <h3>What a candidate means</h3>
+      <p>A candidate is an estimated start time for the file, based on the strongest distinguishable grid match. Edits, recorder drift and local variation can shift it by seconds or more. A match cannot establish authenticity or prove when the scene took place.</p>
+      <p>If there are competing times or a weak signal, Chronos withholds the estimate. The correlation in the report measures curve similarity. It is never a probability of being correct.</p>
+      <p class="fine"><a href="/sources" target="_blank" rel="noreferrer">Data sources, clock notes and credits</a><br>Supported by National Energy SO Open Data</p>
+    </div>
+  </dialog>
+  <dialog id="privacy-dialog" aria-labelledby="private-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="private-title">Private by design</h2><button class="icon-btn close" aria-label="Close privacy details"><i data-icon="close"></i></button></div>
+      <p>This site runs on your computer. Chronos uses temporary local storage only while it reads your media. On this Mac the copy has no visible filename. It closes as soon as decoding finishes or you cancel.</p>
+      <p>For long MP4, MOV and PCM WAV files, Chronos can often read just the chosen section, nearby frames and file tables. Other formats may need space for the whole file. No recording is sent off this computer.</p>
+      <p>Chronos uses relative frame timing and signal measurements. The matcher never sees a filename, upload date, creation tag or account information.</p>
+      <p>The local server keeps a result in memory for up to 30 minutes. Choose New recording to clear the reading from the page. Reports can include signal curves and candidate times. They leave out your media.</p>
+      <p>There are no third-party scripts or analytics. External source links open only when selected.</p>
+    </div>
+  </dialog>
+</body>
+</html>

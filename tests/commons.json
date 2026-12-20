@@ -1,0 +1,74 @@
+{
+  "15979796": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/2011-07-30-Danger.ogv",
+    "source": "https://commons.wikimedia.org/wiki/File:2011-07-30-Danger.ogv",
+    "sha256": "cf2b0ad90fa91ff591eb2300fcaeee54602dbe9ea91d84484a80a52d053e6ea2",
+    "bytes": 28299937,
+    "artist": "R-E-AL (talk | contribs | Gallery)  (German Wikipedia)",
+    "license": "CC BY-SA 3.0"
+  },
+  "76711861": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Planetarium_Hamburg%2C_2019.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Planetarium_Hamburg,_2019.webm",
+    "sha256": "798faf3e5a2bc78c8848da2c1400b2dd095aab2568dba289a03b9ed572953547",
+    "bytes": 78740326,
+    "artist": "Morn",
+    "license": "CC BY-SA 4.0"
+  },
+  "190616919": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Esslinger_Triebwagen_CLR_301_035-1_Halt_im_Bf._Rottleberode.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Esslinger_Triebwagen_CLR_301_035-1_Halt_im_Bf._Rottleberode.webm",
+    "sha256": "e2719b6a07600290ce08947a47bc7d95946696857c6e994058c52f39143f19ce",
+    "bytes": 181728658,
+    "artist": "This Video has been taken with a iPhone 5S.",
+    "license": "CC BY-SA 4.0"
+  },
+  "194993217": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Pyrkon_2026_ambient_indoors_hall.webm/Pyrkon_2026_ambient_indoors_hall.webm.480p.vp9.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyrkon_2026_ambient_indoors_hall.webm",
+    "sha256": "366fee32b5ab6d7b554d3c67cb81c98a480a480dec8e3df3941e786265fa96f9",
+    "bytes": 42683360,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  },
+  "190787781": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Fiskm%C3%A5sar_%C3%A4ter_p%C3%A5_f%C3%B6nsterkarm.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Fiskm%C3%A5sar_%C3%A4ter_p%C3%A5_f%C3%B6nsterkarm.webm",
+    "sha256": "38ade2e3b04c278dc59d28318de4b883881239be2a5cdb8dcac8fa43da5a43fc",
+    "bytes": 175671073,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  },
+  "191311796": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/SweArena_2026_-_match_26.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:SweArena_2026_-_match_26.webm",
+    "sha256": "589b8de5a7e73860e38fec2ca17a613bd910ebe56ecc6017ca5714537b4204ab",
+    "bytes": 241162507,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  },
+  "191115301": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/SweArena_2026_-_match_19b.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:SweArena_2026_-_match_19b.webm",
+    "sha256": "f531d4f490ef7752bd676031fa9fbe5e3bba0a3fc449b69975ea4c478e51b357",
+    "bytes": 275274531,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  },
+  "191307453": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/SweArena_2026_-_match_25.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:SweArena_2026_-_match_25.webm",
+    "sha256": "00193053ccf811e91201fa9909ec6be2d1f82da5bd5316f3851e0b3f131572f2",
+    "bytes": 281935380,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  },
+  "191113233": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/SweArena_2026_-_match_13.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:SweArena_2026_-_match_13.webm",
+    "sha256": "12edbc082bb0d28249f56e5e90cb0680cdd5f9c4df663fbcc3753fa83aa65690",
+    "bytes": 291475614,
+    "artist": "Rose Abrams",
+    "license": "CC BY 4.0"
+  }
+}

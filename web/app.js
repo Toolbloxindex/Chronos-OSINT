@@ -1,0 +1,583 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const token=document.querySelector('meta[name=chronos]').content;
+const icons={
+  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c5 4 5 14 0 18M12 3c-5 4-5 14 0 18',
+  help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.4 9a2.7 2.7 0 1 1 4.2 2.3c-1.1.7-1.6 1-1.6 2.2M12 17h.01',
+  lock:'M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',
+  play:'M20 12 6.5 20V4Z',
+  upload:'M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M7 8.5 12 3l5 5.5M12 3v12',
+  download:'M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M7 10l5 5 5-5M12 15V3',
+  add:'M5 12h14M12 5v14',close:'M6 6l12 12M6 18 18 6',stop:'M6 6h12v12H6z',
+  reset:'M4 5v5h5M4.6 9a8 8 0 1 1-.2 5',
+  swap:'M4 8h15l-4-4M20 16H5l4 4',
+  down:'M6 9l6 6 6-6',right:'M4 12h16M14 6l6 6-6 6',left:'M20 12H4M10 6l-6 6 6 6',
+  layers:'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',
+  audio:'M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4',
+  video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
+  calendar:'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 3v4M16 3v4M4 10h16',
+  bulb:'M9 17c0-3-3-3.5-3-8a6 6 0 1 1 12 0c0 4.5-3 5-3 8ZM10 21h4',
+  shield:'M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6zM8.6 12l2.4 2.4 4.6-4.8',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 8h.01M12 11v5',
+  check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l2.8 2.8L16 9'
+};
+function icon(key,el) {
+  const box=el||document.createElement('i');
+  box.dataset.icon=key;
+  box.setAttribute('aria-hidden','true');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  const props={viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'};
+  for(const [k,v] of Object.entries(props))svg.setAttribute(k,v);
+  path.setAttribute('d',icons[key]);svg.append(path);box.replaceChildren(svg);
+  return box;
+}
+function make(tag,text,className) {
+  const e=document.createElement(tag);
+  if(text!==undefined)e.textContent=text;
+  if(className)e.className=className;
+  return e;
+}
+document.querySelectorAll('i[data-icon]').forEach(i=>icon(i.dataset.icon,i));
+$('error').querySelector('button').append(icon('close'));
+const text=(id,value)=>{$(id).textContent=value;};
+const show=(id,on=true)=>{$(id).hidden=!on;};
+const number=x=>new Intl.NumberFormat('en-US').format(x);
+const size=n=>n>=1024**3?(n/1024**3).toFixed(1)+' GB':n>=1024**2?(n/1024**2).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+const north=['ei','we','tx','qc'];
+const inAmerica=key=>key==='na'||north.includes(key);
+const gridName={eu:'All European grids',de:'Continental Europe',gb:'Great Britain',nordic:'Nordic grid',ie:'Island of Ireland',kr:'Korea · study set',
+  na:'North America · sample',ei:'Eastern Interconnection',we:'Western Interconnection',tx:'Texas · ERCOT',qc:'Québec'};
+const kinds={audio:'Audio',video:'Video',both:'Audio and video'};
+const six=s=>s===1?'second':'seconds';
+let config, files=[],busy=false, active=null, upload=null, lastResult=null, showing=null, currentDemo=null;
+let displayLocal=false, modePicked=false, cancelled=false;
+const mode=()=>$('settings').elements.mode.value;
+// Some pickers call a MOV with multiple sound tracks audio/quicktime.
+// The decoder inspects the actual streams. Keep Video available here.
+const isMovie=f=>/\.(mov|mp4|m4v|mkv|avi|webm|mts|m2ts|3gp|mpg|mpeg)$/i.test(f.name);
+const isSound=f=>!isMovie(f)&&(f.type.startsWith('audio/')||/\.(wav|mp3|m4a|aac|flac|aiff?|opus|ogg|wma|amr|aifc|ac3|caf)$/i.test(f.name));
+const fmtDate=(d,opts,local=false)=>new Intl.DateTimeFormat('en-GB',{...opts,...local?{}:{timeZone:'UTC'}}).format(new Date(d));
+const date=d=>fmtDate(d,{day:'numeric',month:'short',year:'numeric'});
+const timeOf=(d,local)=>typeof d==='string'&&d.length===17&&d.endsWith('Z')
+  ?'≈ '+fmtDate(d,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},local)
+  :fmtDate(d,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'},local);
+const stamp=d=>date(d)+' · '+timeOf(d,false)+' UTC';
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function error(message='') {
+  show('error',Boolean(message));$('error').querySelector('span').textContent=message;
+  if(message)$('error').scrollIntoView({block:'nearest'});
+}
+$('error').querySelector('button').onclick=()=>error();
+function dialog(id) {
+  const d=$(id);
+  if(!d.open)d.showModal();
+  d.scrollTop=0;
+}
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',ev=>{
+  if(ev.target===d)d.close();
+}));
+$('guide').onclick=()=>dialog('guide-dialog');
+$('privacy').onclick=$('foot-about').onclick=()=>dialog('privacy-dialog');
+$('coverage').onclick=()=>{
+  if(!config){error('Coverage is loading. Try again in a moment.');return;}
+  const key=$('grid').value;
+  coverage(key==='eu'?'de':key==='na'?north.find(g=>config.coverage[g])||'ei':key);
+  dialog('coverage-dialog');
+};
+document.querySelectorAll('.example-open').forEach(b=>b.onclick=()=>{if(!busy)dialog('examples');});
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{
+  $('examples').close();
+  if(!busy)start(b.dataset.demo);
+});
+async function api(url,options={}) {
+  const r=await fetch(url,{...options,headers:{'X-Chronos':token,...options.headers}});
+  let body;
+  try {body=await r.json();} catch {throw Error('The local engine sent an unreadable response.');}
+  if(!r.ok)throw Error(body.error||'Could not reach the local engine.');
+  return body;
+}
+async function configure() {
+  try {
+    config=await api('/api/config');
+    const hasNorth=north.some(g=>config.coverage[g]);
+    $('na-group').hidden=$('na-group').disabled=!hasNorth;
+    for(const g of [...north,'de','gb','ie','nordic','kr'])$('grid').querySelector('[value="'+g+'"]').disabled=!config.coverage[g];
+    text('formats','MP4, MOV, WAV, MP3 and more · '+size(config.max_bytes)+(config.sparse?' local buffer':' max'));
+    text('service',config.practice?'Practice archive · 3 months':config.native?'Local engine ready':'Local engine ready · standard speed');
+    if(!config.max_bytes)error('Local storage is low. Free some space before selecting a recording.');
+    refresh();
+  } catch {
+    text('service','Engine unavailable');
+    document.querySelector('.live').style.background='#c56730';
+    error('The local engine is unavailable. Restart Chronos and refresh this tab.');
+  }
+}
+function refresh() {
+  const available=files.length>0;
+  $('drop').dataset.state=busy?'working':available?'ready':'idle';
+  $('drop').classList.toggle('can-drop',!busy&&!available);
+  text('status',busy?'Analyzing':available?'File ready':'Standby');
+  const key=$('grid').value,kr=key==='kr',na=inAmerica(key);
+  text('carrier',busy&&currentDemo?'50 Hz':kr||na?'60 Hz':'50 Hz');
+  show('empty',!busy&&!available);show('selected',!busy&&available);show('running',busy);
+  $('fields').disabled=busy;$('reset').disabled=busy;
+  $('run').disabled=busy||!config||!available;
+  $('run').querySelector('span').textContent=busy?'Analyzing…':'Analyze recording';
+  document.querySelectorAll('.example-open').forEach(b=>b.disabled=busy||!config);
+  const audioOnly=available&&isSound(files[0]);
+  const paired=files.length===2;
+  for(const input of document.querySelectorAll('input[name=mode]')) {
+    input.disabled=paired&&input.value!=='auto'||audioOnly&&input.value==='video';
+  }
+  show('add',available&&!audioOnly&&!paired&&mode()==='auto');
+  show('align-note',paired);
+  const custom=$('length').value==='custom';
+  show('custom',custom);
+  $('skip').disabled=$('seconds').disabled=!custom;
+  show('settings-note',(kr||na||config?.practice)&&!busy);
+  text('settings-note',config?.practice?'Practice data only · Ireland, July 2015 · Continental Europe, May 2019 · Great Britain, March 2025. Install Chronos.grid for wider coverage.':
+    kr?'Korea covers only 17, 19, 21, 23 and 25 September 2021 in Korean local time.':
+    na?'20 March – 12 May 2026 only, with gaps. Times from archived gauge plots are approximate.':'');
+  if(!busy)ChronosDraw.status(available?'ready':'idle');
+}
+function listFiles() {
+  const list=$('filelist');list.replaceChildren();
+  files.forEach((f,i)=>{
+    const row=make('div',undefined,'file-item');
+    const glyph=make('div');glyph.append(icon(isSound(f)?'audio':'video'));
+    const name=make('span');
+    const title=make('strong',f.name);title.title=f.name;
+    name.append(title,make('small',size(f.size)+(i===1?' · Matching audio':'')));
+    const remove=make('button',undefined,'icon-btn');
+    remove.type='button';remove.setAttribute('aria-label','Remove '+f.name);remove.append(icon('close'));
+    remove.onclick=()=>choose(files.filter((_,j)=>i!==j));
+    row.append(glyph,name,remove);list.append(row);
+  });
+}
+function choose(input) {
+  if(busy)return;
+  const next=Array.from(input);
+  if(next.length>2)return error('Choose one recording, or one video and one matching audio file.');
+  if(next.some(f=>!f.size))return error('This file is empty. Choose another recording.');
+  if(next.length===2) {
+    if(isSound(next[0])===isSound(next[1]))return error('Select a video and a matching audio track for the same recording.');
+    next.sort((a,b)=>Number(isSound(a))-Number(isSound(b)));
+  }
+  if(config&&!config.sparse&&next.reduce((s,f)=>s+f.size,0)>config.max_bytes)
+    return error('Select a smaller file. The current local upload limit is '+size(config.max_bytes)+'.');
+  files=next;
+  if(files.length===2 || (files.length&&isSound(files[0])&&mode()==='video'))$('settings').elements.mode.value='auto';
+  if(!modePicked)$('settings').elements.mode.value='auto';
+  error();listFiles();refresh();
+}
+$('browse').onclick=$('change').onclick=()=>$('files').click();
+$('add').onclick=()=>$('companion').click();
+$('drop').onclick=e=>{
+  if(!busy&&!files.length&&!e.target.closest('button,input'))$('files').click();
+};
+$('files').onchange=e=>{if(e.target.files.length)choose(e.target.files);e.target.value='';};
+$('companion').onchange=e=>{if(e.target.files.length)choose([...files,e.target.files[0]]);e.target.value='';};
+let drags=0;
+const overlay=on=>{document.querySelector('.drop-focus').hidden=!on;};
+document.addEventListener('dragover',e=>{e.preventDefault();});
+document.addEventListener('dragenter',e=>{
+  if(!e.dataTransfer.types.includes('Files')||busy||$('workspace').hidden)return;
+  e.preventDefault();drags++;overlay(true);
+});
+document.addEventListener('dragleave',()=>{drags=Math.max(0,drags-1);if(drags===0)overlay(false);});
+document.addEventListener('drop',e=>{
+  e.preventDefault();drags=0;overlay(false);
+  if(!busy&&!$('workspace').hidden&&e.dataTransfer.files.length)choose(e.dataTransfer.files);
+});
+function dateToggle(on) {
+  show('dates',on);
+  $('date-toggle').setAttribute('aria-expanded',String(on));
+  const applied=on&&($('from').value||$('to').value);
+  $('date-toggle').classList.toggle('active',Boolean(applied));
+  $('date-toggle').querySelector('span').textContent=applied?'Date filter applied':'Limit search by date';
+}
+$('date-toggle').onclick=()=>dateToggle($('dates').hidden);
+$('clear-dates').onclick=()=>{$('from').value=$('to').value='';dateToggle(false);};
+$('from').onchange=$('to').onchange=()=>dateToggle(true);
+$('length').onchange=$('grid').onchange=()=>{error();refresh();};
+$('modes').onchange=()=>{modePicked=true;refresh();};
+$('reset').onclick=()=>{
+  HTMLFormElement.prototype.reset.call($('settings'));modePicked=false;dateToggle(false);error();refresh();
+};
+function settings() {
+  const custom=$('length').value==='custom';
+  const dateOn=!$('dates').hidden;
+  return {grid:$('grid').value,mode:mode(),offset:custom?Number($('skip').value):0,
+          seconds:custom?Number($('seconds').value):Number($('length').value),
+          from:dateOn?$('from').value:'',to:dateOn?$('to').value:'',
+          companion_bytes:files.length===2?files[1].size:0};
+}
+function progress(fraction,label) {
+  const f=Math.max(.005,Math.min(1,fraction));
+  $('progress').value=f;text('percent',Math.round(100*f)+'%');
+  if($('task').textContent!==label)text('task',label);
+  ChronosDraw.status('working',f);
+}
+function send(path,options,body) {
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    upload=xhr;
+    xhr.open('POST',path);
+    xhr.setRequestHeader('X-Chronos',token);
+    xhr.setRequestHeader('X-Options',JSON.stringify(options));
+    xhr.upload.onprogress=e=>{
+      if(e.lengthComputable)progress(.065*e.loaded/Math.max(1,e.total),'Reading file locally');
+    };
+    xhr.onload=()=>{
+      if(xhr.status===202)resolve();
+      else {
+        let message='File transfer failed. Try a smaller recording.';
+        try{message=JSON.parse(xhr.responseText).error||message;}catch{}
+        reject(Error(message));
+      }
+    };
+    xhr.onabort=()=>reject(Error('Cancelled'));
+    xhr.onerror=()=>reject(Error('The local connection was interrupted.'));
+    xhr.send(body);
+  });
+}
+async function forget() {
+  if(!active)return;
+  const path=active;active=null;
+  try{await api(path,{method:'DELETE',keepalive:true});}catch{}
+}
+async function start(demo=null) {
+  if(busy||(!demo&&!files.length)||!config)return;
+  const options=demo?{demo,mode:'auto',grid:'eu',seconds:demo==='tone'?24:120}:settings();
+  if(options.from&&options.to&&options.from>options.to)return error('Choose an end date on or after the start date.');
+  error();busy=true;cancelled=false;currentDemo=demo;refresh();
+  $('cancel').disabled=false;
+  progress(.005,demo?'Opening example':'Reading file locally');
+  await forget();
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  const path='/api/jobs/'+id;
+  active=path;
+  try {
+    if(cancelled)return;
+    let body=null;
+    if(!demo) {
+      if(files.some(f=>f.size>=32*1024**2))progress(.01,'Finding the selected excerpt');
+      const inputs=await Promise.all(files.map(f=>config.sparse
+        ?ChronosExcerpt.prepare(f,options,config.max_bytes/files.length):{body:f}));
+      if(cancelled)return;
+      options.ranges=inputs[0].ranges;
+      options.companion_ranges=inputs[1]?.ranges;
+      options.companion_bytes=inputs[1]?.body.size||0;
+      body=inputs.length===1?inputs[0].body:new Blob(inputs.map(item=>item.body));
+      if(body.size>config.max_bytes) {
+        throw Error('This selection needs '+size(body.size)+' of temporary space. '+size(config.max_bytes)+
+                    ' is available. Try a shorter section or choose a trimmed file.');
+      }
+    }
+    await send(path,options,body);
+    upload=null;
+    for(;;) {
+      if(cancelled&&active!==path)break;
+      const job=await api(path);
+      if(job.state==='done') {
+        if(!cancelled)present(job.result);
+        break;
+      }
+      if(job.state==='error')throw Error(job.message);
+      if(job.state==='cancelled')break;
+      progress(.065+.925*job.share,job.message);
+      await sleep(220);
+    }
+  } catch(e) {
+    if(!cancelled)error(e.message||'Could not finish the search.');
+    await forget();
+  } finally {
+    busy=false;upload=null;cancelled=false;refresh();
+  }
+}
+$('settings').onsubmit=e=>{e.preventDefault();start();};
+$('cancel').onclick=async()=>{
+  if(!busy)return;
+  cancelled=true;$('cancel').disabled=true;text('task','Stopping analysis');
+  if(upload)upload.abort();
+  if(active) {
+    try{await api(active,{method:'DELETE'});}catch{}
+  }
+};
+window.addEventListener('pagehide',()=>{if(active)forget();});
+function clockReading(iso) {
+  const local=displayLocal;
+  text('outcome',fmtDate(iso,{day:'numeric',month:'long',year:'numeric'},local));
+  const time=timeOf(iso,local);
+  const zone=local?new Intl.DateTimeFormat('en-GB',{timeZoneName:'short'}).formatToParts(new Date(iso)).find(x=>x.type==='timeZoneName')?.value:'UTC';
+  const button=make('button',local?'Show UTC':'Show local time');
+  button.onclick=()=>{displayLocal=!local;clockReading(iso);$('start-time').querySelector('button').focus();};
+  $('start-time').replaceChildren(make('span',time+' '+(zone||'local')),button);
+}
+function details(label,value) {
+  $('readout').append(make('dt',label),make('dd',value));
+}
+function inspectPlot(key) {
+  showing=key;
+  const row=lastResult.channels[key];
+  const ok=lastResult.decision.verdict==='candidate'&&row?.passed;
+  if(!row?.plot) {show('chart-wrap',false);ChronosDraw.showPlot(null);return;}
+  show('chart-wrap');
+  text('chart-title',ok?'Frequency comparison':'Closest pattern · unconfirmed');
+  text('chart-hint',row.relative?'Shape of the frequency changes, scaled to compare uncertain light intensity.':'Deviation from '+lastResult.nominal_hz+' Hz in millihertz, shown against elapsed time.');
+  const cc=row.checks.correlation.toFixed(3);
+  text('chart-caption',kinds[key]+'  /  '+gridName[row.grid]+'  /  Correlation '+cc+'  /  '+row.seconds+' s analyzed');
+  ChronosDraw.showPlot(row);
+  document.querySelectorAll('.plot-switch').forEach(button=>{
+    button.textContent=button.dataset.channel===key?'Showing':'View plot';
+    button.disabled=button.dataset.channel===key;
+  });
+}
+function signals(result) {
+  const box=$('signals');box.replaceChildren();
+  const keys=['audio','video','both'];
+  for(const key of keys) {
+    const channel=result.channels[key];
+    const meta=result.diagnostics[key];
+    const disabled=result.media.streams?.includes(key)&&result.options.mode!=='auto'&&result.options.mode!==key;
+    const skipped=result.skipped[key]||(disabled?'Track detected but excluded by your signal setting. Choose Auto to check both tracks.':'');
+    if(!channel&&!meta&&!skipped)continue;
+    const row=make('div',undefined,'signal-row');
+    const words=make('div');
+    let desc=skipped;
+    if(meta) {
+      const bits=[meta.method];
+      if(meta.line_hz)bits.push(meta.line_hz+' Hz');
+      if(meta.db!=null)bits.push(meta.db.toFixed(1)+' dB contrast');
+      if(meta.fps)bits.push(meta.fps.toFixed(2)+' fps');
+      bits.push(meta.seconds+' s');
+      desc=bits.join(' · ')+'.';
+      if(meta.notes.length)desc+=' '+meta.notes.join(' ');
+      if(!channel&&!skipped)desc+=' No eligible reference search.';
+    }else if(channel) {
+      desc=channel.relative?'Light-band matches checked against the microphone trend.':'The analysis combined consistent sound and light measurements.';
+    }
+    const label=key==='both'?'Combined evidence':kinds[key];
+    words.append(make('strong',label),make('p',desc));
+    row.append(icon(key==='both'?'layers':key),words);
+    if(channel&&Object.keys(result.channels).length>1) {
+      const button=make('button','View plot','plot-switch');
+      button.dataset.channel=key;
+      button.onclick=()=>inspectPlot(key);row.append(button);
+    }
+    box.append(row);
+  }
+  if(result.audio_video_correlation!=null) {
+    const p=make('p','Sound and light correlation '+result.audio_video_correlation.toFixed(3)+'.','extra');
+    box.append(p);
+  }
+}
+function audit(result) {
+  const best=result.channels[result.decision.leading_channel];
+  const accepted=result.decision.verdict==='candidate';
+  show('audit',Boolean(best));
+  $('audit').open=false;
+  const box=$('audit-content');box.replaceChildren();
+  if(!best)return;
+  const s=best.checks;
+  function item(label,value) {
+    const div=make('div',undefined,'audit-row');div.append(make('span',label),make('span',value));box.append(div);
+  }
+  box.append(make('p','A high correlation can occur by chance. Chronos also checks the signal, the shape of the changes and the gap to the next distinct recording time.'));
+  item('Measured interval',best.excerpt_start+'–'+(best.excerpt_start+best.seconds)+' s');
+  if(accepted)item('Matched excerpt begins',stamp(result.decision.matched_excerpt_utc));
+  item('Reference spacing',best.reference_step_s+' s');
+  if(s.alignment_step_s!=null)item('Finer timing check',s.alignment_step_s+' s');
+  if(s.area_support!=null) {
+    item('Comparison','Distant Nordic station');
+    box.append(make('p','Rapid fluctuations can move in opposite directions across the Nordic grid. This model checks that pattern at half-second intervals. The score gaps below compare Nordic candidates, with a separate check for the size of the full search.'));
+  }
+  item('Curve correlation',s.correlation.toFixed(3));
+  item('Change correlation',s.changes.toFixed(3));
+  if(s.shape_budget!=null) {
+    item('Short pattern check',s.shape_budget>0?'Passed':'Repetition risk');
+    box.append(make('p','On short excerpts, rounded measurements can repeat. This check compares the variety of frequency changes with the number of possible starts.'));
+  }
+  if(s.lag_correlation!=null) {
+    item('Light phase correlation',s.lag_correlation.toFixed(3));
+    item('Light phase changes',s.lag_changes.toFixed(3));
+    if(s.fluctuations!=null)item('Correlation after removing the slow trend',s.fluctuations.toFixed(3));
+    const support=result.diagnostics.video?.scan_support;
+    if(support!=null)item('Intervals with consistent light bands',Math.round(support*100)+'%');
+    box.append(make('p','For moving cameras, Chronos checks the result a second way using the timing of the flicker. Both checks use the same light signal.'));
+  }
+  item('Score gap / required',s.separation.toFixed(3)+' / '+best.required_gap.toFixed(3));
+  item('Gap to the wider field / required',s.tail_gap.toFixed(3)+' / '+best.required_tail_gap.toFixed(3));
+  if(best.corroborated)box.append(make('p','Separate sound and light searches chose the same interval. The required gaps include a 30% reduction for that agreement.'));
+  if(!best.relative)item('Residual spread',s.fit.toFixed(2)+' mHz');
+  const opts=result.options;
+  if(opts.from||opts.to)item('Date restriction (UTC)',(opts.from||'Earliest')+' to '+(opts.to||'Latest'));
+  for(const [grid,counts] of Object.entries(result.starts_by_grid)) {
+    const count=counts[best.kind]??counts.video??0;
+    item(gridName[grid],number(count)+' starts');
+  }
+  const slow=result.four_second_starts||{};
+  const samples=slow[best.kind]??slow.video??0;
+  if(samples)item('Continental Europe · 4 s',number(samples)+' additional starts');
+  box.append(make('p','The gaps compare search scores. Larger gaps mean a more distinct match. The JSON includes ranked alternatives for inspection, even when Chronos withholds a time.'));
+  if(!accepted) {
+    const button=make('button','Inspect the rejected match');
+    button.onclick=()=>{
+      button.remove();
+      box.append(make('p','Rejected comparison only. This time did not pass the evidence checks.'));
+      item(gridName[best.grid],stamp(best.leading_start_utc));
+    };
+    box.append(button);
+  }
+}
+function present(result) {
+  lastResult=result;
+  const d=result.decision, ok=d.verdict==='candidate';
+  const row=result.channels[d.leading_channel];
+  const title=$('finding');
+  $('summary').classList.toggle('weak',!ok);
+  title.replaceChildren(icon(ok?'check':'info'),make('span',ok?'Estimated file start':'Time withheld'));
+  displayLocal=false;
+  show('start-time',ok);
+  if(ok)clockReading(d.candidate_start_utc);
+  else text('outcome','Insufficient evidence');
+  const matchInfo=d.independent_agreement?'Sound and light independently point to the same time. ':d.leading_channel==='audio'?'The electrical hum matches a pattern in the archive. ':d.leading_channel==='video'?'Changes in the light match a pattern in the archive. ':'Sound and light support this candidate. ';
+  let explanation=ok?matchInfo+(d.clock_note||'Allow for recorder drift and local variation of several seconds or more.'):d.reasons.slice(0,2).join(' ');
+  if(ok&&result.options.offset>0)explanation+=' The estimate includes the '+result.options.offset+' s skipped at the start.';
+  if(!ok) {
+    if(Object.keys(result.starts_by_grid).length&&!d.eligible_starts)explanation+=' Check grid coverage or widen the date range.';
+    else explanation+=' Try a longer, uninterrupted excerpt with the original sound or steadier electric lighting.';
+  }
+  text('explanation',explanation);
+  const demo=result.media.demo;
+  show('demo-note',Boolean(demo));
+  text('demo-note',demo==='room'?'Example · Real brightness measurements from a research camera in Spain. This sample skips video decoding.':demo==='tone'?'Example · A generated 24-second hum from a real British grid trace.':'');
+  $('readout').replaceChildren();
+  details(ok?'Grid':'Search',gridName[ok?d.grid:result.options.grid]);
+  if(row)details('Signal',kinds[row.kind]);
+  const duration=row?.seconds||Math.floor(result.media.audio_seconds||result.media.video_seconds||0);
+  details('Excerpt',number(duration)+' '+six(duration));
+  if(d.eligible_starts)details('Starts checked',number(d.eligible_starts));
+  details('Processing',result.seconds_spent.total.toFixed(2)+' s');
+  const more=!ok&&!demo&&files.length&&result.options.seconds<900&&(!result.media.duration||result.media.duration>result.options.offset+result.options.seconds+5);
+  show('extend',more);
+  signals(result);audit(result);text('caveat',result.caveat+' All times refer to the current file, which may have been trimmed.');
+  show('workspace',false);show('results');
+  inspectPlot(d.leading_channel);
+  window.scrollTo(0,0);$('outcome').focus({preventScroll:true});
+}
+function returnToForm(resetFiles=false) {
+  show('results',false);show('workspace');ChronosDraw.showPlot(null);
+  if(resetFiles) {
+    forget();lastResult=null;choose([]);$('reset').click();
+    $('filelist').replaceChildren();$('audit-content').replaceChildren();$('signals').replaceChildren();
+    for(const id of ['outcome','start-time','explanation','readout','chart-tip','chart-caption'])$(id).replaceChildren();
+  }
+  currentDemo=null;error();refresh();window.scrollTo(0,0);
+}
+$('back').onclick=()=>returnToForm();
+$('new').onclick=()=>returnToForm(true);
+$('extend').onclick=()=>{
+  const opt=lastResult.options;
+  returnToForm();
+  $('length').value='custom';
+  $('skip').value=opt.offset;
+  $('seconds').value=Math.min(900,Math.max(120,2*opt.seconds));
+  refresh();start();
+};
+$('export').onclick=()=>{
+  if(!lastResult)return;
+  const row=lastResult.channels[lastResult.decision.leading_channel];
+  document.querySelector('[data-format="csv"]').hidden=!row?.plot;
+  dialog('save-dialog');
+};
+document.querySelectorAll('[data-format]').forEach(button=>button.onclick=()=>{
+  if(!lastResult)return;
+  ChronosReport.save(button.dataset.format,lastResult,{
+    longDate:d=>fmtDate(d,{day:'numeric',month:'long',year:'numeric'}),
+    clock:d=>timeOf(d,false),grids:gridName,kinds,stamp,number
+  });
+  $('save-dialog').close();
+});
+const zones={
+  de:'The interconnected continental grid, including Portugal, Spain, France, Germany, Italy and Poland.',
+  gb:'England, Scotland and Wales. For Northern Ireland choose Island of Ireland.',
+  ie:'The Republic of Ireland and Northern Ireland. Measurements from University College Dublin, with gaps.',
+  nordic:'Norway, Sweden, Finland and eastern Denmark. Western Denmark uses the continental grid.',
+  kr:'A 60 Hz research sample covering five days in September 2021, each starting at midnight in Korea. Times in this view use UTC.',
+  ei:'Eastern Interconnection, including parts of the US and Canada.',
+  we:'Western Interconnection, including parts of the US and Canada.',
+  tx:'ERCOT covers most of Texas. Areas outside ERCOT may use the Eastern or Western Interconnection.',
+  qc:'Québec Interconnection in eastern Canada.'
+};
+function coverage(grid) {
+  const tabs=$('coverage-tabs'),heat=$('heat'),detail=$('month-detail');
+  tabs.replaceChildren();heat.replaceChildren();detail.replaceChildren();
+  for(const [key,label] of Object.entries({de:'Continental',gb:'Britain',nordic:'Nordic',ie:'Ireland',kr:'Korea',ei:'Eastern',we:'Western',tx:'ERCOT',qc:'Québec'})) {
+    if(!config.coverage[key])continue;
+    const button=make('button',label);
+    button.setAttribute('aria-pressed',String(key===grid));
+    button.onclick=()=>coverage(key);tabs.append(button);
+  }
+  const record=config.coverage[grid];
+  text('zone-desc',zones[grid]+(inAmerica(grid)?' This 60 Hz sample uses FNET gauge images with approximate capture times.':''));
+  $('use-grid').disabled=!record;
+  $('use-grid').onclick=()=>applyGrid(grid);
+  if(!record){text('zone-summary','No local references are installed for this grid.');return;}
+  const first=new Date(record.first),last=new Date(record.last);
+  text('zone-summary',date(first)+' – '+date(last)+' · '+number(record.days)+' days with data');
+  const months={};
+  for(const block of record.blocks) {
+    const start=Date.parse(block.block);
+    block.days.forEach((v,i)=>{
+      const day=new Date(start+i*86400000);
+      const key=day.toISOString().slice(0,7);
+      if(!months[key])months[key]={valid:0,days:0};
+      if(v&&block.four_second_samples)months[key].sparse=true;
+      if(v&&block.clock_estimated)months[key].corrected=true;
+      months[key].valid+=v;
+      if(v>0)months[key].days++;
+    });
+  }
+  heat.append(make('span'));
+  for(const letter of 'JFMAMJJASOND')heat.append(make('span',letter));
+  for(let y=first.getUTCFullYear();y<=last.getUTCFullYear();y++) {
+    heat.append(make('span',String(y)));
+    for(let i=0;i<12;i++) {
+      const key=y+'-'+String(i+1).padStart(2,'0');
+      const days=new Date(Date.UTC(y,i+1,0)).getUTCDate();
+      const m=months[key]||{valid:0,days:0};
+      const frac=m.valid/(days*86400);
+      const pct=frac===1?'100%':frac===0?'0%':frac>.9999?'>99.99%':frac<.0001?'<0.01%':(100*frac).toFixed(2)+'%';
+      const desc=fmtDate(key+'-01T00:00:00Z',{year:'numeric',month:'long'})+' · '+pct+' measured · '+m.days+' of '+days+' days'+(m.sparse?' · 4 s samples · use at least 2 min':'')+(m.corrected?' · Some times approximate':'');
+      const b=make('button');
+      b.dataset.v=frac===1?'3':frac>=.8?'2':frac>0?'1':'0';
+      b.title=desc;b.setAttribute('aria-label',desc);b.setAttribute('aria-pressed','false');
+      function select() {
+        const previous=heat.querySelector('[aria-pressed=true]');
+        if(previous)previous.setAttribute('aria-pressed','false');
+        b.setAttribute('aria-pressed','true');
+        detail.replaceChildren(make('span',desc));
+        if(frac) {
+          const btn=make('button','Search month');
+          btn.onclick=()=>applyGrid(grid,key+'-01',key+'-'+days);
+          detail.append(btn);
+        }
+      }
+      b.onclick=select;b.onfocus=select;
+      b.onmouseenter=()=>{if(!heat.matches(':focus-within'))select();};
+      heat.append(b);
+    }
+  }
+  detail.append(make('span','Select a month to inspect its measured coverage.'));
+}
+function applyGrid(grid,from='',to='') {
+  if(busy)return;
+  if(!$('results').hidden)returnToForm();
+  $('grid').value=grid;$('from').value=from;$('to').value=to;
+  dateToggle(Boolean(from||to));$('coverage-dialog').close();refresh();$('grid').focus();
+}
+refresh();configure();

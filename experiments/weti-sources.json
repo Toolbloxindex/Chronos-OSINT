@@ -1,0 +1,506 @@
+{
+  "2016-01": {
+    "bytes": 463627303,
+    "name": "WETI_2016_1.csv",
+    "sha256": "5bb3d474fcb7e7a17b1d8a6babc456fbf28c89bc2875a2626bf0e289ee63ed61",
+    "url": "https://osf.io/download/e7wyf/"
+  },
+  "2016-02": {
+    "bytes": 407381069,
+    "name": "WETI_2016_2.csv",
+    "sha256": "99c630cd078bec7f05d2211ac31b4226bf4d406a688b979f7621216f214ac80b",
+    "url": "https://osf.io/download/6yz5k/"
+  },
+  "2016-03": {
+    "bytes": 424161177,
+    "name": "WETI_2016_3.csv",
+    "sha256": "5833d71c497e143717abf243f07c9336b9e4e2f7d1a46a3406f1aeaac6bbb589",
+    "url": "https://osf.io/download/61bc509440147e00b29a1b71/"
+  },
+  "2016-04": {
+    "bytes": 424417718,
+    "name": "WETI_2016_4.csv",
+    "sha256": "f9aa78d51b884e8f138e2cd710e0f245cfcc88bc2d61a251734fed955ef37446",
+    "url": "https://osf.io/download/61bc5095a23afc00b2164a9e/"
+  },
+  "2016-05": {
+    "bytes": 413274410,
+    "name": "WETI_2016_5.csv",
+    "sha256": "7bc3405c303b8b7e19ac55803c9948990f70e3a0fb836dbbab8968f42959d9b6",
+    "url": "https://osf.io/download/61bc508fa23afc00b2164a74/"
+  },
+  "2016-06": {
+    "bytes": 351125410,
+    "name": "WETI_2016_6.csv",
+    "sha256": "51a3de71926e2168a0cbb16022504daa54cd43dbe5058106d21fc59d2a3b3c79",
+    "url": "https://osf.io/download/61bc513ad4108a00b7bffe40/"
+  },
+  "2016-07": {
+    "bytes": 403207376,
+    "name": "WETI_2016_7.csv",
+    "sha256": "bcd41103926aeecfb9665594093ba4eb7f6280c6d073d56b1e794e323fab30d7",
+    "url": "https://osf.io/download/61bc516ed4108a00b7bffeeb/"
+  },
+  "2016-08": {
+    "bytes": 436105247,
+    "name": "WETI_2016_8.csv",
+    "sha256": "fb0430c08075ca8b2d5415eb8cb079d66e8a567ce6fd6b6eb3c4d0b6b6d61449",
+    "url": "https://osf.io/download/61bc5185a23afc00b11647b3/"
+  },
+  "2016-09": {
+    "bytes": 424721396,
+    "name": "WETI_2016_9.csv",
+    "sha256": "ab67d1168cef4f4efd65073cfcda3cb3fd364f1d88c9a2714a48e04945e4bba3",
+    "url": "https://osf.io/download/61bc518240147e00b69a07c5/"
+  },
+  "2016-10": {
+    "bytes": 454905975,
+    "name": "WETI_2016_10.csv",
+    "sha256": "e1f308a5ae8afebe986b544fad80887b48afa0f52dbb3c0954a69ebd06864e3f",
+    "url": "https://osf.io/download/ucn8k/"
+  },
+  "2016-11": {
+    "bytes": 439093716,
+    "name": "WETI_2016_11.csv",
+    "sha256": "9da1dd44098d01c52616193754fd960d8966b33fe0ccf1f2fe59b2a4f7f3eb94",
+    "url": "https://osf.io/download/61bc519740147e00b29a1eef/"
+  },
+  "2016-12": {
+    "bytes": 454335808,
+    "name": "WETI_2016_12.csv",
+    "sha256": "bf4436e117cd0bfd16a9780bdeea1733f1d268796c6dbd616647afb0905fbf13",
+    "url": "https://osf.io/download/vdbts/"
+  },
+  "2017-01": {
+    "bytes": 436956413,
+    "name": "WETI_2017_1.csv",
+    "sha256": "50f7088830e377b65835c9b0ded8986ffb8b360e9fac40f89fc2f2d0452a79f2",
+    "url": "https://osf.io/download/89zm7/"
+  },
+  "2017-02": {
+    "bytes": 398574707,
+    "name": "WETI_2017_2.csv",
+    "sha256": "58056d5d217238ea58c5fc64d7fff6c9458974eb69bed194f47c36ed13fa9706",
+    "url": "https://osf.io/download/61bc554240147e00b69a15dd/"
+  },
+  "2017-03": {
+    "bytes": 436653596,
+    "name": "WETI_2017_3.csv",
+    "sha256": "6bc97488a7d6691a4611867a7bbdbff19e6c78583b3ce2aaa9429ba84b710001",
+    "url": "https://osf.io/download/x8aht/"
+  },
+  "2017-04": {
+    "bytes": 425032592,
+    "name": "WETI_2017_4.csv",
+    "sha256": "8643a4b4553640075dcd8779694ca16b0bb7f244fd5e34e499278bb7f1f878be",
+    "url": "https://osf.io/download/61bc55542cba3f00a6ae782f/"
+  },
+  "2017-05": {
+    "bytes": 441200466,
+    "name": "WETI_2017_5.csv",
+    "sha256": "6560e784fd92da7cdcd9621f2bac9b4e31daf85ad2b8f177fb3394bf5ce8bcac",
+    "url": "https://osf.io/download/61bc55572cba3f00aaae681d/"
+  },
+  "2017-06": {
+    "bytes": 421961860,
+    "name": "WETI_2017_6.csv",
+    "sha256": "b9f73f64a0174479dc92068a11849e45aedbc5c0f8acb099bb6d2bb521eef9de",
+    "url": "https://osf.io/download/61bc562ba23afc00b21661cc/"
+  },
+  "2017-07": {
+    "bytes": 438853163,
+    "name": "WETI_2017_7.csv",
+    "sha256": "f59e5e4fee4343b99cf0577891fc61a64437c3b5663e941b8999055e5b360077",
+    "url": "https://osf.io/download/61bc5659d4108a00b4c00dc1/"
+  },
+  "2017-08": {
+    "bytes": 342673150,
+    "name": "WETI_2017_8.csv",
+    "sha256": "d22030c8fd57429ee4d43abb69850c528f8af53ecff4541ada63ca7f9840e904",
+    "url": "https://osf.io/download/61bc562c40147e00b69a1a19/"
+  },
+  "2017-09": {
+    "bytes": 422874666,
+    "name": "WETI_2017_9.csv",
+    "sha256": "6b7b1bfb7a5459b230c8ae733e7eff4afc7ba01ade70b0937c92f7a5dd5b9003",
+    "url": "https://osf.io/download/61bc5658a23afc00b61642f1/"
+  },
+  "2017-10": {
+    "bytes": 455618826,
+    "name": "WETI_2017_10.csv",
+    "sha256": "958c808bb0e6c12387c74ff224c68d8472ad7a7de11828761a4d31519dcc8db8",
+    "url": "https://osf.io/download/61bc5662a23afc00b6164320/"
+  },
+  "2017-11": {
+    "bytes": 425350939,
+    "name": "WETI_2017_11.csv",
+    "sha256": "0a4aec3a4bd5e618db003549fdb77f5384f5145fb864e9b02bf200e349331ebf",
+    "url": "https://osf.io/download/d59pb/"
+  },
+  "2017-12": {
+    "bytes": 455253611,
+    "name": "WETI_2017_12.csv",
+    "sha256": "e224a87201816d59efcbcca642b59ff9d2d47fefabc0a8efd8f9a28714ebc388",
+    "url": "https://osf.io/download/9xyvq/"
+  },
+  "2018-01": {
+    "bytes": 440121384,
+    "name": "WETI_2018_1.csv",
+    "sha256": "edaa2d3793058472ab176560dd0b46958a7d2a3b7f925c161c33571cf4eeb764",
+    "url": "https://osf.io/download/61bc57d004592c00b65dc382/"
+  },
+  "2018-02": {
+    "bytes": 395192686,
+    "name": "WETI_2018_2.csv",
+    "sha256": "06fdb19ba4a0e345f6ee5edd5308f0bc68693d16ed6b056539b54f600c979bc3",
+    "url": "https://osf.io/download/61bc57b8a23afc00b9164115/"
+  },
+  "2018-03": {
+    "bytes": 439787016,
+    "name": "WETI_2018_3.csv",
+    "sha256": "813450e7d9343d6d85df655a74ea4fa247fd561917f31246000d457ac2f8af58",
+    "url": "https://osf.io/download/8r5ux/"
+  },
+  "2018-04": {
+    "bytes": 420877854,
+    "name": "WETI_2018_4.csv",
+    "sha256": "58f1f3cb038d832572be1327a3c2ca4bc389aded8cc051a022eef81ed7491cf2",
+    "url": "https://osf.io/download/61bc57c92cba3f00a6ae7eb7/"
+  },
+  "2018-05": {
+    "bytes": 425344187,
+    "name": "WETI_2018_5.csv",
+    "sha256": "2e53f3fe5154b6f04452d6c684ca1f134901f7a18594a4eb5c70eedc8135c7c2",
+    "url": "https://osf.io/download/61bc57cdd4108a00b4c00e87/"
+  },
+  "2018-06": {
+    "bytes": 423987998,
+    "name": "WETI_2018_6.csv",
+    "sha256": "48399c94aa0bdce38f2b1f5ed6c9e2b9680e1a4a6ac76ad79dc5f83e7f7de158",
+    "url": "https://osf.io/download/61bc58802cba3f00aaae7353/"
+  },
+  "2018-07": {
+    "bytes": 431098702,
+    "name": "WETI_2018_7.csv",
+    "sha256": "84fb07405bcf8098cf7df136a91e9c7e06efe175ce70992f42e9718a995f0464",
+    "url": "https://osf.io/download/61bc58c404592c00ad5dd8b4/"
+  },
+  "2018-08": {
+    "bytes": 438874158,
+    "name": "WETI_2018_8.csv",
+    "sha256": "4f37cc78203d294196195d71507a2d25f84be58e9f272dba26b981925eb76060",
+    "url": "https://osf.io/download/61bc58ced4108a00bcc01185/"
+  },
+  "2018-09": {
+    "bytes": 428433547,
+    "name": "WETI_2018_9.csv",
+    "sha256": "7d2c81679f04c719894c105621561fce5fa10162e37fc69d1b3727f6563c6a27",
+    "url": "https://osf.io/download/61bc58d004592c00b65dc7a8/"
+  },
+  "2018-10": {
+    "bytes": 460122854,
+    "name": "WETI_2018_10.csv",
+    "sha256": "ade70124080e2718313535f30c78a0302948b878b32d3f31b4071ad521c2f798",
+    "url": "https://osf.io/download/x7k8v/"
+  },
+  "2018-11": {
+    "bytes": 377040493,
+    "name": "WETI_2018_11.csv",
+    "sha256": "1377ecd61d0d39a092a305752d9533d0fd4e92235e681c2a9e29432f36b9ab16",
+    "url": "https://osf.io/download/61bc58c740147e00b99a0e8e/"
+  },
+  "2018-12": {
+    "bytes": 381711401,
+    "name": "WETI_2018_12.csv",
+    "sha256": "4d3cca9619251ca64f567d90b77d83710d759cb255e21f85f3e405865dd8bd10",
+    "url": "https://osf.io/download/61bc591ca23afc00b9164778/"
+  },
+  "2019-01": {
+    "bytes": 426733845,
+    "name": "WETI_2019_1.csv",
+    "sha256": "106c8d925f366baef8ac04942b324f017386dbca546a3bab0168c205faef1007",
+    "url": "https://osf.io/download/ms2cu/"
+  },
+  "2019-02": {
+    "bytes": 367285593,
+    "name": "WETI_2019_2.csv",
+    "sha256": "b18bfbc0daf16e72cb9af1f528d89b7b7cf819e0a37b9cdb3ead2de48e437aec",
+    "url": "https://osf.io/download/61bc5a26d4108a00bcc0176e/"
+  },
+  "2019-03": {
+    "bytes": 440136604,
+    "name": "WETI_2019_3.csv",
+    "sha256": "5e2c29e38cfaa64fda4c0635291e7103806b7f9850cf5cd8217e25fb55d4e111",
+    "url": "https://osf.io/download/61bc5a5404592c00b65dcde8/"
+  },
+  "2019-04": {
+    "bytes": 424547844,
+    "name": "WETI_2019_4.csv",
+    "sha256": "a113b5795f78e5d385b051af9f9d0add56fb9a5d1e34dca214effa458c76adbd",
+    "url": "https://osf.io/download/61bc5a4f40147e00b69a25d3/"
+  },
+  "2019-05": {
+    "bytes": 436928692,
+    "name": "WETI_2019_5.csv",
+    "sha256": "020d9f95562c8fec6a344b63870732d2bc0fd3522fb08598c452ef89feebc956",
+    "url": "https://osf.io/download/61bc5a54d4108a00b8c018c3/"
+  },
+  "2019-06": {
+    "bytes": 425847745,
+    "name": "WETI_2019_6.csv",
+    "sha256": "796cbc80d4c60d24d61489107799d97c102bb05baf88ee8459ca35944be30604",
+    "url": "https://osf.io/download/61bc5ac2a23afc00b61649b0/"
+  },
+  "2019-07": {
+    "bytes": 443612053,
+    "name": "WETI_2019_7.csv",
+    "sha256": "f6816196b20f4f10a3b80e0d61b53165002e73a147cd2a4aa924425af7188a0c",
+    "url": "https://osf.io/download/s3z58/"
+  },
+  "2019-08": {
+    "bytes": 443827160,
+    "name": "WETI_2019_8.csv",
+    "sha256": "7951117cd1eb13427c3cf714931bf15b75b9e81669005f43e82b5ca5d843c96c",
+    "url": "https://osf.io/download/61bc5b3d2cba3f009eae7f12/"
+  },
+  "2019-09": {
+    "bytes": 429236489,
+    "name": "WETI_2019_9.csv",
+    "sha256": "630feef29e8b4f1660a2315a04ebc8a3e05c304a0fd138416319c0aba984b5ef",
+    "url": "https://osf.io/download/61bc5b3dd4108a00b8c01aec/"
+  },
+  "2019-10": {
+    "bytes": 460112527,
+    "name": "WETI_2019_10.csv",
+    "sha256": "209446cf207517427eb15d4afe493f206fdca04515a54faec99a9ab2f14f7216",
+    "url": "https://osf.io/download/61bc5b45d4108a00b8c01b0a/"
+  },
+  "2019-11": {
+    "bytes": 444961259,
+    "name": "WETI_2019_11.csv",
+    "sha256": "1142243fe6aebccd8dd5119a4b69656d7e67c04fba77f9534d6120fe52cefe00",
+    "url": "https://osf.io/download/61bc5b6fa23afc00bd1640b2/"
+  },
+  "2019-12": {
+    "bytes": 459989354,
+    "name": "WETI_2019_12.csv",
+    "sha256": "f135a66b8995c7407820838caf628edecdfb2caaa058ef1f72ad004bcab7f6ac",
+    "url": "https://osf.io/download/61bc5b8ca23afc00bd16412a/"
+  },
+  "2020-01": {
+    "bytes": 443371341,
+    "name": "WETI_2020_1.csv",
+    "sha256": "b6845faa305c627a12ed29f0c9a3946a1afd1222ef4502314b68afef49890a6b",
+    "url": "https://osf.io/download/542wd/"
+  },
+  "2020-02": {
+    "bytes": 414852151,
+    "name": "WETI_2020_2.csv",
+    "sha256": "95d5c1fd76a9cd454d8ac9115c7c112d45ef68e15eb7f209a2165633fd68ac73",
+    "url": "https://osf.io/download/61bc5c9ad4108a00c4bff9bd/"
+  },
+  "2020-03": {
+    "bytes": 443572079,
+    "name": "WETI_2020_3.csv",
+    "sha256": "3c69be491203e3d67df1fcf7c3d8b6deb751b4f537c02fae2902d589deda7110",
+    "url": "https://osf.io/download/t2rz8/"
+  },
+  "2020-04": {
+    "bytes": 428847239,
+    "name": "WETI_2020_4.csv",
+    "sha256": "5a431f8ff74cf98ee6cd2e7d3ac038d8090f58c5c82df9d535f166e7e041b860",
+    "url": "https://osf.io/download/cgqpx/"
+  },
+  "2020-05": {
+    "bytes": 443519010,
+    "name": "WETI_2020_5.csv",
+    "sha256": "e9bcd3ea45be4b530aba014d7b116c34bcbd4a0f09b222b4106dbd9f3b9bfc1f",
+    "url": "https://osf.io/download/qcugt/"
+  },
+  "2020-06": {
+    "bytes": 260797494,
+    "name": "WETI_2020_6.csv",
+    "sha256": "30b9cecc89ef3d7bee71f32f910791247c4f3d02fe0e4b31c8a36237d43fa6c9",
+    "url": "https://osf.io/download/61bc5d1da23afc00bd1648b7/"
+  },
+  "2020-07": {
+    "bytes": 178872355,
+    "name": "WETI_2020_7.csv",
+    "sha256": "1dfe63ab7d72103944760b25a2513e63f192b4858ce409e2cc09f7ec0d6b05b3",
+    "url": "https://osf.io/download/61bc5cfb04592c00af5de192/"
+  },
+  "2020-08": {
+    "bytes": 443516427,
+    "name": "WETI_2020_8.csv",
+    "sha256": "f833fd4f9d371008eab8cc26f8dde887703b52ee56b5576ce3bb24f0dfbb8786",
+    "url": "https://osf.io/download/61bc5d94a23afc00b91656a5/"
+  },
+  "2020-09": {
+    "bytes": 429241029,
+    "name": "WETI_2020_9.csv",
+    "sha256": "642ea378d1b46e2928f3e019f4959a4d21fc32887f42fd12ff13e651dcbc62ac",
+    "url": "https://osf.io/download/qaydh/"
+  },
+  "2020-10": {
+    "bytes": 459915579,
+    "name": "WETI_2020_10.csv",
+    "sha256": "ee59057b41232146cff6c57a6bf5f4454bc0df94d4a751afae618d22d2389f49",
+    "url": "https://osf.io/download/d3n95/"
+  },
+  "2020-11": {
+    "bytes": 444840734,
+    "name": "WETI_2020_11.csv",
+    "sha256": "921b2baa8e69ed1270e00e06b64b46812b0390557fd76474f444fab81977f3d4",
+    "url": "https://osf.io/download/61bc5db9a23afc00b91656f6/"
+  },
+  "2020-12": {
+    "bytes": 459754833,
+    "name": "WETI_2020_12.csv",
+    "sha256": "f8ca97ac3ae29c70f3823b070633c5f5dcf2bcd032575ad41ae7fa200b936312",
+    "url": "https://osf.io/download/jpy4h/"
+  },
+  "2021-01": {
+    "bytes": 443458499,
+    "name": "WETI_2021_1.csv",
+    "sha256": "1b698ccdd6cfd3eb011fc1fca7632114dd689bcfb03a899d195fa2dddcefcaa1",
+    "url": "https://osf.io/download/utk6r/"
+  },
+  "2021-02": {
+    "bytes": 399918729,
+    "name": "WETI_2021_2.csv",
+    "sha256": "799066869e0a099c6b1a0888461d0dbf38dfe80c333d0404076af7980a773f73",
+    "url": "https://osf.io/download/m5cty/"
+  },
+  "2021-03": {
+    "bytes": 370372725,
+    "name": "WETI_2021_3.csv",
+    "sha256": "27f18289fa786a555f424824b24e95a9b7766faa182194898279997b9fdc60b0",
+    "url": "https://osf.io/download/r7duk/"
+  },
+  "2021-04": {
+    "bytes": 135790334,
+    "name": "WETI_2021_4.csv",
+    "sha256": "c2adb5769517fa5d3fd0a417f950e3464733b5b3267674689a544d75b6bf2595",
+    "url": "https://osf.io/download/jvg7z/"
+  },
+  "2021-05": {
+    "bytes": 443466486,
+    "name": "WETI_2021_5.csv",
+    "sha256": "0143a6cdd9f92eb972c86d7008543ed05806ba2d67bb894e1bc4b8647b41eb87",
+    "url": "https://osf.io/download/pmkjd/"
+  },
+  "2021-06": {
+    "bytes": 429278016,
+    "name": "WETI_2021_6.csv",
+    "sha256": "ac7d4a7704c662bef56d728e08f74cd6af29de50cb715a3a3fd47412180efa1d",
+    "url": "https://osf.io/download/hyus7/"
+  },
+  "2021-07": {
+    "bytes": 443323379,
+    "name": "WETI_2021_7.csv",
+    "sha256": "df210728aa1361f253cf3249b97c63c535d6dc36563bb475dcaa8f61b4639189",
+    "url": "https://osf.io/download/mvbn8/"
+  },
+  "2021-08": {
+    "bytes": 423556928,
+    "name": "WETI_2021_8.csv",
+    "sha256": "64848134f8307dd39fc24696549df5c647a04c3a7f0e258d2c0a56a083ab226b",
+    "url": "https://osf.io/download/vk2up/"
+  },
+  "2021-09": {
+    "bytes": 429271789,
+    "name": "WETI_2021_9.csv",
+    "sha256": "34b47cb3b341e83ee5394f895ae4515f0d3d78a78a308270363ac695951e32eb",
+    "url": "https://osf.io/download/635bc5ab8b9213095ce35b8f/"
+  },
+  "2021-10": {
+    "bytes": 460145377,
+    "name": "WETI_2021_10.csv",
+    "sha256": "e73b7e4fd867b10901420e097b2188c29a009f099587527394bf63479fa6fa06",
+    "url": "https://osf.io/download/635bc78f6200f40b756ba91d/"
+  },
+  "2021-11": {
+    "bytes": 368892471,
+    "name": "WETI_2021_11.csv",
+    "sha256": "9cc4c8c3f84462ca7b593dc564a0eef59e19dedec9f0d35f48d8971f5dae993c",
+    "url": "https://osf.io/download/635bc8948b9213095ce36169/"
+  },
+  "2021-12": {
+    "bytes": 459613241,
+    "name": "WETI_2021_12.csv",
+    "sha256": "88a68e5a59792c76278a8ad84286b82b8e1b2fdb15cc42d3af193d9c99e07fb7",
+    "url": "https://osf.io/download/khc46/"
+  },
+  "2022-01": {
+    "bytes": 428925993,
+    "name": "WETI_2022_1.csv",
+    "sha256": "420b0f654ebf7caa44cb2587db7804528393923f7a7f8a1a59d8a84eb90a9387",
+    "url": "https://osf.io/download/t2cjw/"
+  },
+  "2022-02": {
+    "bytes": 415102517,
+    "name": "WETI_2022_2.csv",
+    "sha256": "e8c28451d9196d159de9fdae1924eeef6d7be9a19873224e06fb4c63f56b4bff",
+    "url": "https://osf.io/download/ah35y/"
+  },
+  "2022-03": {
+    "bytes": 459846374,
+    "name": "WETI_2022_3.csv",
+    "sha256": "a44b5415a8010d59bc8182a405df35d522d2fc97f4410d102c5b43625f379477",
+    "url": "https://osf.io/download/gbpuf/"
+  },
+  "2022-04": {
+    "bytes": 444982293,
+    "name": "WETI_2022_4.csv",
+    "sha256": "1f847cac0eb1e947b8cbedeab8c9505536a938322c24be0bae7db70a43fb2654",
+    "url": "https://osf.io/download/avqrk/"
+  },
+  "2022-05": {
+    "bytes": 460054430,
+    "name": "WETI_2022_5.csv",
+    "sha256": "eb24546b8a680ac8ddb7e055b6dc43aac582308696936f96f2915b24d8b5427a",
+    "url": "https://osf.io/download/a5vhk/"
+  },
+  "2022-06": {
+    "bytes": 444906126,
+    "name": "WETI_2022_6.csv",
+    "sha256": "d5357aeaee2296e72fe69755d5464de73b3864474d84322dce3914a355565cfd",
+    "url": "https://osf.io/download/9g7d6/"
+  },
+  "2022-07": {
+    "bytes": 459788239,
+    "name": "WETI_2022_7.csv",
+    "sha256": "05314e8f7799d1fa0f8a8512b7153a8ec654d56b6e7415484cc7641447894598",
+    "url": "https://osf.io/download/5k7w4/"
+  },
+  "2022-08": {
+    "bytes": 459851778,
+    "name": "WETI_2022_8.csv",
+    "sha256": "94d2db343013a37eb0a06cfea18fa268053b6d82f389a37b6b7f4f1fbe2812e9",
+    "url": "https://osf.io/download/q2kmb/"
+  },
+  "2022-09": {
+    "bytes": 444994263,
+    "name": "WETI_2022_9.csv",
+    "sha256": "cdb26f4f32da97814bfed948707583cb89c9b2a99a5c3a81e6e9a2b772f8781e",
+    "url": "https://osf.io/download/jh9s8/"
+  },
+  "2022-10": {
+    "bytes": 412955525,
+    "name": "WETI_2022_10.csv",
+    "sha256": "306a957a2821baecdae3c0640c0aacbca482575520ea3c1343e86eb2341b524e",
+    "url": "https://osf.io/download/xpfu4/"
+  },
+  "2022-11": {
+    "bytes": 409771960,
+    "name": "WETI_2022_11.csv",
+    "sha256": "a8ce9c377a03875d8246a72eee717207474f034fc3dcb791febea02af94e4f8f",
+    "url": "https://osf.io/download/z5dw2/"
+  },
+  "2022-12": {
+    "bytes": 475960693,
+    "name": "WETI_2022_12.csv",
+    "sha256": "737cb3c451533005efa6b0bc34a9d295dca3449b91c47cbf32241e02dbd455f7",
+    "url": "https://osf.io/download/eu9fr/"
+  }
+}

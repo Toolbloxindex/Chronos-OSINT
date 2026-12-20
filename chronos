@@ -1,0 +1,24 @@
+#!/bin/sh
+# A command line and a private, repeatable launcher. Never install on startup.
+set -eu
+BASE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+export PATH
+umask 077
+unset PYTHONHOME PYTHONPATH
+if [ -x "$BASE/.venv/bin/python" ]; then
+    PY="$BASE/.venv/bin/python"
+elif [ -d "$BASE/.runtime/python3.13" ] && [ -x /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 ]; then
+    PY=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+    PYTHONPATH="$BASE/.runtime/python3.13"
+    export PYTHONPATH
+else
+    PY="$(command -v python3)" || { echo "Install Python 3.11 or newer first." >&2; exit 1; }
+fi
+if [ "$#" -eq 0 ]; then set -- start; fi
+case "$1" in
+    start|stop|status|check) exec "$PY" -Bs "$BASE/app/launch.py" "$@" ;;
+    serve) shift; exec "$PY" -Bs "$BASE/app/serve.py" "$@" ;;
+    verify) shift; exec "$PY" -Bs "$BASE/app/bundle.py" --verify "$@" ;;
+    *) exec "$PY" -Bs "$BASE/app/chronos.py" "$@" ;;
+esac

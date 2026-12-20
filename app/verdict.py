@@ -1,0 +1,389 @@
+"""Conservative open-set decision rule. No calendar labels enter these checks.
+
+A high correlation alone is common in large archives, particularly when
+only a few slow changes are visible. Require detection, absolute fit,
+distinctiveness and temporal support before surfacing a time.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy import ndimage as ndi
+
+import interarea
+from retrieve import combined
+from traces import Trace, corr, rounded
+
+WEAK = 'There is too little consistent electrical signal in this excerpt.'
+FLAT = 'The frequency changes too little to identify a recording time.'
+REPEATS = 'This short pattern can repeat at other times. Try a longer continuous excerpt.'
+SHORT = 'This excerpt is too short to separate similar grid patterns.'
+OTHER = 'Another part of the archive fits almost as well.'
+FIT = 'The closest reference does not follow the measured changes closely enough.'
+FEW = 'Too few distinct reference times are available for comparison.'
+CONFLICT = 'The sound and light point to different recording times.'
+CADENCE_CONFLICT = 'Records sampled at different rates support different times.'
+AREA_CONFLICT = 'The local and distant grid comparisons support different recording times.'
+MULTISCALE = 'The match does not hold up across different time scales.'
+MISSING = 'No continuous reference interval covers this search.'
+UNSTABLE = 'The camera or recorder clock appears unstable.'
+
+
+def agreement(a, v):
+    start = max(a.start, v.start)
+    end = min(a.start+a.seconds, v.start+v.seconds)
+    if end-start < 8:
+        return None
+    def crop(q):
+        return q.y[(start-q.start)*10:(end-q.start)*10]
+    x, y = crop(a), crop(v)
+    # Compare channels at the coarser of the two measurement bandwidths.
+    if v.relative:
+        y = ndi.gaussian_filter1d(y, 15, mode='nearest')
+    if a.sigma < 1:
+        x = ndi.gaussian_filter1d(x, 13, mode='nearest')
+    if v.sigma < 1 and not v.relative:
+        y = ndi.gaussian_filter1d(y, 15, mode='nearest')
+    cc = corr(x[10:-10], y[10:-10])
+    delta = abs(float(np.median(x-y)))
+    return start, end, x, y, cc, delta
+
+
+def queries(measured):
+    """Add an aligned query only when both streams tell a consistent story."""
+    out = dict(measured)
+    a, v = out.get('audio'), out.get('video')
+    if a is None or v is None:
+        return out, None
+    r = agreement(a, v)
+    if r is None:
+        return out, None
+    start, end, x, y, cc, delta = r
+    if not v.relative and a.sigma < 1 and v.sigma < 1:
+        # Both measurements support subsecond comparison. Keep their two
+        # full-band searches and the conflict check. A third, blurred copy
+        # discards the timing detail and cannot independently pass a time.
+        return out, cc
+    if (cc >= .58 and delta <= 14 and not v.relative and
+            min(a.quality, v.quality) >= .31 and end-start >= 16):
+        w = np.clip(a.quality**2/(a.quality**2+v.quality**2), .2, .8)
+        f = w*x+(1-w)*y
+        info = dict(method='Aligned sound and light', audio_weight=rounded(w, 3),
+                    coherence=rounded(cc, 4), line_hz=v.info['line_hz'])
+        out['both'] = Trace('both', f, info, np.ones(end-start),
+                            float(.5*(a.quality+v.quality)), start=start)
+    return out, cc
+
+
+def checks(match):
+    p, s = match['plan'], match['stats']
+    stream = p.trace
+    n = stream.seconds
+    quality = stream.quality
+    info = stream.info
+    gap, tail = s['separation'], s['tail_gap']
+    reasons = []
+    threshold = .8
+    if s['distinct'] < 10 or match['count'] < 900:
+        reasons.append(FEW)
+    if s.get('shape_budget', 1.) <= 0.:
+        reasons.append(REPEATS)
+    if quality < .30:
+        reasons.append(WEAK)
+    if abs(s['bias']) > (38 if stream.relative else 18):
+        reasons.append(UNSTABLE)
+    if 'area_support' in s:
+        # A distant station may have a different oscillation pattern.
+        # The two scales use the same observations. Demand both, and
+        # discount the full search size, including the other regions.
+        visual = stream.kind=='video'
+        minimum = 8. if visual else 6.
+        if (match['grid']!='nordic' or not interarea.eligible(p)
+                or s['area_support']<minimum or s['area_fixed']<minimum-1.
+                or s['area_fixed_gap']<4. or s['area_residual']>1.5
+                or s['area_rank']>100 or s['distinct']<20):
+            reasons.append(MULTISCALE)
+        if (s['correlation']<.96 or s['changes']<.70 or min(s['halves'])<.75
+                or s['fit']>1.3 or abs(s['bias'])>8. or s['variation']<1.5):
+            reasons.append(FIT)
+        if (info.get('db',0.)<16. or info.get('coherence',0.)<(.68 if visual else .80)):
+            reasons.append(WEAK)
+        if gap<6. or tail<10.:
+            reasons.append(OTHER)
+        return list(dict.fromkeys(reasons)),6.,10.
+
+    if stream.relative:
+        # Near-synchronous light. The short high-rate study clips require
+        # particularly good shape, margin, and an identifiable spatial mode.
+        high = p.rate > 1
+        if n < 10:
+            reasons.append(SHORT)
+        if s['variation'] < 1.0:
+            reasons.append(FLAT)
+        if (info.get('spatial_fraction', 0) < .75 or info.get('coherence', 0) < .32
+                or info.get('amplitude', 0) < .05):
+            reasons.append(WEAK)
+        if high:
+            threshold, spread = ((.75, 1.05) if n < 12 else (.65, .95) if n < 15
+                                 else (.55, .81) if n < 20 else (.44, .68) if n < 35
+                                 else (.35, .50))
+            shape = (.90 if n < 30 else .82 if n < 60 else .74)
+            if (s['top'] < shape or s['changes'] < (.66 if n < 25 else .38)
+                    or s['correlation'] < .72 or not .28 < s['gain'] < 2.4):
+                reasons.append(FIT)
+        else:
+            threshold, spread = (.85, 1.22) if n < 60 else (.57, .93)
+            if n < 25:
+                reasons.append(SHORT)
+            if s['top'] < .84 or s['correlation'] < .86 or s['changes'] < .50:
+                reasons.append(FIT)
+    elif stream.kind == 'audio':
+        precise = p.sigma < 1.1
+        if info.get('db', -1) < 1.5 or info.get('coherence', 0) < .024:
+            reasons.append(WEAK)
+        if s['variation'] < (.72 if precise else 1.75):
+            reasons.append(FLAT)
+        if precise:
+            threshold, spread = ((1.85, 2.5) if n < 14 else (1.35, 1.95) if n < 23
+                                 else (1.05, 1.50) if n < 40 else (.85, 1.25))
+            if n < 10:
+                reasons.append(SHORT)
+            if (s['correlation'] < .94 or s['changes'] < .72 or s['fit'] > (1.1 if n < 30 else 3.5)
+                    or abs(s['bias']) > 10):
+                reasons.append(FIT)
+        else:
+            threshold, spread = (1.30, 1.78) if n < 80 else (1.18, 1.7)
+            if n < 30:
+                reasons.append(SHORT)
+            if (abs(s.get('phase_shift_s', 0)) >= 1.59 and
+                    abs(s.get('phase_loss', 0)) > 2*n):
+                reasons.append(UNSTABLE)
+            if n < 80 and s.get('frequency_margin', 1.) < .18:
+                # Direct carrier fitting can lock onto a harmonic at the
+                # wrong time. On a short excerpt it must also beat its
+                # runner-up on the measured frequency changes alone by
+                # about 20 percent in the ratio of squared errors.
+                reasons.append(MULTISCALE)
+            # Use a smaller gap only if the directly measured carriers
+            # independently favor the same interval over its rival, the
+            # clock correction is small, and a clear line was detected.
+            if (s.get('phase_weight', 0) > .43 and s.get('phase_margin', 0) > .12
+                    and abs(s.get('clock_bias_mhz', 99)) < 8 and s['changes'] > .48
+                    and info.get('db', 0) >= 7 and info.get('coherence', 0) > .22):
+                threshold, spread = ((.95, 1.5) if n < 45 else (.81, 1.26) if n < 80
+                                     else (.78, 1.16))
+            if info.get('coherence', 0) > .70 and info.get('db', 0) > 10 and n >= 105:
+                threshold, spread = .77, 1.03
+            if n < 105:
+                # When a day is missing, two unrelated ramps can look
+                # convincing in both a smoothed trace and a few carriers.
+                # Allow a smaller gap only with substantial support from
+                # the wider harmonic panel at the fitted clock offset.
+                wide = (s.get('overtone_margin', 0) >= max(24., n*.5)
+                        and s.get('overtone_deficit', 10) < .5
+                        and s.get('frequency_margin', 0) > .3)
+                min_gap, min_tail = ((.85, 1.30) if wide else (1.10, 1.55)
+                                     if n < 80 else (1., 1.40))
+                threshold = max(threshold, min_gap)
+                spread = max(spread, min_tail)
+            if (s['correlation'] < .82 or s['changes'] < .35 or s['fit'] > 11
+                    or min(s['halves']) < .30):
+                reasons.append(FIT)
+    elif stream.kind == 'video' and p.sigma < 1:
+        if info.get('db', 0) < 16 or info.get('coherence', 0) < .68:
+            reasons.append(WEAK)
+        if s['variation'] < 1.1:
+            reasons.append(FLAT)
+        if n < 12:
+            reasons.append(SHORT)
+        threshold, spread = ((1.85, 2.55) if n < 15 else (1.42, 2.1) if n < 23
+                             else (1.09, 1.58) if n < 40 else (.86, 1.28))
+        if (s['correlation'] < .94 or s['changes'] < .67 or s['fit'] > (1.2 if n < 30 else 3.)
+                or abs(s['bias']) > 10):
+            reasons.append(FIT)
+    else:
+        if stream.kind == 'video':
+            if info.get('db', 0) < 7 or info.get('coherence', 0) < .18:
+                reasons.append(WEAK)
+            if n < 40 and stream.optical is None:
+                # With only the slow trajectory a short load ramp can
+                # produce a strong accidental match. Require the detailed
+                # illumination measurement for a short absolute reading.
+                reasons.append(SHORT)
+        if s['variation'] < 1.5:
+            reasons.append(FLAT)
+        if n < 18:
+            reasons.append(SHORT)
+        threshold, spread = ((1.25, 1.7) if n < 40 else (.72, 1.02) if n < 80 else (.59, .93))
+        if (s['correlation'] < .86 or s['changes'] < .45 or s['fit'] > 9
+                or min(s['halves']) < .35):
+            reasons.append(FIT)
+        if info.get('moving'):
+            # Require visible rolling-shutter structure. A frame-wide
+            # change alone can follow the same smooth path as the grid.
+            if (abs(info.get('spatial_bin', 0.)) < .125
+                    or info.get('scan_support', 0.) <= .5):
+                reasons.append(WEAK)
+            # A smoothly varying exposure or an unrelated lamp can also
+            # follow a plausible trajectory. Require strong support in
+            # both halves and agreement in the changes as well as levels.
+            # Short walks have few independent changes after smoothing.
+            # Ask for about 80% of the change variance to be shared in
+            # the main trace and at least 64% in the noisier lag trace.
+            short_walk = n <= 120
+            if (s['correlation'] < .96 or s['changes'] < (.90 if short_walk else .80)
+                    or s['fit'] > (2.5 if short_walk else 4.)
+                    or min(s['halves']) < .75 or abs(s['bias']) > 8.
+                    or info.get('uncertainty_mhz', 99.) > 7.5):
+                reasons.append(FIT)
+            if n < 80:
+                threshold, spread = max(threshold, 1.), max(spread, 1.45)
+            # Recheck the raw phase rotations separately. They must support
+            # this time in level and slope, with no distinct interval
+            # reducing their weighted error by a factor of two or more.
+            if (info.get('phase_lock', 0.) < (.35 if n < 90 else .30)
+                    or s.get('fluctuations', 0.) < (.65 if short_walk else .5)
+                    or s.get('fluctuation_error', 99.) > (1.55 if short_walk else 2.2)
+                    or s.get('lag_correlation', 0.) < .94
+                    or s.get('lag_changes', 0.) < (.80 if short_walk else .70)
+                    or s.get('lag_fit', 99.) > 5.
+                    or s.get('lag_penalty', 99.) >= np.log(2.)):
+                reasons.append(MULTISCALE)
+        if 'regional_support' in s:
+            # A correction for geography can improve rank, but a large
+            # margin from that model alone is not sufficient. A short
+            # list selected from years of data produces strong chance fits.
+            local = (s['detail_support'] > .15 and s['detail_margin'] >= max(.85, threshold))
+            floor = max(17., np.log(max(1, match['count']))+7.)
+            # Only continental Europe has a geographically separated
+            # calibration. This check is a veto, never an independent vote.
+            regional = (match['grid'] == 'de' and n >= 60 and s['slow_margin'] >= threshold
+                        and s['slow_support'] > -.25
+                        and s['regional_support'] >= floor and s['regional_margin'] > 1.
+                        and s['detail_margin'] > -.40 and abs(s['bias']) < 10)
+            if not local and not regional:
+                reasons.append(MULTISCALE)
+    if p.rate < 1:
+        # A separate, more demanding test for a 4 s reference. Its score
+        # is never directly compared with a 1 s reference score.
+        threshold, spread = max(threshold, 1.18), max(spread, 1.65)
+        if (s['correlation'] < .92 or s['changes'] < .56 or min(s['halves']) < .5
+                or not stream.relative and (s['fit'] > 6 or abs(s['bias']) > 12)):
+            reasons.append(FIT)
+    if gap < threshold or tail < spread:
+        reasons.append(OTHER)
+    return list(dict.fromkeys(reasons)), threshold, spread
+
+
+def same(a, b):
+    return a['grid'] == b['grid'] and abs(a['start']-b['start']) <= 5
+
+
+def evaluate(tables, kinds=None):
+    """Return one decision plus independent audit results for the streams.
+
+    tables maps grid to a key -> Table mapping. Every input to the decision
+    has already been measured and searched, without knowing its label.
+    """
+    sources = {}
+    for channels in tables.values():
+        for key, t in channels.items():
+            if kinds is None or key in kinds:
+                sources[key] = t.plan.trace
+    matches = {}
+    area_conflict = False
+
+    def add(key, origin, mic=None):
+        nonlocal area_conflict
+        data = {g: rows[origin] for g, rows in tables.items() if origin in rows}
+        best = combined(data, mic)
+        if best is not None:
+            reasons, minimum, spread = checks(best)
+            best.update(kind=key, reasons=reasons, accepted=not reasons,
+                        required=minimum, required_tail=spread)
+            if key in ('audio','video') and 'nordic' in data:
+                # The distant-station comparison is another hypothesis
+                # for the same signal, never an independent channel.
+                other = interarea.compare(data['nordic'],best['count'])
+                if other is not None:
+                    flags, gap, tail = checks(other)
+                    if not flags:
+                        if best['accepted']:
+                            area_conflict |= not same(best,other)
+                        else:
+                            other.update(kind=key,reasons=[],accepted=True,
+                                         required=gap,required_tail=tail)
+                            best = other
+            matches[key] = best
+    for key in sources:
+        add(key, key)
+    if {'audio', 'video'} <= sources.keys() and sources['video'].relative:
+        if (sources['audio'].quality > .25 and sources['audio'].info.get('db', 0) > 3
+                and sources['audio'].info.get('coherence', 0) > .18):
+            add('both', 'video', sources['audio'])
+
+    if not matches:
+        return dict(accepted=False, reasons=[MISSING], matches=matches, best=None, agreement=False)
+    a, v = matches.get('audio'), matches.get('video')
+    joint = matches.get('both')
+    if joint and v and joint['plan'].trace.relative and joint['accepted']:
+        # A microphone test conditioned on the visual short list is not
+        # independent confirmation. It can resolve a moderate margin, but
+        # cannot rescue ambiguous optical matches by itself.
+        vs = v['stats']
+        if (not same(joint, v) or vs['separation'] < .5*v['required']
+                or vs['tail_gap'] < .5*v['required_tail']):
+            joint.update(accepted=False, reasons=[OTHER])
+    if joint and not joint['plan'].trace.relative and joint['accepted']:
+        # A smoothed blend can fit many smooth but unrelated grid records.
+        # It may sharpen an independently supported time, never introduce one.
+        if not any(m and m['accepted'] and same(joint, m) for m in (a, v)):
+            joint.update(accepted=False, reasons=[OTHER])
+    corroboration = bool(a and v and same(a, v) and
+                         min(a['plan'].trace.quality, v['plan'].trace.quality) > .28)
+    conflict = bool(a and v and a['accepted'] and v['accepted'] and not same(a, v))
+    # Both channels can prefer the *same* wrong interval if it tracks a
+    # similar load ramp. They share the underlying signal. Give agreement
+    # limited credit only if at least one stream is close to passing alone.
+    # For 1 Hz records the same load ramp can fool both channels. The
+    # limited credit was studied only for the high-rate optical signature.
+    if corroboration and not conflict and a['plan'].rate >= 1 and v['plan'].rate > 1:
+        for m in (a, v):
+            s = m['stats']
+            if (m['reasons'] == [OTHER] and s['separation'] >= .70*m['required']
+                    and s['tail_gap'] >= .70*m['required_tail']):
+                m['accepted'] = True
+                m['corroborated'] = True
+                m['reasons'] = []
+
+    def merit(m):
+        s, t = m['stats'], m['plan'].trace
+        fit = min(1., max(0., s['correlation']))
+        distinct = min(2., s['separation']/m['required'])
+        return (int(m['accepted']), .45*distinct+.40*t.quality+.15*fit,
+                int(m['kind'] == 'both'))
+    best = max(matches.values(), key=merit)
+    # A blended signature may not override a conflicting independently
+    # supported time. In that case explicitly return insufficient evidence.
+    for match in matches.values():
+        if match['accepted'] and best['accepted'] and not same(match, best):
+            conflict = True
+    if area_conflict:
+        return dict(accepted=False,reasons=[AREA_CONFLICT],matches=matches,best=best,agreement=False)
+    if conflict:
+        return dict(accepted=False, reasons=[CONFLICT], matches=matches, best=best, agreement=False)
+    return dict(accepted=best['accepted'], reasons=[] if best['accepted'] else best['reasons'],
+                matches=matches, best=best, agreement=corroboration)
+
+
+def across_rates(tables, sparse=None, kinds=None):
+    """Keep 4 s and 1 s decisions separate. Never promote a conflict."""
+    main = evaluate(tables, kinds)
+    if not sparse:
+        return main
+    other = evaluate({'de': sparse}, kinds)
+    if main['accepted'] and other['accepted'] and not same(main['best'], other['best']):
+        return dict(accepted=False, reasons=[CADENCE_CONFLICT], matches=main['matches'],
+                    best=main['best'], agreement=False)
+    if not main['best'] or other['accepted']:
+        return other
+    return main
