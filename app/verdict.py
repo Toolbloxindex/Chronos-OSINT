@@ -148,6 +148,21 @@ def rapid_supported(match):
                 and s['separation']>=1.35 and s['tail_gap']>=1.95 and s['distinct']>=20)
 
 
+def carrier_gaps(plan):
+    """Stronger smoothing leaves fewer independent changes in a short clip.
+
+    Compare usable duration in units of the narrowest carrier filter.
+    The .56 s path drops one second at either end. The .85 s path
+    has a smaller bandwidth and has to drop two seconds at either end.
+    """
+    n = plan.trace.seconds
+    effective = n
+    if plan.rate == 1 and .56 < plan.trace.sigma < 1:
+        effective = 2+max(0,n-2*plan.trim)*.56/plan.trace.sigma
+    return ((1.85, 2.5) if effective < 14 else (1.35, 1.95) if effective < 23
+            else (1.05, 1.50) if effective < 40 else (.85, 1.25))
+
+
 def checks(match):
     p, s = match['plan'], match['stats']
     stream = p.trace
@@ -218,8 +233,7 @@ def checks(match):
         if s['variation'] < (.72 if precise else 1.75):
             reasons.append(FLAT)
         if precise:
-            threshold, spread = ((1.85, 2.5) if n < 14 else (1.35, 1.95) if n < 23
-                                 else (1.05, 1.50) if n < 40 else (.85, 1.25))
+            threshold, spread = carrier_gaps(p)
             if rapid and n < 14:
                 threshold, spread = 1.35, 1.95
             if n < 10:

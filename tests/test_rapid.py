@@ -34,6 +34,16 @@ def example():
 
 
 class ShortHum(unittest.TestCase):
+    def test_smoothing_costs_independent_changes(self):
+        q = example().plan.trace
+        x = np.arange(240,dtype=float)
+        narrow = retrieve.plan(replace(q,y=x,sigma=.56))
+        wide = retrieve.plan(replace(q,y=x,sigma=.85))
+        self.assertEqual(verdict.carrier_gaps(narrow),(1.05,1.50))
+        self.assertEqual(verdict.carrier_gaps(wide),(1.35,1.95))
+        broad = retrieve.plan(replace(q,y=np.arange(660,dtype=float),sigma=.85))
+        self.assertEqual(verdict.carrier_gaps(broad),(.85,1.25))
+
     def test_quantized_interior_repeats(self):
         x = np.array([18,16,16,16,16,15,14,14,14,15,17,18,18,18,17,18,18,19])
         starts = 500_000_000
