@@ -44,6 +44,11 @@ def label(row):
         r = items[key]
         region,day,device,note = 'de',r['date'],r['device'],r['note']
         source = 'Author date, Commons device category, '+r['stratum']+' group'
+    elif group == 'aporee':
+        items = json.loads(Path(__file__).with_name('aporee.json').read_text())
+        r = items[key]
+        region,day,device,note = r['grid'],r['date'],r['device'],r['note']
+        source = 'radio aporee recording date and device description, '+r['stratum']
     elif group in ('vision','visiondev','visionextra'):
         from fetch_vision import MODELS, DEVICES_DEV
         folder = 'vision' if group == 'vision' else 'vision-dev'

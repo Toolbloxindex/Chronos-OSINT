@@ -118,7 +118,7 @@ def multiline_supported(match):
             or s['initial_gap']<np.log(2.) or s['initial_tail']<np.log(3.)
             or s['frequency_margin']<np.log(2.) or s['phase_margin']<.15
             or s['phase_deficit']>.5 or s['overtone_deficit']>.5
-            or abs(s['clock_bias_mhz'])>5. or abs(s['phase_shift_s'])>1.3):
+            or abs(s['clock_bias_mhz'])>4. or abs(s['phase_shift_s'])>1.3):
         return False
     # With a modest gain from the overtone panel, require additional
     # support from both regional models after the archive size penalty.
@@ -230,7 +230,7 @@ def checks(match):
             # independently favor the same interval over its rival, the
             # clock correction is small, and a clear line was detected.
             if (s.get('phase_weight', 0) > .43 and s.get('phase_margin', 0) > .12
-                    and abs(s.get('clock_bias_mhz', 99)) < 8 and s['changes'] > .48
+                    and abs(s.get('clock_bias_mhz', 99)) < (4. if n<105 else 8.) and s['changes'] > .48
                     and info.get('db', 0) >= 7 and info.get('coherence', 0) > .22):
                 threshold, spread = ((.95, 1.5) if n < 45 else (.81, 1.26) if n < 80
                                      else (.78, 1.16))
@@ -241,7 +241,12 @@ def checks(match):
                 # convincing in both a smoothed trace and a few carriers.
                 # Allow a smaller gap only with substantial support from
                 # the wider harmonic panel at the fitted clock offset.
-                wide = (s.get('overtone_margin', 0) >= max(24., n*.5)
+                # Large phase losses or recorder corrections can make
+                # unrelated oscillations fit a restricted search. Keep
+                # the ordinary gap tests then, even on a strong panel.
+                wide = (abs(s.get('clock_bias_mhz',99.))<=4.
+                        and s.get('phase_loss',np.inf)<=.8*n
+                        and s.get('overtone_margin', 0) >= max(24., n*.5)
                         and s.get('overtone_deficit', 10) < .5
                         and s.get('frequency_margin', 0) > .3)
                 min_gap, min_tail = ((.85, 1.30) if wide else (1.10, 1.55)

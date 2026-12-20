@@ -21,17 +21,18 @@ import verdict
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'research'
 GROUPS = ('commons', 'vision', 'vigo', 'pilot', 'boots', 'visiondev', 'motiondev',
-          'handheld', 'outdoor', 'everyday', 'visionextra')
+          'handheld', 'outdoor', 'everyday', 'visionextra', 'aporee')
 MODES = ('audio', 'video', 'auto')
 COUNTS = dict(vision=8, commons=9, vigo=7, pilot=1, boots=1,
-              visiondev=3, visionextra=3, motiondev=5, handheld=14, outdoor=4, everyday=24)
+              visiondev=3, visionextra=3, motiondev=5, handheld=14, outdoor=4, everyday=24,
+              aporee=24)
 
 
 def files(group):
     measurements = CACHE/'measurements'
     if group == 'commons':
         paths = [p for p in measurements.glob('*.npz') if p.stem.isdigit()]
-    elif group == 'everyday':
+    elif group in ('everyday','aporee'):
         paths = list((CACHE/group).glob('*.npz'))
     elif group == 'vision':
         paths = list((CACHE/group).glob('D??.npz'))

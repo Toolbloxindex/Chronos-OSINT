@@ -84,3 +84,14 @@ class Recovery(unittest.TestCase):
         m['stats']['carrier_gap'] = 7.
         m['plan'].trace.info.update(harmonic=5,line_hz=300)
         self.assertFalse(verdict.multiline_supported(m))
+
+    def test_overtone_gain_cannot_excuse_clock_slip(self):
+        m = candidate()
+        m['stats'].update(phase_weight=.55,clock_bias_mhz=5.5,phase_loss=74.,
+                          overtone_margin=280.,frequency_margin=.55,
+                          separation=1.09,tail_gap=1.34)
+        self.assertIn(verdict.OTHER,verdict.checks(m)[0])
+        m['stats']['clock_bias_mhz'] = .8
+        self.assertIn(verdict.OTHER,verdict.checks(m)[0])
+        m['stats']['phase_loss'] = 1.
+        self.assertEqual(verdict.checks(m)[0],[])
