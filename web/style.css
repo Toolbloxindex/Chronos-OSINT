@@ -205,6 +205,9 @@ body:has(dialog[open]){overflow:hidden}
 .signal-row p{margin-top:4px;color:#5c6961;line-height:1.65}
 .signal-row button{font-size:12px;font-weight:650;margin-left:auto;align-self:center;flex:none;color:#34433a;border-bottom:1px solid #aeb8b1}
 .signal-row>div{flex:1}
+.signal-head{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.signal-state{font-size:12px;font-weight:650;color:#715025;background:#f7f2e9;padding:3px 8px;border-radius:6px;line-height:1.55}
+.signal-state.supported{color:#145c44;background:#e7f4ec}
 #audit{border-top:1px solid #e3e7e3;margin-top:20px;padding-top:16px}
 summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;font-weight:680;list-style:none}
 summary::-webkit-details-marker{display:none}

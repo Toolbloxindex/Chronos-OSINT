@@ -26,6 +26,9 @@ AREA_CONFLICT = 'The local and distant grid comparisons support different record
 MULTISCALE = 'The match does not hold up across different time scales.'
 MISSING = 'No continuous reference interval covers this search.'
 UNSTABLE = 'The camera or recorder clock appears unstable.'
+SEARCH_QUALITY = .23
+MIC_DB = 1.5
+MIC_COHERENCE = .024
 
 
 def agreement(a, v):
@@ -138,7 +141,7 @@ def checks(match):
                 reasons.append(FIT)
     elif stream.kind == 'audio':
         precise = p.sigma < 1.1
-        if info.get('db', -1) < 1.5 or info.get('coherence', 0) < .024:
+        if info.get('db', -1) < MIC_DB or info.get('coherence', 0) < MIC_COHERENCE:
             reasons.append(WEAK)
         if s['variation'] < (.72 if precise else 1.75):
             reasons.append(FLAT)

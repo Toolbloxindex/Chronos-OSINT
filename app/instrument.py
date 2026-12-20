@@ -140,7 +140,7 @@ def compare(readings, options, root=DEFAULT, cancel=None, progress=None, exhaust
     begin, end = parse_day(options['from']), parse_day(options['to'])
     if end is not None:
         end += 86400
-    active = {k: t for k, t in readings.items() if exhaustive or t.quality >= .23}
+    active = {k: t for k, t in readings.items() if exhaustive or t.quality >= verdict.SEARCH_QUALITY}
     qs, av = verdict.queries(active)
     tables, sparse = {}, {}
     counts = {}
@@ -197,6 +197,50 @@ def compare(readings, options, root=DEFAULT, cancel=None, progress=None, exhaust
     return dict(decision=decision, channels=candidates, starts_by_grid=counts, reference_credits=credits,
                 four_second_starts={k: int(t.count) for k, t in sparse.items()},
                 audio_video_correlation=rounded(av, 4) if av is not None else None)
+
+
+def track_status(media, mode, readings, skipped, payload):
+    """Explain every detected track, including tracks without a comparison.
+
+    The leading channel is a summary. It need not be the only channel that
+    was measured. Distinguish intentional omission from a failed extraction,
+    a weak detection, a gap in coverage and an inconclusive comparison.
+    """
+    result = {}
+    channels = payload['channels']
+    for kind in ('audio', 'video', 'both'):
+        ch = channels.get(kind)
+        if not ch and kind not in media['streams']:
+            continue
+        trace = readings.get(kind)
+        if kind != 'both' and mode not in ('auto', kind):
+            label, detail = 'Excluded', 'Your signal setting skipped this track. Choose Auto to check both.'
+        elif kind in skipped:
+            label, detail = 'No measurement', skipped[kind]
+        elif ch:
+            if not ch['passed']:
+                label, detail = 'Inconclusive', ch['reasons'][0] if ch['reasons'] else ''
+            elif payload['decision']['verdict'] != 'candidate':
+                label, detail = 'Conflict', 'This comparison conflicts with another check.'
+            elif ch['corroborated']:
+                label, detail = 'Supported jointly', 'This time needed support from both tracks.'
+            else:
+                label, detail = 'Passed', ''
+        elif trace is not None and trace.quality < verdict.SEARCH_QUALITY:
+            label = 'Too weak to search'
+            if kind == 'audio' and trace.info.get('db', 99) < verdict.MIC_DB:
+                detail = (f'The hum stands out by {trace.info["db"]:.2f} dB. '
+                          f'A reading requires at least {verdict.MIC_DB:g} dB of contrast.')
+            elif kind == 'audio' and trace.info.get('coherence', 1) < verdict.MIC_COHERENCE:
+                detail = 'The tone changes too erratically to track the grid.'
+            elif kind == 'audio':
+                detail = 'The hum carries too little consistent timing information.'
+            else:
+                detail = 'The frames show too little consistent flicker from electric lighting.'
+        else:
+            label, detail = 'No comparison', 'No continuous reference interval fit this track and date range.'
+        result[kind] = dict(label=label, detail=detail)
+    return result
 
 
 def analyze(path=None, options=None, root=DEFAULT, companion=None, demo=None,
@@ -297,6 +341,7 @@ def analyze(path=None, options=None, root=DEFAULT, companion=None, demo=None,
     timing['total'] = rounded(monotonic()-start, 3)
     if not readings and skipped:
         payload['decision']['reasons'] = list(dict.fromkeys(skipped.values()))
+    payload['track_status'] = track_status(media, mode, readings, skipped, payload)
     update(1., 'Analysis complete')
     return dict(version=VERSION, options=options, nominal_hz=hz, media=media,
                 diagnostics={k: t.summary() for k, t in readings.items()},

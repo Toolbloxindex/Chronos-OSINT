@@ -51,6 +51,8 @@ def build(root,folder,mode):
     if mode=='eu':
         collect(DEFAULT/'MOV2_20190508_200450A.mp4','mov2',648,folder)
         for key in LABELS:
+            if current(folder/(key+'.npz')):
+                continue
             p=next(p for p in root.glob(key+'.*') if p.suffix in ('.webm','.ogv','.mp3'))
             collect(p,key,480,folder)
 if __name__=='__main__':

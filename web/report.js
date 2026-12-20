@@ -113,13 +113,13 @@ window.ChronosReport=(()=>{
     const section=put(body,'section');
     put(section,'h2','Signal details');
     for(const k of ['audio','video','both']){
-      const m=r.diagnostics[k],channel=r.channels[k];
-      if(!m&&!r.skipped[k]&&!channel)continue;
+      const m=r.diagnostics[k],channel=r.channels[k],status=r.track_status?.[k];
+      if(!m&&!r.skipped[k]&&!channel&&!status)continue;
       const row=put(section,'div',undefined,'row');
       put(row,'b',ui.kinds[k]);
-      const desc=r.skipped[k]||[channel?.method||m?.method,m?.line_hz?m.line_hz+' Hz':'',m?.fps?m.fps.toFixed(2)+' fps':'',
+      const desc=(!channel&&status?.detail)||r.skipped[k]||[channel?.method||m?.method,m?.line_hz?m.line_hz+' Hz':'',m?.fps?m.fps.toFixed(2)+' fps':'',
         channel?'Correlation '+channel.checks.correlation.toFixed(3):'No eligible match'].filter(Boolean).join(' · ');
-      put(row,'span',desc);
+      put(row,'span',[status?.label,desc].filter(Boolean).join(' · '));
     }
     const audit=put(body,'section');
     put(audit,'h2','Archive search');

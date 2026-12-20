@@ -342,26 +342,33 @@ function signals(result) {
   for(const key of keys) {
     const channel=result.channels[key];
     const meta=result.diagnostics[key];
+    const status=result.track_status?.[key];
     const disabled=result.media.streams?.includes(key)&&result.options.mode!=='auto'&&result.options.mode!==key;
-    const skipped=result.skipped[key]||(disabled?'Track detected but excluded by your signal setting. Choose Auto to check both tracks.':'');
+    const skipped=status?.detail||result.skipped[key]||(disabled?'Track detected but excluded by your signal setting. Choose Auto to check both tracks.':'');
     if(!channel&&!meta&&!skipped)continue;
     const row=make('div',undefined,'signal-row');
     const words=make('div');
-    let desc=skipped;
+    let desc='';
     if(meta) {
       const bits=[meta.method];
       if(meta.line_hz)bits.push(meta.line_hz+' Hz');
-      if(meta.db!=null)bits.push(meta.db.toFixed(1)+' dB contrast');
+      if(meta.db!=null&&!skipped.includes('dB'))bits.push(meta.db.toFixed(1)+' dB contrast');
       if(meta.fps)bits.push(meta.fps.toFixed(2)+' fps');
+      if(key==='video'&&result.media.frame_count)bits.push(number(result.media.frame_count)+' frames');
       bits.push(meta.seconds+' s');
       desc=bits.join(' · ')+'.';
-      if(meta.notes.length)desc+=' '+meta.notes.join(' ');
+      if(meta.notes.length&&(!skipped||channel))desc+=' '+meta.notes.join(' ');
       if(!channel&&!skipped)desc+=' No eligible reference search.';
     }else if(channel) {
       desc=channel.relative?'Light-band matches checked against the microphone trend.':'The analysis combined consistent sound and light measurements.';
+    }else if(key==='video'&&result.media.frame_count) {
+      desc=number(result.media.frame_count)+' frames decoded.';
     }
     const label=key==='both'?'Combined evidence':kinds[key];
-    words.append(make('strong',label),make('p',desc));
+    const heading=make('div',undefined,'signal-head');
+    heading.append(make('strong',label));
+    if(status)heading.append(make('span',status.label,'signal-state'+(channel?.passed&&result.decision.verdict==='candidate'?' supported':'')));
+    words.append(heading,make('p',[desc,skipped].filter(Boolean).join(' ')));
     row.append(icon(key==='both'?'layers':key),words);
     if(channel&&Object.keys(result.channels).length>1) {
       const button=make('button','View plot','plot-switch');
@@ -449,6 +456,9 @@ function present(result) {
   if(ok&&result.options.offset>0)explanation+=' The estimate includes the '+result.options.offset+' s skipped at the start.';
   if(!ok) {
     if(Object.keys(result.starts_by_grid).length&&!d.eligible_starts)explanation+=' Check grid coverage or widen the date range.';
+    else if(result.options.mode==='audio'&&result.media.streams.includes('video'))explanation+=' You selected Audio only. Choose Auto to include the lighting in the video.';
+    else if(result.options.mode==='video'&&result.media.streams.includes('audio'))explanation+=' You selected Video only. Choose Auto to include the sound.';
+    else if(!Object.keys(result.channels).length&&result.media.streams.length===1)explanation+=result.media.streams[0]==='audio'?' Try a longer section with a steady electrical hum and little speech or music.':' Try a steadier shot of a room lit by mains-powered lamps.';
     else explanation+=' Try a longer, uninterrupted excerpt with the original sound or steadier electric lighting.';
   }
   text('explanation',explanation);
