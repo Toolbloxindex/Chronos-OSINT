@@ -2,7 +2,7 @@
 
 I kept wondering how much of a recording I could throw away and still find the time. A minute? Fifteen seconds? There’s a useful way to test this. Cut a recording in two, search each half separately and see whether the gap between the answers is the length of the first piece.
 
-I tried it with [The Mole Trap Public House](https://archive.org/details/aporee_39464_45112). Toby Cottrell recorded it on a Samsung S6 Edge in England. [Listen to the first three minutes](https://www.tomdco.com/projects/chronos#recording). People are talking for most of it. I picked this recording because the first search had worked, so it was a good way to check consistency.
+I tried it with [The Mole Trap Public House](https://archive.org/details/aporee_39464_45112). Toby Cottrell recorded it on a Samsung S6 Edge in England. People are talking for most of the [first three minutes](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pub.wav). I picked this recording because the first search had worked, so it was a good way to check consistency.
 
 ## Two searches, one cut
 
@@ -39,7 +39,7 @@ With four stationary study phones, 12 of 32 fifteen-second excerpts matched with
 
 I also mixed crowd recordings into those 88 microphone files. At equal average power, 55 of the two-minute excerpts still matched within five seconds. With the crowd 6 dB louder, 35 did. A software mix can’t reproduce what a phone’s microphone and noise suppression do in a real room.
 
-[Evaluation methods and known errors](EVALUATION.md) · [Test counts](web/benchmarks.csv) · [Recording and data credits](SOURCES.md)
+[Interactive field tests](https://toolbloxindex.github.io/Chronos-OSINT/) · [Evaluation methods and known errors](EVALUATION.md) · [Test counts](web/benchmarks.csv) · [Recording and data credits](SOURCES.md)
 
 ## Everyday media
 

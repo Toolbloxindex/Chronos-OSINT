@@ -2,7 +2,7 @@
 
 **Estimate when a recording started from electrical hum and light flicker.** Chronos follows tiny changes in the frequency of the power grid and searches historical measurements for the same pattern. The analysis runs on your computer.
 
-[Watch Chronos analyze a video](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
+[Download Chronos](https://github.com/Toolbloxindex/Chronos-OSINT/releases/latest) · [Watch the demo](https://www.tomdco.com/projects/chronos#demo) · [Explore the field tests](https://toolbloxindex.github.io/Chronos-OSINT/) · [Read the report](REPORT.md)
 
 ![Chronos showing the spectrum of a calibration signal, search controls and monthly grid coverage](docs/analyzer.png)
 
@@ -24,7 +24,7 @@ For about a minute, the camera sees an orange wall and a stool. Then someone wal
 
 ### The Mole Trap pub · 3 minutes
 
-[Play the audio](https://www.tomdco.com/projects/chronos#recording) · [Download WAV](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pub.wav) · [Original recording](https://archive.org/details/aporee_39464_45112)
+[Download the three-minute WAV](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pub.wav) · [Listen to the original recording](https://archive.org/details/aporee_39464_45112)
 
 Toby Cottrell recorded a conversation on a Samsung S6 Edge in an English pub. Chronos placed the first three minutes at **12 March 2018, 12:48:53 UTC**. A separate search on the next 148 seconds placed that piece exactly three minutes later. The date agrees with the contributor’s record. The exact second is unverified.
 
@@ -33,6 +33,10 @@ Toby Cottrell recorded a conversation on a Samsung S6 Edge in an English pub. Ch
 ## Run it locally
 
 Tested on macOS with Python 3.11 or newer, FFmpeg and ffprobe on the path. With Homebrew, `brew install python ffmpeg pkg-config` provides the main tools. Setup installs dependencies in `.venv` and builds optional native helpers when available.
+
+Download [Chronos.zip](https://github.com/Toolbloxindex/Chronos-OSINT/releases/latest/download/Chronos.zip) and unzip it. Open Terminal in the extracted `Chronos` folder, run `./setup.sh` once, then `./chronos start`. Both examples and their reference measurements are included.
+
+To install from the repository instead, run these commands.
 
 ```sh
 git clone https://github.com/Toolbloxindex/Chronos-OSINT.git
@@ -64,7 +68,7 @@ Supported by National Energy SO Open Data.
 
 ## How much recording is enough?
 
-The answer depends on the signal, the search range and the test. These are retests on separate research datasets. Each fraction includes the cases where Chronos withheld a time. [Explore the field tests locally](http://127.0.0.1:8787/benchmarks) or read the [evaluation notes](EVALUATION.md) and [raw counts](web/benchmarks.csv).
+The answer depends on the signal, the search range and the test. These are retests on separate research datasets. Each fraction includes the cases where Chronos withheld a time. [Explore the field tests online](https://toolbloxindex.github.io/Chronos-OSINT/) or read the [evaluation notes](EVALUATION.md) and [raw counts](web/benchmarks.csv).
 
 ### Audio length
 

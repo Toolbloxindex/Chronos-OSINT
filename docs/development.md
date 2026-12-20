@@ -25,6 +25,10 @@ This checks layout at multiple widths, accessibility rules, keyboard navigation 
 
 The two original calibration inputs are still available via `./chronos --example tone` and `./chronos --example room`. The latter contains numerical brightness measurements.
 
+## Publishing the field tests
+
+Run `python3 experiments/standalone_report.py --public index.html` to build the [public explorer](https://toolbloxindex.github.io/Chronos-OSINT/). The `gh-pages` branch contains only that file and `.nojekyll`. The page embeds the same data and fonts as the offline report and links to the published release. Omit `--public` to build an offline copy that links back to a running local analyzer.
+
 ## Code map
 
 | Location | Role |

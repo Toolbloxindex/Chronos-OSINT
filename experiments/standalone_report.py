@@ -41,9 +41,42 @@ def render(folder=WEB):
     return html
 
 
+def public_report(folder=WEB):
+    """Public version of the results page. Never link to the visitor's loopback server."""
+    project = 'https://github.com/Toolbloxindex/Chronos-OSINT'
+    demo = 'https://www.tomdco.com/projects/chronos#demo'
+    html = render(folder)
+    html = html.replace('href="http://127.0.0.1:8787/">Open analyzer',
+                        f'href="{project}/releases/latest">Get Chronos')
+    html = html.replace('href="http://127.0.0.1:8787/"', f'href="{project}"')
+    html = html.replace('Loading the local results', 'Loading the results')
+    html = html.replace('</head>', f"""
+  <meta name="description" content="Compare Chronos timestamp estimates using electrical hum and light flicker. Explore clip length, crowd noise and ordinary phone recordings.">
+  <meta property="og:title" content="How often can Chronos find a recording time?">
+  <meta property="og:description" content="Explore the measurements behind the audio and video searches.">
+  <meta property="og:image" content="https://www.tomdco.com/images/Chronos/crowd.png">
+  <style>
+    .project-links {{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14px;font-weight:630}}
+    @media print {{.project-links {{display:none}}}}
+  </style>
+</head>""")
+    marker = '    </section>\n    <section aria-label="Compare results"'
+    links = f"""      <nav class="project-links" aria-label="Chronos">
+        <a href="{demo}">Watch the demo</a>
+        <a href="{project}/blob/main/REPORT.md">Read the field report</a>
+        <a href="{project}">Source on GitHub</a>
+      </nav>
+"""
+    if marker not in html or '127.0.0.1' in html or 'Get Chronos' not in html:
+        raise ValueError('Public links need review.')
+    return html.replace(marker, links + marker, 1)
+
+
 if __name__=='__main__':
     p = ArgumentParser(description=__doc__)
     p.add_argument('output',type=Path)
     p.add_argument('--folder',type=Path,default=WEB)
+    p.add_argument('--public',action='store_true',help='Use project and release links for web hosting.')
     args = p.parse_args()
-    args.output.write_text(render(args.folder),encoding='utf-8')
+    build = public_report if args.public else render
+    args.output.write_text(build(args.folder),encoding='utf-8')
