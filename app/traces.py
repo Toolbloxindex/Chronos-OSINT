@@ -54,6 +54,7 @@ class Trace:
     cross_check: tuple | None = None  # optional audio test of optical candidates
     optical: np.ndarray | None = None  # high-resolution illumination slope
     phase_path: tuple | None = None  # frequency estimate from the observed phase lags
+    rapid: np.ndarray | None = None  # faster measurement of a very clear carrier
 
     def __post_init__(self):
         if self.y.ndim != 1 or len(self.y) < 80:

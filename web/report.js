@@ -132,6 +132,7 @@ window.ChronosReport=(()=>{
       item('Eligible starts for this search',ui.number(d.eligible_starts));
       item('Reference spacing',best.reference_step_s+' s');
       if(best.checks.alignment_step_s!=null)item('Finer timing check',best.checks.alignment_step_s+' s');
+      if(best.rapid_check)item('Fast hum changes','Half-second detail agrees');
       if(best.checks.area_support!=null)item('Comparison','Distant Nordic station · gaps within grid');
       if(best.regional_carrier_check)item('Regional hum check','Both noise settings support the same interval');
       if(best.multiline_check)item('Microphone harmonics',best.checks.strong_orders+' strong orders with frequency and phase support');

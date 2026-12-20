@@ -559,6 +559,7 @@ function audit(result) {
   if(accepted)item('Matched excerpt begins',stamp(result.decision.matched_excerpt_utc));
   item('Reference spacing',best.reference_step_s+' s');
   if(s.alignment_step_s!=null)item('Finer timing check',s.alignment_step_s+' s');
+  if(best.rapid_check)item('Fast hum changes','Half-second detail agrees');
   if(s.area_support!=null) {
     item('Comparison','Distant Nordic station');
     box.append(make('p','Rapid fluctuations can move in opposite directions across the Nordic grid. This model checks that pattern at half-second intervals. The score gaps below compare Nordic candidates, with a separate check for the size of the full search.'));

@@ -2,7 +2,8 @@
 
 The short and full-day potential measurements can share a sensor. This
 tests the search under favourable signal conditions. It is not a test of
-a microphone or of spatial transfer. Use only development IDs 1–42.
+a microphone or of spatial transfer. Development uses IDs 1–42 against
+19 days. The held-out control uses IDs 43–130 against all 28 days.
 """
 import argparse
 from dataclasses import replace
@@ -15,7 +16,7 @@ from bank import bounded_map
 from fetch_whu import GROUPS
 from whu_truth import frequency
 from microphones import SPACING
-from hum import direct_carrier, confirmation
+from hum import direct_carrier, confirmation, fast_carrier
 from traces import Trace
 import halves
 import retrieve
@@ -38,11 +39,12 @@ def voltage(path, n, offset=0):
     # No microphone present. The nominal level bypasses only the weak
     # sound check. Preserve the observed phase and measured coherence.
     return Trace('audio',y,dict(method='Voltage control',db=20.,coherence=coherent,
-                 phase_noise=noise),np.full(n,coherent),1.,sigma=sigma,phasors=aux)
+                 phase_noise=noise),np.full(n,coherent),1.,sigma=sigma,phasors=aux,
+                 rapid=fast_carrier(obs,1,noise))
 
 
-def build(root):
-    for j,key in enumerate(GROUPS[:19]):
+def build(root, test=False):
+    for j,key in enumerate(GROUPS if test else GROUPS[:19]):
         raw,gaps = frequency(root/'H1_ref_one_day'/f'{key}_ref.npy')
         # A phase difference is centred between adjacent 100 ms bins.
         # Integrate each half on a 100 ms lattice with half-weight edges.
@@ -97,14 +99,16 @@ def decide(parts,skip=None):
     return out
 
 
-def run(output,root,lengths,offsets,workers):
-    gallery = list(build(root))
+def run(output,root,lengths,offsets,workers,cohort='dev'):
+    test = cohort=='test'
+    ids = range(43,131) if test else range(1,43)
+    gallery = list(build(root,test))
     results = []
     start = monotonic()
     for n in lengths:
         part = []
         for offset in offsets:
-            qs = {i:voltage(root/'H1_ref'/f'{i:03}_ref.npy',n,offset) for i in range(1,43)}
+            qs = {i:voltage(root/'H1_ref'/f'{i:03}_ref.npy',n,offset) for i in ids}
             tables = search(qs,gallery,workers)
             full = {i:decide(ts) for i,ts in tables.items()}
             truth = json.loads((root/'truth.json').read_text())
@@ -112,7 +116,7 @@ def run(output,root,lengths,offsets,workers):
                 r = dict(id=i,offset=offset,length=n,full=full.get(i,{}))
                 if i in full:
                     target = truth[str(i)]
-                    assert target['split']=='development'
+                    assert target['split']==('held-out' if test else 'development')
                     correct = target['index']*SPACING+target['seconds']+offset
                     for row in full[i].values():
                         row.update(delta=round(row['start']-correct,3))
@@ -135,6 +139,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('output',type=Path)
     p.add_argument('--root',type=Path,default=Path('research/whu'))
+    p.add_argument('--cohort',choices=['dev','test'],default='dev')
     p.add_argument('--lengths',type=int,nargs='+',default=[10,12,15,20,24,30])
     p.add_argument('--offsets',type=int,nargs='+',default=[0,43,123,180])
     p.add_argument('--workers',type=int,default=3)

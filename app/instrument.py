@@ -123,6 +123,8 @@ def compact(match, offset, curves=False, clock=None):
                excerpt_start=offset+p.trace.start, seconds=p.trace.seconds)
     if match.get('corroborated'):
         row['gap_reduction_pct'] = int(round(100*(1.-factor)))
+    if 'rapid_margin' in s:
+        row['rapid_check'] = verdict.rapid_supported(match)
     if 'carrier_support' in s:
         row['regional_carrier_check'] = verdict.carrier_supported(match)
     if 'initial_gap' in s:

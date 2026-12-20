@@ -27,6 +27,18 @@ def observation(n=65):
 
 
 class CarrierTests(unittest.TestCase):
+    def test_seconds_are_centered_between_phase_averages(self):
+        # An autocorrelation impulse isolates the four integration taps.
+        n = 51
+        profile = np.zeros((2,2,2,241))
+        profile[1,:,:,120] = 1.
+        with patch.object(carrier_match.regional,'profiles',return_value=profile):
+            op,_,_,_ = carrier_match.predicted.__wrapped__(n)
+        expected = np.zeros_like(op)
+        for j in range(n-5):
+            expected[j+1:j+5,j] = np.array([.04,.46,.46,.04])/1.035
+        np.testing.assert_allclose(op,expected,atol=1.e-12)
+
     def test_reference_wins_and_tie_fails(self):
         tab,g,s = observation()
         evidence = carrier_match.confirm(tab,g,0,s)

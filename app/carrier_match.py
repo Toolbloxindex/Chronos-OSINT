@@ -69,7 +69,11 @@ def predicted(n):
     a = regional.covariance(k,k,m[0,0])+.035*np.eye(len(k))
     b = regional.covariance(t,t,np.convolve(m[1,1],np.convolve(h,h),'same'))
     b += .02*np.eye(len(t))+2.7**2  # common recorder bias
-    cross = regional.covariance(k,t,np.convolve(m[0,1],h,'same'))
+    # Difference i uses the two phase averages at i and i+1. Its centre
+    # is i+1/2. With an even filter, "same" indexes the convolution at
+    # i-1/2, so the cross covariance needs the following sample. The
+    # autocovariance above uses an odd filter and has no offset.
+    cross = regional.covariance(k,t+1,np.convolve(m[0,1],h,'same'))
     operator = la.solve(a,cross,assume_a='pos')
     diff = np.diff(np.eye(len(t)+1),axis=0)
     return operator,b-cross.T@operator,b,diff@diff.T

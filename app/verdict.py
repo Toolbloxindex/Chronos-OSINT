@@ -133,6 +133,21 @@ def multiline_supported(match):
                 and p.trace.info.get('coherence',0.)>=.15)
 
 
+def rapid_supported(match):
+    """A distinct half-second sequence is present at both bandwidths."""
+    p,s = match['plan'],match['stats']
+    if s.get('rapid_margin',0.)<1.30:
+        return False
+    return bool(p.trace.kind=='audio' and 10<=p.trace.seconds<=24
+                and p.rate==1 and p.sigma<1 and s['alignment_step_s']==.5
+                and getattr(p.trace,'rapid',None) is not None
+                and s['detail_budget']>2.3 and s['rapid_shift_delta']<.08
+                and min(s['detail_gain'],s['rapid_gain'])>=.47
+                and s['detail_fit']>=4. and s['rapid_fit']>=2.7
+                and abs(s['bias'])<5. and s['changes']>.84 and s['correlation']>.96
+                and s['separation']>=1.35 and s['tail_gap']>=1.95 and s['distinct']>=20)
+
+
 def checks(match):
     p, s = match['plan'], match['stats']
     stream = p.trace
@@ -144,7 +159,8 @@ def checks(match):
     threshold = .8
     if s['distinct'] < 10 or match['count'] < 900:
         reasons.append(FEW)
-    if s.get('shape_budget', 1.) <= 0.:
+    rapid = rapid_supported(match)
+    if s.get('shape_budget', 1.) <= 0. and not rapid:
         reasons.append(REPEATS)
     if quality < .30:
         reasons.append(WEAK)
@@ -204,8 +220,15 @@ def checks(match):
         if precise:
             threshold, spread = ((1.85, 2.5) if n < 14 else (1.35, 1.95) if n < 23
                                  else (1.05, 1.50) if n < 40 else (.85, 1.25))
+            if rapid and n < 14:
+                threshold, spread = 1.35, 1.95
             if n < 10:
                 reasons.append(SHORT)
+            # A large ramp can hide a poor fit to the faster fluctuations
+            # even at correlation > .99. For short, clean carriers demand
+            # sub-millihertz residuals after removing the slow drift.
+            if n <= 60 and s.get('carrier_residual_mhz',0.) > .30+.01*n:
+                reasons.append(MULTISCALE)
             if (s['correlation'] < .94 or s['changes'] < .72 or s['fit'] > (1.1 if n < 30 else 3.5)
                     or abs(s['bias']) > 10):
                 reasons.append(FIT)

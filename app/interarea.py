@@ -89,13 +89,19 @@ def score(trace, raw, detail):
     estimate = halves.decode(raw,detail)@model
     v = q@w.T
     loss = np.sum(estimate**2,axis=1)[:,None]+np.sum(v*v,axis=1)-2*estimate@v.T
-    baseline = float(np.mean(np.sum((q@z.T)**2,axis=1)))
+    chosen = loss.argmin(1)
     best = np.maximum(loss.min(1),0.)
-    # Compare both a fixed noise scale and an adaptive scale. Test
-    # separation on each scale separately at the same winning start.
-    fixed = .5*(baseline-best)+scale
-    stable = .5*(len(t)+12)*np.log((baseline+12)/(best+12))+scale
-    return stable,fixed,ALIGN[loss.argmin(1)]/10.,best/len(t)
+    # Compare the same observation window under either hypothesis.
+    # A shift can discard a difficult edge. Never borrow evidence from
+    # that discarded edge or reward unusually energetic boundaries.
+    baseline = np.sum((q@z.T)**2,axis=1)
+    reference = np.minimum(baseline[chosen],baseline.mean())
+    # Discount every timing trial as well as the searched starts below.
+    # Nearby offsets overlap, so treating all as distinct is conservative.
+    penalty = np.log(len(ALIGN))
+    fixed = .5*(reference-best)+scale-penalty
+    stable = .5*(len(t)+12)*np.log((reference+12)/(best+12))+scale-penalty
+    return stable,fixed,ALIGN[chosen]/10.,best/len(t)
 
 
 def compare(tab, total):

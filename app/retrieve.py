@@ -19,7 +19,7 @@ import halves
 import interarea
 import rolling
 import regional
-from hum import phase_fit, broad_fit, cross_support, line_support
+from hum import RAPID_SIGMA, phase_fit, broad_fit, cross_support, line_support
 from archive import DEFAULT
 from bank import blocks, intervals, bounded_map, four_second_runs
 from capture import Cancelled
@@ -588,6 +588,54 @@ def shape_budget(samples, starts):
     return float(capacity-np.log(max(1,starts)))
 
 
+def carrier_checks(samples, starts, q, v):
+    """Keep the ends of the window from deciding a short audio match.
+
+    The first and last seconds influence the interpolation but are outside
+    the direct fit. A quantized pattern can repeat exactly on its interior
+    up to a constant clock offset. Check the information remaining there.
+    On longer ramps, also measure residual motion with the trend removed.
+    """
+    stats = {}
+    if len(samples) < 40:
+        stats['shape_budget'] = min(shape_budget(samples,starts),
+                                    shape_budget(samples[1:-1],starts))
+    if len(q) >= 8:
+        residual = q-v
+        quick = residual-ndi.gaussian_filter1d(residual,2.)
+        stats['carrier_residual_mhz'] = float(quick[2:-2].std())
+    return stats
+
+
+def rapid_check(table, lookup, peak, fine, fine_shift, valid):
+    """Require half-second structure in the reference and in the sound.
+
+    The leading interval must improve over its own one-second curve
+    on two bandwidths. A second fit compares the faster observation with
+    every retained rival, preserving the original shortlist and winner.
+    """
+    p = table.plan
+    fast = replace(p,trace=replace(p.trace,y=p.trace.rapid,sigma=RAPID_SIGMA))
+    rivals = (lookup!=lookup[peak]) | (abs(table.starts-table.starts[peak])>10)
+    if not rivals.any():
+        return {}
+    coarse = fine_audio_fit(p,table.raw[peak:peak+1])[0][0]
+    score,dt = fine_audio_fit(fast,table.raw)
+    slow = score[peak]
+    twice = halves.decode(table.raw[valid],table.detail[valid])
+    score[valid],dt[valid] = fine_audio_fit(fast,twice,rate=2)
+    # Express half-second measurements in their recorded 1/8 mHz units.
+    # As at 1 Hz, the smallest observed step sets the effective resolution.
+    detail = halves.decode(table.raw[peak],table.detail[peak])
+    return dict(detail_budget=shape_budget(np.rint(detail*8),table.count),
+                detail_gain=float(fine[peak]-coarse),
+                detail_fit=float(fine[peak]),
+                rapid_gain=float(score[peak]-slow),
+                rapid_fit=float(score[peak]),
+                rapid_margin=float(score[peak]-score[rivals].max()),
+                rapid_shift_delta=float(abs(dt[peak]-fine_shift[peak])))
+
+
 def ranked(table, audio=None, lookup=None):
     if not len(table.scores):
         return None
@@ -723,7 +771,13 @@ def ranked(table, audio=None, lookup=None):
         stats['local_fit_shift_s'] = float(fine_shift[peak])
         if subsecond is not None and subsecond[peak]:
             stats['alignment_step_s'] = .5
-        if p.rate == 1 and p.trace.seconds <= 24:
+            if (p.trace.kind=='audio' and 10<=p.trace.seconds<=24 and p.rate==1
+                    and getattr(p.trace,'rapid',None) is not None
+                    and stats['separation']>=1.35 and stats['tail_gap']>=1.95):
+                stats.update(rapid_check(table,lookup,peak,fine,fine_shift,subsecond))
+        if p.rate == 1 and p.trace.kind == 'audio' and 10 <= p.trace.seconds <= 60:
+            stats.update(carrier_checks(table.raw[peak],table.count,q,v))
+        elif p.rate == 1 and p.trace.seconds <= 24:
             stats['shape_budget'] = shape_budget(table.raw[peak], table.count)
     return dict(start=float(table.starts[peak]), grid=str(lookup[peak]), count=table.count, stats=stats,
                 query=q, reference=v, plan=p,

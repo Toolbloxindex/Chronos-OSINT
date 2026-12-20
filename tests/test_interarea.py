@@ -1,5 +1,6 @@
 """Distant Nordic reference support stays separate from the local model."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -32,6 +33,24 @@ def sample(n, seed=52411):
 
 
 class InterareaTests(unittest.TestCase):
+    def test_aligned_null_and_timing_trials(self):
+        tab = sample(30)
+        q = tab.plan.trace
+        # A difficult boundary is present for some offsets but completely
+        # absent from the optimal fit. It cannot count toward support.
+        q.y[:] = 0.
+        q.y[10:20] = 100.
+        raw = np.zeros_like(tab.raw[:1])
+        code = halves.encode(raw,raw,raw,np.ones_like(raw,dtype=bool))
+        _,_,_,_,scale = interarea.factors(30,q.sigma,.05)
+        stable,fixed,shift,error = interarea.score(q,raw,code)
+        self.assertAlmostEqual(error[0],0.)
+        self.assertAlmostEqual(fixed[0],scale-np.log(len(interarea.ALIGN)))
+        self.assertAlmostEqual(stable[0],fixed[0])
+        with patch.object(interarea,'ALIGN',np.array([0])):
+            one = interarea.score(q,raw,code)
+        self.assertAlmostEqual(one[0][0],scale)
+
     def test_incomplete_winner_is_disqualified(self):
         tab = sample(45)
         winner = interarea.compare(tab,tab.count)

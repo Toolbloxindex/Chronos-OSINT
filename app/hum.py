@@ -70,6 +70,17 @@ def direct_carrier(observation, harmonic, energy):
     return y, sigma, float(noise)
 
 
+RAPID_SIGMA = .275
+
+
+def fast_carrier(observation,harmonic,noise):
+    """Preserve faster changes on clear, continuous tones for a second fit."""
+    if not 100<=len(observation)<=240 or noise>.10:
+        return None
+    phase = np.unwrap(np.angle(observation))*1000/(2*np.pi*harmonic)
+    return ndi.gaussian_filter1d(np.gradient(phase)*10,10*RAPID_SIGMA,mode='nearest')
+
+
 def rank_lines(v, h, hz=50):
     f = np.abs(np.fft.fftfreq(len(v), .1)[:, None])
     spectrum = np.abs(fft.fft(v, axis=0))**2
@@ -511,7 +522,8 @@ def measure_hum(audio, hz, select):
                     line_fraction=rounded(energy, 4), phase_noise=rounded(noise, 4))
         if coherent > .8:
             return Trace('audio', y, info, np.full(n, coherent), .25 if y.std()<.55 else 1.,
-                         sigma=sigma, phasors=aux if n <= 240 else None)
+                         sigma=sigma, phasors=aux if n <= 240 else None,
+                         rapid=fast_carrier(obs[:,0],harmonic,noise) if hz==50 else None)
     top = order[:4]
     idx = top[(db[top] > max(2, db[top[0]]-16)) | (top == top[0])]
     h, v, snr, db = h[idx], v[:, idx], snr[idx], db[idx]
