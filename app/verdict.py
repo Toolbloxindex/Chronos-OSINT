@@ -10,6 +10,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 import interarea
+import motion_match
 from retrieve import combined
 from traces import Trace, corr, rounded
 
@@ -24,6 +25,7 @@ FEW = 'Too few distinct reference times are available for comparison.'
 CONFLICT = 'The sound and light point to different recording times.'
 CADENCE_CONFLICT = 'Records sampled at different rates support different times.'
 AREA_CONFLICT = 'The local and distant grid comparisons support different recording times.'
+MOTION_CONFLICT = 'The two moving-camera comparisons support different recording times.'
 MULTISCALE = 'The match does not hold up across different time scales.'
 MISSING = 'No continuous reference interval covers this search.'
 UNSTABLE = 'The camera or recorder clock appears unstable.'
@@ -139,6 +141,7 @@ def multiline_supported(match):
             or s['initial_gap']<np.log(2.) or s['initial_tail']<np.log(3.)
             or s['frequency_margin']<np.log(2.) or s['phase_margin']<.15
             or s['phase_deficit']>.5 or s['overtone_deficit']>.5
+            or s.get('phase_loss',np.inf)>.8*p.trace.seconds
             or abs(s['clock_bias_mhz'])>4. or abs(s['phase_shift_s'])>1.3):
         return False
     # With a modest gain from the overtone panel, require additional
@@ -202,6 +205,39 @@ def checks(match):
         reasons.append(WEAK)
     if abs(s['bias']) > (38 if stream.relative else 18):
         reasons.append(UNSTABLE)
+    if 'rotation_gap' in s:
+        # At a transition between lamps, local frequency estimates can
+        # stray even while changes and direct rotations remain consistent.
+        # Permit a greater level error only with strong direct phase
+        # support in a long recording and agreement on the faster changes.
+        if (stream.kind!='video' or p.rate!=1 or not info.get('moving')
+                or stream.rotations is None or n<90 or s['distinct']<20
+                or info.get('scan_support',0.)<=.55 or info.get('phase_lock',0.)<.20
+                or abs(info.get('spatial_bin',0.))<.125 or info.get('db',0.)<10.
+                or info.get('coherence',0.)<.30 or info.get('uncertainty_mhz',99.)>7.5):
+            reasons.append(WEAK)
+        if (s['variation']<2. or s['max_bias']>8. or s['changes']<.84
+                or min(s['slope_halves'])<.7 or min(s['halves'])<.75):
+            reasons.append(FIT)
+        # A good velocity fit can come from an unrelated smooth ramp.
+        # Direct phase must prefer this time too. Allow a small phase
+        # disagreement only when the original level search independently
+        # picked this interval and passed every test except a narrow gap.
+        phase_floor = .15 if n<150 else 0.
+        if s.get('level_support',0.)>=.9:
+            phase_floor = -.20
+        velocity = (s['lowest_correlation']>=.95 and s['lowest_changes']>=.75
+                    and s['fit']<=(2.5 if n<150 else 5.) and s['rotation_gap']>=phase_floor
+                    and s['velocity_gap']>=.08 and s['robust_gap']>0.)
+        angular = (n>=150 and s['lowest_correlation']>=.85 and s['lowest_changes']>=.80
+                   and s['fit']<=12. and s['rotation_gap']>=.20 and s['velocity_gap']>0.
+                   and min(s['slope_halves'])>=.75 and s['separation']>=.50
+                   and s['tail_gap']>=.85)
+        if not (velocity or angular):
+            reasons.append(MULTISCALE)
+        if gap<.26 or tail<.50:
+            reasons.append(OTHER)
+        return list(dict.fromkeys(reasons)),.26,.50
     if 'area_support' in s:
         # A distant station may have a different oscillation pattern.
         # The two scales use the same observations. Demand both, and
@@ -357,7 +393,11 @@ def checks(match):
         if p.rate > 1:
             # A high-rate record compares two precise local measurements.
             # Even an excellent correlation can hide a different ramp.
-            if (s['fit'] > .85 or s['changes'] < .80 or abs(s['bias']) > 5.
+            # Bound error by half a millihertz. With a particularly quiet
+            # light track use a tighter envelope from its phase residual
+            # in mHz s over a half-second, plus an alignment allowance.
+            budget = min(.50, .15+2.*info.get('phase_noise',1.))
+            if (s['fit'] > budget or s['changes'] < .80 or abs(s['bias']) > 5.
                     or s['correlation'] < .97):
                 reasons.append(FIT)
             threshold, spread = max(threshold, 1.25), max(spread, 1.75)
@@ -391,8 +431,10 @@ def checks(match):
             # follow a plausible trajectory. Require strong support in
             # both halves and agreement in the changes as well as levels.
             # Short walks have few independent changes after smoothing.
-            # Ask for about 80% of the change variance to be shared in
-            # the main trace and at least 64% in the noisier lag trace.
+            # Ask for about 80% of the change variance on short walks.
+            # Keep the phase lag trace at 64% for every duration.
+            # A long smooth ramp can align with another grid while the
+            # directly measured phase changes disagree.
             short_walk = n <= 120
             if (s['correlation'] < .96 or s['changes'] < (.90 if short_walk else .80)
                     or s['fit'] > (2.5 if short_walk else 4.)
@@ -408,7 +450,7 @@ def checks(match):
                     or s.get('fluctuations', 0.) < (.65 if short_walk else .5)
                     or s.get('fluctuation_error', 99.) > (1.55 if short_walk else 2.2)
                     or s.get('lag_correlation', 0.) < .94
-                    or s.get('lag_changes', 0.) < (.80 if short_walk else .70)
+                    or s.get('lag_changes', 0.) < .80
                     or s.get('lag_fit', 99.) > 5.
                     or s.get('lag_penalty', 99.) >= np.log(2.)):
                 reasons.append(MULTISCALE)
@@ -511,15 +553,32 @@ def evaluate(tables, kinds=None):
                 sources[key] = t.plan.trace
     matches = {}
     area_conflict = False
+    motion_conflict = False
 
     def add(key, origin, mic=None):
-        nonlocal area_conflict
+        nonlocal area_conflict, motion_conflict
         data = {g: rows[origin] for g, rows in tables.items() if origin in rows}
         best = combined(data, mic)
         if best is not None:
             reasons, minimum, spread = checks(best)
             best.update(kind=key, reasons=reasons, accepted=not reasons,
                         required=minimum, required_tail=spread)
+            if key=='video' and best['plan'].trace.rotations is not None:
+                # This is another fit of the same pixels. It does not
+                # count as sound or qualify for a paired gap reduction.
+                other = motion_match.compare(data)
+                if other is not None:
+                    if (best['grid']==other['grid'] and abs(best['start']-other['start'])<=2.
+                            and not set(reasons)-{OTHER} and best['stats']['tail_gap']>=spread):
+                        other['stats']['level_support'] = float(best['stats']['separation']/minimum)
+                    flags,gap,tail = checks(other)
+                    if not flags:
+                        if best['accepted']:
+                            motion_conflict |= not same(best,other)
+                        else:
+                            other.update(kind=key,reasons=[],accepted=True,
+                                         required=gap,required_tail=tail)
+                            best = other
             if key in ('audio','video') and 'nordic' in data:
                 # The distant-station comparison is another hypothesis
                 # for the same signal, never an independent channel.
@@ -594,6 +653,8 @@ def evaluate(tables, kinds=None):
             conflict = True
     if area_conflict:
         return dict(accepted=False,reasons=[AREA_CONFLICT],matches=matches,best=best,agreement=False)
+    if motion_conflict:
+        return dict(accepted=False,reasons=[MOTION_CONFLICT],matches=matches,best=best,agreement=False)
     if conflict:
         return dict(accepted=False, reasons=[CONFLICT], matches=matches, best=best, agreement=False)
     return dict(accepted=best['accepted'], reasons=[] if best['accepted'] else best['reasons'],

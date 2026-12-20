@@ -141,7 +141,7 @@ def evaluate(gallery,records,sequences,n):
         reports={'whole':local(plain),'half':local(tabs),'full':decide(tabs)}
         # Only the scoring and omission steps can see the target.
         target=sequences[i][2]
-        masked={g:{k:t.filter(abs(t.starts-target)>86400.) if g=='nordic' else t
+        masked={g:{k:t.filter(lambda starts: abs(starts-target)>86400.) if g=='nordic' else t
                    for k,t in rows.items()} for g,rows in tabs.items()}
         reports['masked']=decide(masked)
         entry=dict(index=i,seconds=n,profile=('steady','drift','pan')[i%3])

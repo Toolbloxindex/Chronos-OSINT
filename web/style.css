@@ -180,6 +180,8 @@ select:hover,input[type=date]:hover,input[type=number]:hover{border-color:#aeb9b
 .foot>span{gap:10px}
 .live{width:7px;height:7px;background:#25916b}
 .foot .quiet{font-size:12.5px;color:#606963;font-weight:600;gap:7px}
+.foot a.quiet{margin-left:auto;margin-right:15px;display:inline-flex;align-items:center;text-decoration:none}
+.foot a.quiet:hover{text-decoration:underline}
 .foot i[data-icon]{font-size:15px}
 #error{background:#ffebe3;display:flex;justify-content:space-between;align-items:center;border-radius:11px;margin-top:24px;color:#8e3617;padding:12px 18px;font-size:14px}
 #error button{width:28px;height:28px}
@@ -308,7 +310,7 @@ summary::-webkit-details-marker{display:none}
  .input-state h2{font-size:21px}.input-state p{font-size:13px;margin-top:8px}.primary{margin-top:20px;min-height:44px;font-size:14px}
  .scope-head{top:16px;left:18px;right:18px;font-size:10px}.controls{padding:18px 19px 20px;gap:16px}
  #fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.range-wrap{margin-bottom:0}
- .advice{margin:19px 1px 25px;font-size:13px}.foot{height:auto;min-height:68px;flex-wrap:wrap;padding:16px 0;gap:9px 14px}.foot .quiet{min-height:22px}
+ .advice{margin:19px 1px 25px;font-size:13px}.foot{height:auto;min-height:68px;flex-wrap:wrap;padding:16px 0;gap:9px 14px}.foot .quiet{min-height:22px}.foot a.quiet{margin:0}
  .file-item{padding:11px;gap:10px}.file-item strong{font-size:14px}.file-item>div{width:34px;height:34px}.file-item small{font-size:11px}
  /* Selected file needs less scope, which pulls the settings and Analyze up */
  .screen[data-state=ready]{min-height:0}.screen[data-state=ready] .scope{height:118px}

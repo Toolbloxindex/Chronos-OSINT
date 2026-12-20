@@ -230,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get('Origin')
         # A click from a local guide or another site may open the landing
         # page. Cross-site requests to the API stay blocked in every mode.
-        navigating = (not private and self.command == 'GET' and urlsplit(self.path).path == '/'
+        navigating = (not private and self.command == 'GET' and urlsplit(self.path).path in ('/', '/benchmarks')
                       and self.headers.get('Sec-Fetch-Mode') == 'navigate'
                       and self.headers.get('Sec-Fetch-Dest') == 'document')
         if (host not in hosts or (origin is not None and origin != 'http://'+host)
@@ -256,6 +256,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/config':
             self.send_data(200, dict(version=VERSION, max_bytes=size_limit(), sparse=state.sparse, native=bool(library()),
                                      practice=Path(state.data).name=='mini.grid',
+                                     benchmarks=all((STATIC/('benchmarks.'+suffix)).is_file()
+                                                    for suffix in ('json','csv','html','css','js')),
                                      coverage=state.coverage()))
             return
         if match := JOB_PATH.fullmatch(path):
@@ -277,10 +279,18 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/sources':
             self.send_data(200, (BASE/'SOURCES.md').read_bytes(), 'text/plain; charset=utf-8')
             return
+        if path == '/benchmarks':
+            self.send_data(200, (STATIC/'benchmarks.html').read_bytes(), 'text/html; charset=utf-8')
+            return
         if path in ('/app.js', '/draw.js', '/report.js', '/excerpt.js', '/style.css', '/mark.svg', '/fonts/plex.ttf', '/fonts/manrope.ttf',
+                    '/benchmarks.css', '/benchmarks.js', '/benchmarks.json', '/benchmarks.csv',
                     '/fonts/manrope-OFL.txt', '/fonts/ibmplexmono-OFL.txt'):
             mime = {'.js':'text/javascript', '.ttf':'font/ttf'}.get(Path(path).suffix)
-            self.send_data(200, (STATIC/path[1:]).read_bytes(), mime or mimetypes.guess_type(path)[0])
+            asset = STATIC/path[1:]
+            if not asset.is_file():
+                self.error(404, 'No such resource.')
+                return
+            self.send_data(200, asset.read_bytes(), mime or mimetypes.guess_type(path)[0])
             return
         self.error(404, 'No such resource.')
 

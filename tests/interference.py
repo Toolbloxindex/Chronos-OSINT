@@ -79,7 +79,7 @@ def assess(tab, label):
         r = harmonic_pairs.score(v,label)
         r['multiline'] = bool(v['best'] and verdict.multiline_supported(v['best']))
         return r
-    masked = {g:{k:t.filter(abs(t.starts-label['target'])>86400) for k,t in row.items()}
+    masked = {g:{k:t.filter(lambda starts: abs(starts-label['target'])>86400) for k,t in row.items()}
               if g==label['source'] else row for g,row in tab.items()}
     wrong = {g:row for g,row in tab.items() if g!=label['source']}
     return dict(all=score(tab),masked=score(masked),wrong_grid=score(wrong))

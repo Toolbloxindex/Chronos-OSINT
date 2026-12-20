@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Field tests · Chronos</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/benchmarks.css">
+  <script src="/benchmarks.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="/"><img src="/mark.svg" width="34" height="34" alt="">Chronos</a>
+      <span class="edition">Field tests</span>
+      <a id="open" class="launch" href="/">Open analyzer <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <span class="kicker">Evaluation · December 2026</span>
+      <h1>How often can Chronos find a time?</h1>
+      <p>It depends on what the microphone and camera picked up. A steady electrical hum can survive a conversation. A short outdoor video often contains too little of either signal.</p>
+    </section>
+    <section aria-label="Compare results" id="explorer" hidden>
+      <div id="groups" role="group" aria-label="Choose a test">
+        <button data-panel="field" aria-pressed="true">Everyday media</button>
+        <button data-panel="crowd" aria-pressed="false">Crowd noise</button>
+        <button data-panel="mic" aria-pressed="false">Audio length</button>
+        <button data-panel="phone" aria-pressed="false">Short video</button>
+      </div>
+      <div class="plot">
+        <div class="line">
+          <div>
+            <h2 id="chart-title"></h2>
+            <p id="unit"></p>
+          </div>
+          <div id="settings"></div>
+        </div>
+        <div class="legend">
+          <span><i class="yes"></i>Agrees with label</span>
+          <span><i class="no"></i>Disagrees</span>
+          <span><i class="hold"></i>Withheld</span>
+        </div>
+        <div id="columns" role="list" aria-labelledby="chart-title"></div>
+        <p id="takeaway" aria-live="polite"></p>
+      </div>
+      <div class="notes">
+        <div><h3>What was measured</h3><p id="outline"></p></div>
+        <div><h3>When the correct time was removed</h3><p id="removed"></p></div>
+      </div>
+    </section>
+    <p id="pending" role="status">Loading the local results…</p>
+    <noscript>Enable JavaScript for the interactive comparison. The table below describes the tests.</noscript>
+    <section class="essay">
+      <div class="plain-title">
+        <h2>Why results vary</h2>
+        <a id="download" href="/benchmarks.csv" download="Chronos-benchmarks.csv">Download counts <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="scenes">
+        <article>
+          <div class="waves" id="room-art" aria-hidden="true"></div>
+          <h3>A pub full of voices</h3>
+          <p>Chronos matched the recording day for <a href="https://archive.org/details/aporee_39464_45112" rel="noreferrer">Toby Cottrell’s English pub recording</a>. Two separate pieces placed the start at the same second. It withheld the date for a <a href="https://archive.org/details/aporee_28788_33161" rel="noreferrer">restaurant party with about 100 guests</a>.</p>
+        </article>
+        <article>
+          <div class="waves" id="light-art" aria-hidden="true"></div>
+          <h3>A camera under electric light</h3>
+          <p>In seven fixed-camera clips from <a href="https://doi.org/10.5281/zenodo.3549379" rel="noreferrer">a Spanish study</a>, every estimate fell on the published date, 3 to 15 seconds from the filename time. Camera clocks can differ from the grid clock. Moving phones are harder to measure.</p>
+        </article>
+      </div>
+    </section>
+    <section class="essay">
+      <h2>How to read the numbers</h2>
+      <details>
+        <summary>What happened when we split the pub recording?</summary>
+        <div>
+          <p>We chose this recording because the first test worked. The author describes voices in a pub, recorded on a Samsung S6 Edge. To check whether the time held up, we made two separate WAV files with fresh headers. Each went through a new search across all four European grids, with no date or offset supplied.</p>
+          <table>
+            <caption>Both pieces matched Great Britain on 12 March 2018.</caption>
+            <thead><tr><th scope="col">Audio in the original</th><th scope="col">Estimated UTC start of piece</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">First 180 seconds</th><td>12:48:53</td></tr>
+              <tr><th scope="row">Next 148 seconds</th><td>12:51:53</td></tr>
+            </tbody>
+          </table>
+          <p>The second estimate came exactly 180 seconds after the first. The archive entry lists 12:55, without an independently calibrated start time. The pieces agree on timing and match the contributor’s day. The exact second remains unverified.</p>
+          <p>When we repeated the test with shorter pieces, two of three 90-second pieces gave the same implied file start. Chronos withheld all five 60-second pieces and all ten 30-second pieces. Each duration reused the same recording.</p>
+        </div>
+      </details>
+      <details open>
+        <summary>First tests and later improvements</summary>
+        <div>
+          <p>The matcher received sound samples, brightness measurements and elapsed media time. The scorer checked results afterward against reference dates or voltage measurements. No recording names, location tags or calendar labels went into the lookup.</p>
+          <p>The earliest tests withheld all nine public iPhone clips, eight stationary phone clips and eighteen walking clips. The next locked version was tested on a separate group of 24 iPhone videos, 24 phone soundscapes and seven fixed-camera clips. Test results informed later revisions. Rerunning the same recordings shows the effect of those changes. It cannot measure performance on new sources.</p>
+          <div id="field-table"></div>
+          <p class="fine">The walking set includes five development recordings and 18 earlier tests. The stationary set includes three development clips, eight earlier tests and three later clips. The table separates recordings used during development from the first attempts on new groups.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Shorter excerpts in everyday recordings</summary>
+        <div>
+          <p>These additional searches used the earlier December build on the beginning of each file. A row includes only recordings long enough for that excerpt. The group gets smaller as the duration increases.</p>
+          <div id="short-field"></div>
+          <p class="fine">Both public iPhone groups are shown together. Lengths overlap. This was an exploratory comparison with the labels present in the archive. We only repeated the month removal test on the primary excerpts.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What the negative controls found</summary>
+        <div>
+          <p>A useful search must also handle missing data. For European field recordings the scorer removed the label month and searched again. For microphone recordings it dropped the whole reference day. Other tests included absent hum, a different electrical grid and scenes with unrelated lighting.</p>
+          <p>Some early tests produced false dates. Removing the correct day caused two false readings among 360 excerpts from six study cameras and one in 350 eligible 24-second voltage excerpts. A shifted microphone test and moving-camera simulations also exposed mistakes. In one 150-second simulated walk, forcing the wrong grid gave a false date. A stricter check on the timing of the flicker withheld that date on replay. A clean retest cannot establish a zero error rate.</p>
+          <p id="nohum"></p>
+          <p class="fine">The CSV preserves both first and later counts. Each row gives the agreement rule, number of attempts, withheld results and the number of readings issued with the correct reference excluded. Some exclusion tests reuse the best retained candidates from the other days or regions.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Which recordings and grids were used</summary>
+        <div>
+          <p>The field comparison searches four European grids together. It uses up to the first three minutes of each clip, or two minutes for the Spanish cameras. The reference spans different years in each region and has gaps. A test on a five-day grid is much easier than one over many years.</p>
+          <ul>
+            <li><a href="https://commons.wikimedia.org/" rel="noreferrer">Wikimedia Commons</a> supplied two iPhone groups. The larger one comes from a single photographer. Four of the other nine show the same event. Some files have been compressed, trimmed or muted.</li>
+            <li><a href="https://archive.org/details/radio-aporee-maps" rel="noreferrer">Radio aporee</a> supplied 24 phone soundscapes by 16 contributors. The recording dates are contributor reports. They can support a calendar comparison but cannot verify the exact second.</li>
+            <li><a href="https://doi.org/10.1186/s13635-017-0067-2" rel="noreferrer">VISION</a> supplied stationary indoor phone videos. The 23 <a href="https://doi.org/10.5281/zenodo.1476931" rel="noreferrer">ADVIO walks</a> are light-only measurements from one iPhone. Device clocks and time zones are uncertain.</li>
+            <li><a href="https://github.com/ghua-ac/ENF-WHU-Dataset" rel="noreferrer">ENF-WHU</a> supplies microphone recordings and independently measured voltage. The benchmark uses numerical day files and offsets. These files have no public calendar mapping in the app.</li>
+            <li><a href="https://github.com/hyekyunghan/Phase-based-ENF-extraction-method" rel="noreferrer">Han and colleagues</a> supplied the Korean study. The short clips are excerpts of the same original videos. Different duration tests overlap.</li>
+          </ul>
+          <p id="gauge"></p>
+          <p class="fine" id="fingerprint"></p>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Chronos · Local analysis</span>
+    <span>A time estimate cannot authenticate a recording.</span>
+  </footer>
+</body>
+</html>

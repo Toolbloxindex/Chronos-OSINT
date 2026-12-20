@@ -79,6 +79,34 @@ class LocalServer(unittest.TestCase):
         self.assertEqual(self.query(path='/../app/serve.py')[0], 404)
         self.assertEqual(self.query(path='/api/config', headers=self.hdr)[0], 200)
 
+    def test_public_benchmarks_contain_no_session_token(self):
+        headers = {'Sec-Fetch-Site':'cross-site', 'Sec-Fetch-Mode':'navigate', 'Sec-Fetch-Dest':'document'}
+        code, response, data = self.query(path='/benchmarks', headers=headers)
+        self.assertEqual(code, 200)
+        self.assertIn(b'Chronos', data)
+        self.assertNotIn(serve.TOKEN.encode(), data)
+        self.assertIn("connect-src 'self'", response['Content-Security-Policy'])
+        self.assertEqual(self.query(path='/benchmarks.json', headers=headers)[0], 403)
+        self.assertEqual(self.query(path='/research/benchmarks.json')[0], 404)
+        for ext in ('css','js'):
+            code, _, data = self.query(path='/benchmarks.'+ext)
+            self.assertEqual(code, 200)
+            self.assertNotIn(serve.TOKEN.encode(), data)
+        if not (serve.STATIC/'benchmarks.json').exists():
+            return
+        code, _, raw = self.query(path='/benchmarks.json')
+        self.assertEqual(code,200)
+        rows = json.loads(raw)['rows']
+        self.assertTrue(rows)
+        self.assertNotIn(b'/Users/',raw)
+        for row in rows:
+            self.assertEqual(row['agree']+row['disagree']+row['withheld'],row['total'])
+            if row['exclusion']:
+                self.assertLessEqual(row['after_exclusion'],row['exclusion_trials'])
+        code, _, csv = self.query(path='/benchmarks.csv')
+        self.assertEqual(code,200)
+        self.assertEqual(len(csv.splitlines()),len(rows)+1)
+
     def test_validation(self):
         job = '/api/jobs/'+secrets.token_hex(16)
         self.assertEqual(self.query('POST', job, data=b'file')[0], 403)

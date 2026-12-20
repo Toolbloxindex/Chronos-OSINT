@@ -131,6 +131,8 @@ def compact(match, offset, curves=False, clock=None):
         row['distant_carrier_check'] = verdict.wide_supported(match)
     if 'initial_gap' in s:
         row['multiline_check'] = verdict.multiline_supported(match)
+    if 'rotation_gap' in s:
+        row['method'] = 'Moving light phase comparison'
     if curves:
         step = max(1, int(np.ceil(len(p.values)/900)))
         row.update(

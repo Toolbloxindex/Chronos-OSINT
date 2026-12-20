@@ -102,7 +102,7 @@ def audit(galleries,seq):
             table = {g:{'video':pool[i,k]} if k in query else {} for g,pool in galleries.items()}
             key = label['source']
             wrong = {g:v for g,v in table.items() if g!=key}
-            masked = {g:{kind:t.filter(abs(t.starts-label['target'])>86400)
+            masked = {g:{kind:t.filter(lambda starts: abs(starts-label['target'])>86400)
                          for kind,t in tab.items()} if g==key else tab for g,tab in table.items()}
             row[k] = {case:harmonic_pairs.score(verdict.evaluate(data),label)
                       for case,data in [('all',table),('masked',masked),('wrong_grid',wrong)]}

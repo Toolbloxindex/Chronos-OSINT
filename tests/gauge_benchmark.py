@@ -28,6 +28,8 @@ def candidates(x, root):
     if 'audio' not in readings:
         return {}, skipped, {}
     a = readings['audio']
+    if a.quality < verdict.SEARCH_QUALITY:
+        return {}, skipped, dict(a.summary(), quality=round(a.quality, 4), sigma=round(a.sigma, 4))
     tables = {k:retrieve.search_grid(readings, k, root) for k in AREAS}
     return tables, skipped, dict(a.summary(), quality=round(a.quality, 4), sigma=round(a.sigma, 4))
 
@@ -46,8 +48,8 @@ def exclude_day(tables, day):
     # Re-rank with the reference date excluded, including intervals that
     # cross either edge. A small retained short list can reduce alternatives.
     t = parse_day(day)
-    return {k:{ch:table.filter((table.starts+table.plan.trace.start+table.plan.trace.seconds<t) |
-                               (table.starts+table.plan.trace.start>=t+86400))
+    return {k:{ch:table.filter(lambda starts: (starts+table.plan.trace.start+table.plan.trace.seconds<=t) |
+                                            (starts+table.plan.trace.start>=t+86400))
                  for ch,table in channels.items()} for k,channels in tables.items()}
 
 

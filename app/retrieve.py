@@ -17,6 +17,7 @@ import accelerator
 import carrier_match
 import halves
 import interarea
+import motion_match
 import rolling
 import regional
 from hum import RAPID_SIGMA, phase_fit, broad_fit, cross_support, line_support
@@ -158,17 +159,29 @@ class Table:
     count: int
     raw: np.ndarray | None = None
     detail: np.ndarray | None = None
+    extra: Table | None = None
 
     @classmethod
     def empty(cls, p):
         return cls(p, np.empty(0), np.empty(0), np.empty((0, len(p.values)), 'f'), 0)
 
     def filter(self, keep):
+        extra = None
+        if self.extra is not None:
+            if not callable(keep):
+                raise ValueError('Filter both motion searches with a time predicate.')
+            extra = self.extra.filter(keep)
+        if callable(keep):
+            keep = keep(self.starts)
         return Table(self.plan, self.starts[keep], self.scores[keep], self.refs[keep], self.count,
                      None if self.raw is None else self.raw[keep],
-                     None if self.detail is None else self.detail[keep])
+                     None if self.detail is None else self.detail[keep],extra)
 
     def merge(self, other):
+        if other.extra is not None:
+            if self.extra is None:
+                self.extra = Table.empty(other.extra.plan)
+            self.extra.merge(other.extra)
         self.count += int(other.count)
         if not len(other.scores):
             return
@@ -228,7 +241,8 @@ def search_prepared(start, r, bad, overlap, p, k=28, raw=None):
     windows = np.lib.stride_tricks.sliding_window_view(r, n)[offset]
     ts = start+offset.astype('d')/p.rate-p.delay
     samples = None
-    if (p.trace.phasors is not None or p.trace.optical is not None) and raw is not None and p.rate == 1:
+    if (p.trace.phasors is not None or p.trace.optical is not None
+            or p.trace.rotations is not None) and raw is not None and p.rate == 1:
         samples = np.lib.stride_tricks.sliding_window_view(raw, p.trace.seconds)[offset-p.trim]
     elif p.trace.cross_check is not None and raw is not None and p.rate == 5:
         # Preserve subsecond phase for the best high-rate light windows.
@@ -252,7 +266,7 @@ def search_accelerated(start, raw, overlap, p, k=28):
         return Table.empty(p)
     offset = pos+skip
     samples = None
-    if p.trace.phasors is not None or p.trace.optical is not None:
+    if p.trace.phasors is not None or p.trace.optical is not None or p.trace.rotations is not None:
         samples = np.lib.stride_tricks.sliding_window_view(raw, p.trace.seconds)[offset-p.trim]
     return Table(p, start+offset.astype('d')-p.delay, scores, windows, count, samples)
 
@@ -353,6 +367,16 @@ def search_grid(traces, grid, root=DEFAULT, begin=None, end=None, workers=DEFAUL
     items = list(blocks(grid, root, begin, end))
     if not items:
         return result
+    # Keep both proposal heaps independent. The underlying valid starts
+    # and calendar are identical and must be counted only once.
+    secondary = {}
+    for key,p in list(plans.items()):
+        if p.trace.rotations is not None and p.rate == 1 and p.trim == 3:
+            uid = object()
+            secondary[key] = uid
+            alt = replace(p,values=motion_match.proposal(p.trace),alpha=.015,anchor=.12)
+            plans[uid] = alt
+            result[uid] = Table.empty(alt)
     margin = max(p.trace.seconds+2*p.guard for p in plans.values())+2
     n = len(items)
     per_block = min(256, max(28, 180//n))
@@ -376,6 +400,8 @@ def search_grid(traces, grid, root=DEFAULT, begin=None, end=None, workers=DEFAUL
                 progress((i+1)/n)
     finally:
         chunks.close()
+    for key,uid in secondary.items():
+        result[key].extra = result.pop(uid)
     if grid in ('nordic','ie'):
         load_detail(items,result,cancel)
     return result

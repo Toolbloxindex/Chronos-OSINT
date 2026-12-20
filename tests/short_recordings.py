@@ -99,7 +99,7 @@ def readings(group,bank):
     for i,(query,label) in enumerate(group):
         tab = {g:{k:t[i,k] for k in query} for g,t in bank.items()}
         g = label['source']
-        omitted = {k:t.filter(abs(t.starts-label['target'])>DAY) for k,t in tab[g].items()}
+        omitted = {k:t.filter(lambda starts: abs(starts-label['target'])>DAY) for k,t in tab[g].items()}
         yield dict(label,all=report(tab,label),known=report({g:tab[g]},label),
                    masked=report({g:omitted},label),
                    wrong=[report({key:row},label) for key,row in tab.items() if key!=g])

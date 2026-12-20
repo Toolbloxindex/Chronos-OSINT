@@ -95,7 +95,7 @@ def analyze(galleries, sequence):
         t = label['target']
         target = label['source']
         tab = {g:{k:v[i,k] for k in query} for g,v in galleries.items()}
-        mask = {g:{k:(a.filter(abs(a.starts-t)>86400.) if g==target else a)
+        mask = {g:{k:(a.filter(lambda starts: abs(starts-t)>86400.) if g==target else a)
                      for k,a in rows.items()} for g,rows in tab.items()}
         wrong = {g:rows for g,rows in tab.items() if g!=target}
         result = dict(label)

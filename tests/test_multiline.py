@@ -17,7 +17,7 @@ def candidate():
               dict(db=12.,coherence=.65,harmonic=2,line_hz=100), np.ones(n), .8)
     s = dict(initial_gap=1.,initial_tail=1.4,strong_orders=4,carrier_energy=500.,
              secondary_energy=200.,frequency_margin=1.,phase_margin=.5,
-             phase_deficit=.1,overtone_deficit=.1,clock_bias_mhz=2.,
+             phase_deficit=.1,overtone_deficit=.1,clock_bias_mhz=2.,phase_loss=1.,
              phase_shift_s=.1,correlation=.99,changes=.9,halves=[.99,.98],
              bias=2.,variation=5.,fit=.5,gain=1.01,distinct=40,
              overtone_margin=65.,separation=.8,tail_gap=1.25)
@@ -66,7 +66,8 @@ class Recovery(unittest.TestCase):
         self.assertTrue(verdict.multiline_supported(m))
         self.assertFalse(verdict.checks(m)[0])
         for setting,bad in [('strong_orders',2),('initial_gap',.4),('initial_tail',1.),
-                            ('frequency_margin',.45),('phase_deficit',1.),('overtone_margin',10.),
+                            ('frequency_margin',.45),('phase_deficit',1.),('phase_loss',65.),
+                            ('overtone_margin',10.),
                             ('clock_bias_mhz',10.),('carrier_energy',12.),('secondary_energy',20.),
                             ('changes',.7),('halves',[.99,.7])]:
             self.assertFalse(verdict.multiline_supported(dict(m,stats=dict(m['stats'],**{setting:bad}))))

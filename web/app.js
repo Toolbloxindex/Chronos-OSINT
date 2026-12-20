@@ -105,6 +105,7 @@ async function api(url,options={}) {
 async function configure() {
   try {
     config=await api('/api/config');
+    for(const link of document.querySelectorAll('a[href^="/benchmarks"]'))link.hidden=!config.benchmarks;
     const hasNorth=north.some(g=>config.coverage[g]);
     $('na-group').hidden=$('na-group').disabled=!hasNorth;
     for(const g of [...north,'de','gb','ie','nordic','kr'])$('grid').querySelector('[value="'+g+'"]').disabled=!config.coverage[g];
@@ -506,6 +507,10 @@ function signals(result) {
       const bits=[meta.method];
       if(meta.line_hz)bits.push(meta.line_hz+' Hz');
       if(meta.db!=null&&!skipped.includes('dB'))bits.push(meta.db.toFixed(1)+' dB contrast');
+      if(key==='audio'&&Number.isInteger(meta.supported_harmonics)){
+        const n=meta.supported_harmonics;
+        bits.push(n+' coherent '+(n===1?'tone':'tones'));
+      }
       if(meta.fps)bits.push(meta.fps.toFixed(2)+' fps');
       if(key==='video'&&result.media.frame_count)bits.push(number(result.media.frame_count)+' frames');
       bits.push(meta.seconds+' s');
@@ -582,6 +587,12 @@ function audit(result) {
   }
   item('Curve correlation',s.correlation.toFixed(3));
   item('Change correlation',s.changes.toFixed(3));
+  if(s.rotation_gap!=null) {
+    item('Moving camera','Local flicker check');
+    item('Lowest change correlation',s.lowest_changes.toFixed(3));
+    item('Change correlation by half',s.slope_halves.map(v=>v.toFixed(3)).join(' / '));
+    box.append(make('p','Chronos compared the timing of light changes in small areas of the frame. The camera moved between views, so the frequency curves may separate for part of the clip. This reading relies on the same video throughout.'));
+  }
   if(s.shape_budget!=null) {
     item('Short pattern check',s.shape_budget>0?'Passed':'Repetition risk');
     box.append(make('p','On short excerpts, rounded measurements can repeat. This check compares the variety of frequency changes with the number of possible starts.'));

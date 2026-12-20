@@ -1,0 +1,645 @@
+cohort,phase,mode,seconds,condition,criterion,total,agree,disagree,withheld,exclusion,exclusion_trials,after_exclusion
+everyday,initial,audio,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,initial,video,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,initial,auto,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,initial,audio,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,initial,video,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,initial,auto,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,audio,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,video,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,auto,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,audio,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,video,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,current,auto,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+everyday,duration,audio,15,eu,grid and calendar month,23,0,0,23,,,
+everyday,duration,video,15,eu,grid and calendar month,23,0,0,23,,,
+everyday,duration,auto,15,eu,grid and calendar month,23,0,0,23,,,
+everyday,duration,audio,30,eu,grid and calendar month,19,0,0,19,,,
+everyday,duration,video,30,eu,grid and calendar month,19,0,0,19,,,
+everyday,duration,auto,30,eu,grid and calendar month,19,0,0,19,,,
+everyday,duration,audio,45,eu,grid and calendar month,14,0,0,14,,,
+everyday,duration,video,45,eu,grid and calendar month,14,0,0,14,,,
+everyday,duration,auto,45,eu,grid and calendar month,14,0,0,14,,,
+everyday,duration,audio,60,eu,grid and calendar month,13,0,0,13,,,
+everyday,duration,video,60,eu,grid and calendar month,13,0,0,13,,,
+everyday,duration,auto,60,eu,grid and calendar month,13,0,0,13,,,
+everyday,duration,audio,90,eu,grid and calendar month,2,0,0,2,,,
+everyday,duration,video,90,eu,grid and calendar month,2,0,0,2,,,
+everyday,duration,auto,90,eu,grid and calendar month,2,0,0,2,,,
+everyday,duration,audio,120,eu,grid and calendar month,1,0,0,1,,,
+everyday,duration,video,120,eu,grid and calendar month,1,0,0,1,,,
+everyday,duration,auto,120,eu,grid and calendar month,1,0,0,1,,,
+commons,initial,audio,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,initial,video,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,initial,auto,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,initial,audio,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,initial,video,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,initial,auto,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,audio,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,video,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,auto,primary,eu,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,audio,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,video,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,current,auto,primary,known,grid and calendar month,9,0,0,9,UTC month,9,0
+commons,duration,audio,15,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,video,15,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,auto,15,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,audio,30,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,video,30,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,auto,30,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,audio,45,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,video,45,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,auto,45,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,audio,60,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,video,60,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,auto,60,eu,grid and calendar month,9,0,0,9,,,
+commons,duration,audio,90,eu,grid and calendar month,7,0,0,7,,,
+commons,duration,video,90,eu,grid and calendar month,7,0,0,7,,,
+commons,duration,auto,90,eu,grid and calendar month,7,0,0,7,,,
+commons,duration,audio,120,eu,grid and calendar month,4,0,0,4,,,
+commons,duration,video,120,eu,grid and calendar month,4,0,0,4,,,
+commons,duration,auto,120,eu,grid and calendar month,4,0,0,4,,,
+aporee,initial,audio,primary,eu,grid and calendar month,24,2,0,22,UTC month,24,0
+aporee,initial,video,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+aporee,initial,auto,primary,eu,grid and calendar month,24,2,0,22,UTC month,24,0
+aporee,initial,audio,primary,known,grid and calendar month,24,2,0,22,UTC month,24,0
+aporee,initial,video,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+aporee,initial,auto,primary,known,grid and calendar month,24,2,0,22,UTC month,24,0
+aporee,current,audio,primary,eu,grid and calendar month,24,3,0,21,UTC month,24,0
+aporee,current,video,primary,eu,grid and calendar month,24,0,0,24,UTC month,24,0
+aporee,current,auto,primary,eu,grid and calendar month,24,3,0,21,UTC month,24,0
+aporee,current,audio,primary,known,grid and calendar month,24,3,0,21,UTC month,24,0
+aporee,current,video,primary,known,grid and calendar month,24,0,0,24,UTC month,24,0
+aporee,current,auto,primary,known,grid and calendar month,24,3,0,21,UTC month,24,0
+aporee,duration,audio,15,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,video,15,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,auto,15,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,audio,30,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,video,30,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,auto,30,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,audio,45,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,video,45,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,auto,45,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,audio,60,eu,grid and calendar month,24,1,0,23,,,
+aporee,duration,video,60,eu,grid and calendar month,24,0,0,24,,,
+aporee,duration,auto,60,eu,grid and calendar month,24,1,0,23,,,
+aporee,duration,audio,90,eu,grid and calendar month,20,2,0,18,,,
+aporee,duration,video,90,eu,grid and calendar month,20,0,0,20,,,
+aporee,duration,auto,90,eu,grid and calendar month,20,2,0,18,,,
+aporee,duration,audio,120,eu,grid and calendar month,18,2,0,16,,,
+aporee,duration,video,120,eu,grid and calendar month,18,0,0,18,,,
+aporee,duration,auto,120,eu,grid and calendar month,18,2,0,16,,,
+vigo,initial,audio,primary,eu,grid and calendar month,7,0,0,7,UTC month,7,0
+vigo,initial,video,primary,eu,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,initial,auto,primary,eu,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,initial,audio,primary,known,grid and calendar month,7,0,0,7,UTC month,7,0
+vigo,initial,video,primary,known,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,initial,auto,primary,known,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,current,audio,primary,eu,grid and calendar month,7,0,0,7,UTC month,7,0
+vigo,current,video,primary,eu,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,current,auto,primary,eu,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,current,audio,primary,known,grid and calendar month,7,0,0,7,UTC month,7,0
+vigo,current,video,primary,known,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,current,auto,primary,known,grid and calendar month,7,7,0,0,UTC month,7,0
+vigo,duration,audio,15,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,15,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,auto,15,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,audio,30,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,30,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,auto,30,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,audio,45,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,45,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,auto,45,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,audio,60,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,60,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,auto,60,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,audio,90,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,90,eu,grid and calendar month,7,7,0,0,,,
+vigo,duration,auto,90,eu,grid and calendar month,7,7,0,0,,,
+vigo,duration,audio,120,eu,grid and calendar month,7,0,0,7,,,
+vigo,duration,video,120,eu,grid and calendar month,7,7,0,0,,,
+vigo,duration,auto,120,eu,grid and calendar month,7,7,0,0,,,
+vision,initial,audio,primary,eu,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,initial,video,primary,eu,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,initial,auto,primary,eu,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,initial,audio,primary,known,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,initial,video,primary,known,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,initial,auto,primary,known,grid and calendar month,8,0,0,8,UTC month,8,0
+vision,current,audio,primary,eu,grid and calendar month,8,2,0,6,UTC month,8,0
+vision,current,video,primary,eu,grid and calendar month,8,1,0,7,UTC month,8,0
+vision,current,auto,primary,eu,grid and calendar month,8,2,0,6,UTC month,8,0
+vision,current,audio,primary,known,grid and calendar month,8,2,0,6,UTC month,8,0
+vision,current,video,primary,known,grid and calendar month,8,1,0,7,UTC month,8,0
+vision,current,auto,primary,known,grid and calendar month,8,2,0,6,UTC month,8,0
+vision,duration,audio,15,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,video,15,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,auto,15,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,audio,30,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,video,30,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,auto,30,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,audio,45,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,video,45,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,auto,45,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,audio,60,eu,grid and calendar month,8,1,0,7,,,
+vision,duration,video,60,eu,grid and calendar month,8,0,0,8,,,
+vision,duration,auto,60,eu,grid and calendar month,8,1,0,7,,,
+visiondev,current,audio,primary,eu,grid and calendar month,3,1,0,2,UTC month,3,0
+visiondev,current,video,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visiondev,current,auto,primary,eu,grid and calendar month,3,1,0,2,UTC month,3,0
+visiondev,current,audio,primary,known,grid and calendar month,3,1,0,2,UTC month,3,0
+visiondev,current,video,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visiondev,current,auto,primary,known,grid and calendar month,3,1,0,2,UTC month,3,0
+visiondev,duration,audio,15,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,video,15,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,auto,15,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,audio,30,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,video,30,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,auto,30,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,audio,45,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,video,45,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,auto,45,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,audio,60,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,video,60,eu,grid and calendar month,3,0,0,3,,,
+visiondev,duration,auto,60,eu,grid and calendar month,3,0,0,3,,,
+visionextra,initial,audio,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,initial,video,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,initial,auto,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,initial,audio,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,initial,video,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,initial,auto,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,audio,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,video,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,auto,primary,eu,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,audio,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,video,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+visionextra,current,auto,primary,known,grid and calendar month,3,0,0,3,UTC month,3,0
+handheld,initial,audio,primary,eu,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,initial,video,primary,eu,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,initial,auto,primary,eu,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,initial,audio,primary,known,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,initial,video,primary,known,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,initial,auto,primary,known,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,current,audio,primary,eu,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,current,video,primary,eu,grid and calendar month,14,2,0,12,UTC month,14,0
+handheld,current,auto,primary,eu,grid and calendar month,14,2,0,12,UTC month,14,0
+handheld,current,audio,primary,known,grid and calendar month,14,0,0,14,UTC month,14,0
+handheld,current,video,primary,known,grid and calendar month,14,2,0,12,UTC month,14,0
+handheld,current,auto,primary,known,grid and calendar month,14,2,0,12,UTC month,14,0
+handheld,duration,audio,15,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,video,15,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,auto,15,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,audio,30,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,video,30,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,auto,30,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,audio,45,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,video,45,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,auto,45,eu,grid and calendar month,14,0,0,14,,,
+handheld,duration,audio,60,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,video,60,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,auto,60,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,audio,90,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,video,90,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,auto,90,eu,grid and calendar month,13,0,0,13,,,
+handheld,duration,audio,120,eu,grid and calendar month,8,0,0,8,,,
+handheld,duration,video,120,eu,grid and calendar month,8,0,0,8,,,
+handheld,duration,auto,120,eu,grid and calendar month,8,0,0,8,,,
+outdoor,initial,audio,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,initial,video,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,initial,auto,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,initial,audio,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,initial,video,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,initial,auto,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,audio,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,video,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,auto,primary,eu,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,audio,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,video,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,current,auto,primary,known,grid and calendar month,4,0,0,4,UTC month,4,0
+outdoor,duration,audio,15,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,15,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,15,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,audio,30,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,30,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,30,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,audio,45,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,45,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,45,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,audio,60,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,60,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,60,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,audio,90,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,90,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,90,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,audio,120,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,video,120,eu,grid and calendar month,4,0,0,4,,,
+outdoor,duration,auto,120,eu,grid and calendar month,4,0,0,4,,,
+motiondev,current,audio,primary,eu,grid and calendar month,5,0,0,5,UTC month,5,0
+motiondev,current,video,primary,eu,grid and calendar month,5,1,0,4,UTC month,5,0
+motiondev,current,auto,primary,eu,grid and calendar month,5,1,0,4,UTC month,5,0
+motiondev,current,audio,primary,known,grid and calendar month,5,0,0,5,UTC month,5,0
+motiondev,current,video,primary,known,grid and calendar month,5,1,0,4,UTC month,5,0
+motiondev,current,auto,primary,known,grid and calendar month,5,1,0,4,UTC month,5,0
+motiondev,duration,audio,15,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,video,15,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,auto,15,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,audio,30,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,video,30,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,auto,30,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,audio,45,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,video,45,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,auto,45,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,audio,60,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,video,60,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,auto,60,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,audio,90,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,video,90,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,auto,90,eu,grid and calendar month,5,0,0,5,,,
+motiondev,duration,audio,120,eu,grid and calendar month,4,0,0,4,,,
+motiondev,duration,video,120,eu,grid and calendar month,4,0,0,4,,,
+motiondev,duration,auto,120,eu,grid and calendar month,4,0,0,4,,,
+boots,current,audio,primary,eu,grid and calendar month,1,1,0,0,UTC month,1,0
+boots,current,video,primary,eu,grid and calendar month,1,0,0,1,UTC month,1,0
+boots,current,auto,primary,eu,grid and calendar month,1,1,0,0,UTC month,1,0
+boots,current,audio,primary,known,grid and calendar month,1,1,0,0,UTC month,1,0
+boots,current,video,primary,known,grid and calendar month,1,0,0,1,UTC month,1,0
+boots,current,auto,primary,known,grid and calendar month,1,1,0,0,UTC month,1,0
+boots,duration,audio,15,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,15,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,15,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,30,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,30,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,30,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,45,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,45,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,45,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,60,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,60,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,60,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,90,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,90,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,90,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,120,eu,grid and calendar month,1,1,0,0,,,
+boots,duration,video,120,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,120,eu,grid and calendar month,1,1,0,0,,,
+boots,duration,audio,240,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,video,240,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,240,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,audio,431,eu,grid and calendar month,1,1,0,0,,,
+boots,duration,video,431,eu,grid and calendar month,1,0,0,1,,,
+boots,duration,auto,431,eu,grid and calendar month,1,1,0,0,,,
+pilot,current,audio,primary,eu,grid and calendar month,1,0,0,1,UTC month,1,0
+pilot,current,video,primary,eu,grid and calendar month,1,1,0,0,UTC month,1,0
+pilot,current,auto,primary,eu,grid and calendar month,1,1,0,0,UTC month,1,0
+pilot,current,audio,primary,known,grid and calendar month,1,0,0,1,UTC month,1,0
+pilot,current,video,primary,known,grid and calendar month,1,1,0,0,UTC month,1,0
+pilot,current,auto,primary,known,grid and calendar month,1,1,0,0,UTC month,1,0
+pilot,duration,audio,15,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,15,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,auto,15,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,audio,30,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,30,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,auto,30,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,audio,45,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,45,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,auto,45,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,audio,60,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,60,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,auto,60,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,audio,90,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,90,eu,grid and calendar month,1,1,0,0,,,
+pilot,duration,auto,90,eu,grid and calendar month,1,1,0,0,,,
+pilot,duration,audio,120,eu,grid and calendar month,1,0,0,1,,,
+pilot,duration,video,120,eu,grid and calendar month,1,1,0,0,,,
+pilot,duration,auto,120,eu,grid and calendar month,1,1,0,0,,,
+microphones,initial,audio,15,,5 s,88,0,0,88,day file,88,0
+microphones,initial,audio,15,,10 s,88,0,0,88,day file,88,0
+microphones,initial,audio,15,,day file,88,0,0,88,day file,88,0
+no_hum,initial,audio,15,,no time expected,10,0,0,10,,,
+microphones,initial,audio,30,,5 s,88,1,0,87,day file,88,0
+microphones,initial,audio,30,,10 s,88,1,0,87,day file,88,0
+microphones,initial,audio,30,,day file,88,1,0,87,day file,88,0
+no_hum,initial,audio,30,,no time expected,10,0,0,10,,,
+microphones,initial,audio,45,,5 s,88,13,0,75,day file,88,0
+microphones,initial,audio,45,,10 s,88,13,0,75,day file,88,0
+microphones,initial,audio,45,,day file,88,13,0,75,day file,88,0
+no_hum,initial,audio,45,,no time expected,10,0,0,10,,,
+microphones,initial,audio,60,,5 s,88,31,0,57,day file,88,0
+microphones,initial,audio,60,,10 s,88,31,0,57,day file,88,0
+microphones,initial,audio,60,,day file,88,31,0,57,day file,88,0
+no_hum,initial,audio,60,,no time expected,10,0,0,10,,,
+microphones,initial,audio,90,,5 s,88,63,0,25,day file,88,0
+microphones,initial,audio,90,,10 s,88,63,0,25,day file,88,0
+microphones,initial,audio,90,,day file,88,63,0,25,day file,88,0
+no_hum,initial,audio,90,,no time expected,10,0,0,10,,,
+microphones,initial,audio,120,,5 s,88,72,0,16,day file,88,0
+microphones,initial,audio,120,,10 s,88,72,0,16,day file,88,0
+microphones,initial,audio,120,,day file,88,72,0,16,day file,88,0
+no_hum,initial,audio,120,,no time expected,10,0,0,10,,,
+microphones,initial,audio,180,,5 s,88,76,0,12,day file,88,0
+microphones,initial,audio,180,,10 s,88,76,0,12,day file,88,0
+microphones,initial,audio,180,,day file,88,76,0,12,day file,88,0
+no_hum,initial,audio,180,,no time expected,10,0,0,10,,,
+microphones,initial,audio,240,,5 s,88,76,1,11,day file,88,0
+microphones,initial,audio,240,,10 s,88,77,0,11,day file,88,0
+microphones,initial,audio,240,,day file,88,77,0,11,day file,88,0
+no_hum,initial,audio,240,,no time expected,10,0,0,10,,,
+kr_phones,initial,audio,8,,5 s,60,0,0,60,day,60,0
+kr_phones,initial,video,8,,5 s,60,0,0,60,day,60,0
+kr_phones,initial,auto,8,,5 s,60,0,0,60,day,60,0
+kr_phones,initial,audio,10,,5 s,48,0,0,48,day,48,0
+kr_phones,initial,video,10,,5 s,48,6,0,42,day,48,0
+kr_phones,initial,auto,10,,5 s,48,10,0,38,day,48,0
+kr_phones,initial,audio,12,,5 s,40,0,0,40,day,40,0
+kr_phones,initial,video,12,,5 s,40,11,0,29,day,40,0
+kr_phones,initial,auto,12,,5 s,40,14,0,26,day,40,0
+kr_phones,initial,audio,15,,5 s,32,0,0,32,day,32,0
+kr_phones,initial,video,15,,5 s,32,14,0,18,day,32,0
+kr_phones,initial,auto,15,,5 s,32,14,0,18,day,32,0
+kr_phones,initial,audio,20,,5 s,24,0,0,24,day,24,0
+kr_phones,initial,video,20,,5 s,24,11,0,13,day,24,0
+kr_phones,initial,auto,20,,5 s,24,11,0,13,day,24,0
+kr_phones,initial,audio,30,,5 s,16,0,0,16,day,16,0
+kr_phones,initial,video,30,,5 s,16,9,0,7,day,16,0
+kr_phones,initial,auto,30,,5 s,16,9,0,7,day,16,0
+kr_phones,initial,audio,45,,5 s,8,3,0,5,day,8,0
+kr_phones,initial,video,45,,5 s,8,5,0,3,day,8,0
+kr_phones,initial,auto,45,,5 s,8,6,0,2,day,8,0
+kr_phones,initial,audio,60,,5 s,8,2,0,6,day,8,0
+kr_phones,initial,video,60,,5 s,8,6,0,2,day,8,0
+kr_phones,initial,auto,60,,5 s,8,7,0,1,day,8,0
+kr_phones,initial,audio,120,,5 s,4,3,0,1,day,4,0
+kr_phones,initial,video,120,,5 s,4,4,0,0,day,4,0
+kr_phones,initial,auto,120,,5 s,4,4,0,0,day,4,0
+kr_other,initial,audio,8,,5 s,90,0,0,90,day,90,0
+kr_other,initial,video,8,,5 s,90,0,0,90,day,90,0
+kr_other,initial,auto,8,,5 s,90,0,0,90,day,90,0
+kr_other,initial,audio,10,,5 s,72,0,0,72,day,72,0
+kr_other,initial,video,10,,5 s,72,3,0,69,day,72,0
+kr_other,initial,auto,10,,5 s,72,4,0,68,day,72,0
+kr_other,initial,audio,12,,5 s,60,0,0,60,day,60,0
+kr_other,initial,video,12,,5 s,60,6,0,54,day,60,0
+kr_other,initial,auto,12,,5 s,60,7,0,53,day,60,0
+kr_other,initial,audio,15,,5 s,48,0,0,48,day,48,0
+kr_other,initial,video,15,,5 s,48,7,0,41,day,48,0
+kr_other,initial,auto,15,,5 s,48,9,0,39,day,48,0
+kr_other,initial,audio,20,,5 s,36,0,0,36,day,36,0
+kr_other,initial,video,20,,5 s,36,9,0,27,day,36,0
+kr_other,initial,auto,20,,5 s,36,10,0,26,day,36,0
+kr_other,initial,audio,30,,5 s,24,5,0,19,day,24,0
+kr_other,initial,video,30,,5 s,24,7,0,17,day,24,0
+kr_other,initial,auto,30,,5 s,24,7,0,17,day,24,0
+kr_other,initial,audio,45,,5 s,12,4,0,8,day,12,0
+kr_other,initial,video,45,,5 s,12,10,0,2,day,12,1
+kr_other,initial,auto,45,,5 s,12,10,0,2,day,12,1
+kr_other,initial,audio,60,,5 s,12,5,0,7,day,12,1
+kr_other,initial,video,60,,5 s,12,10,0,2,day,12,0
+kr_other,initial,auto,60,,5 s,12,10,0,2,day,12,1
+kr_other,initial,audio,120,,5 s,6,3,0,3,day,6,0
+kr_other,initial,video,120,,5 s,6,5,0,1,day,6,0
+kr_other,initial,auto,120,,5 s,6,5,0,1,day,6,0
+microphones,current,audio,15,,5 s,88,0,0,88,day file,88,0
+microphones,current,audio,15,,10 s,88,0,0,88,day file,88,0
+microphones,current,audio,15,,day file,88,0,0,88,day file,88,0
+no_hum,current,audio,15,,no time expected,10,0,0,10,,,
+microphones,current,audio,30,,5 s,88,1,0,87,day file,88,0
+microphones,current,audio,30,,10 s,88,1,0,87,day file,88,0
+microphones,current,audio,30,,day file,88,1,0,87,day file,88,0
+no_hum,current,audio,30,,no time expected,10,0,0,10,,,
+microphones,current,audio,45,,5 s,88,13,0,75,day file,88,0
+microphones,current,audio,45,,10 s,88,13,0,75,day file,88,0
+microphones,current,audio,45,,day file,88,13,0,75,day file,88,0
+no_hum,current,audio,45,,no time expected,10,0,0,10,,,
+microphones,current,audio,60,,5 s,88,31,0,57,day file,88,0
+microphones,current,audio,60,,10 s,88,31,0,57,day file,88,0
+microphones,current,audio,60,,day file,88,31,0,57,day file,88,0
+no_hum,current,audio,60,,no time expected,10,0,0,10,,,
+microphones,current,audio,90,,5 s,88,63,0,25,day file,88,0
+microphones,current,audio,90,,10 s,88,63,0,25,day file,88,0
+microphones,current,audio,90,,day file,88,63,0,25,day file,88,0
+no_hum,current,audio,90,,no time expected,10,0,0,10,,,
+microphones,current,audio,120,,5 s,88,73,0,15,day file,88,0
+microphones,current,audio,120,,10 s,88,73,0,15,day file,88,0
+microphones,current,audio,120,,day file,88,73,0,15,day file,88,0
+no_hum,current,audio,120,,no time expected,10,0,0,10,,,
+microphones,current,audio,180,,5 s,88,75,0,13,day file,88,0
+microphones,current,audio,180,,10 s,88,75,0,13,day file,88,0
+microphones,current,audio,180,,day file,88,75,0,13,day file,88,0
+no_hum,current,audio,180,,no time expected,10,0,0,10,,,
+microphones,current,audio,240,,5 s,88,76,1,11,day file,88,0
+microphones,current,audio,240,,10 s,88,77,0,11,day file,88,0
+microphones,current,audio,240,,day file,88,77,0,11,day file,88,0
+no_hum,current,audio,240,,no time expected,10,0,0,10,,,
+kr_phones,current,audio,8,,5 s,60,0,0,60,day,60,0
+kr_phones,current,video,8,,5 s,60,0,0,60,day,60,0
+kr_phones,current,auto,8,,5 s,60,0,0,60,day,60,0
+kr_phones,current,audio,10,,5 s,48,0,0,48,day,48,0
+kr_phones,current,video,10,,5 s,48,5,0,43,day,48,0
+kr_phones,current,auto,10,,5 s,48,8,0,40,day,48,0
+kr_phones,current,audio,12,,5 s,40,0,0,40,day,40,0
+kr_phones,current,video,12,,5 s,40,10,0,30,day,40,0
+kr_phones,current,auto,12,,5 s,40,11,0,29,day,40,0
+kr_phones,current,audio,15,,5 s,32,0,0,32,day,32,0
+kr_phones,current,video,15,,5 s,32,12,0,20,day,32,0
+kr_phones,current,auto,15,,5 s,32,12,0,20,day,32,0
+kr_phones,current,audio,20,,5 s,24,0,0,24,day,24,0
+kr_phones,current,video,20,,5 s,24,10,0,14,day,24,0
+kr_phones,current,auto,20,,5 s,24,10,0,14,day,24,0
+kr_phones,current,audio,30,,5 s,16,0,0,16,day,16,0
+kr_phones,current,video,30,,5 s,16,8,0,8,day,16,0
+kr_phones,current,auto,30,,5 s,16,8,0,8,day,16,0
+kr_phones,current,audio,45,,5 s,8,2,0,6,day,8,0
+kr_phones,current,video,45,,5 s,8,4,0,4,day,8,0
+kr_phones,current,auto,45,,5 s,8,4,0,4,day,8,0
+kr_phones,current,audio,60,,5 s,8,2,0,6,day,8,0
+kr_phones,current,video,60,,5 s,8,5,0,3,day,8,0
+kr_phones,current,auto,60,,5 s,8,5,0,3,day,8,0
+kr_phones,current,audio,120,,5 s,4,3,0,1,day,4,0
+kr_phones,current,video,120,,5 s,4,3,0,1,day,4,0
+kr_phones,current,auto,120,,5 s,4,4,0,0,day,4,0
+kr_other,current,audio,8,,5 s,90,0,0,90,day,90,0
+kr_other,current,video,8,,5 s,90,0,0,90,day,90,0
+kr_other,current,auto,8,,5 s,90,0,0,90,day,90,0
+kr_other,current,audio,10,,5 s,72,0,0,72,day,72,0
+kr_other,current,video,10,,5 s,72,3,0,69,day,72,0
+kr_other,current,auto,10,,5 s,72,4,0,68,day,72,0
+kr_other,current,audio,12,,5 s,60,0,0,60,day,60,0
+kr_other,current,video,12,,5 s,60,5,0,55,day,60,0
+kr_other,current,auto,12,,5 s,60,6,0,54,day,60,0
+kr_other,current,audio,15,,5 s,48,0,0,48,day,48,0
+kr_other,current,video,15,,5 s,48,16,0,32,day,48,0
+kr_other,current,auto,15,,5 s,48,18,0,30,day,48,0
+kr_other,current,audio,20,,5 s,36,0,0,36,day,36,0
+kr_other,current,video,20,,5 s,36,22,0,14,day,36,0
+kr_other,current,auto,20,,5 s,36,25,0,11,day,36,0
+kr_other,current,audio,30,,5 s,24,5,0,19,day,24,0
+kr_other,current,video,30,,5 s,24,19,0,5,day,24,0
+kr_other,current,auto,30,,5 s,24,19,0,5,day,24,0
+kr_other,current,audio,45,,5 s,12,4,0,8,day,12,0
+kr_other,current,video,45,,5 s,12,9,0,3,day,12,0
+kr_other,current,auto,45,,5 s,12,10,0,2,day,12,0
+kr_other,current,audio,60,,5 s,12,4,0,8,day,12,0
+kr_other,current,video,60,,5 s,12,10,0,2,day,12,0
+kr_other,current,auto,60,,5 s,12,10,0,2,day,12,0
+kr_other,current,audio,120,,5 s,6,3,0,3,day,6,0
+kr_other,current,video,120,,5 s,6,5,0,1,day,6,0
+kr_other,current,auto,120,,5 s,6,5,0,1,day,6,0
+microphones,current,audio,30,55 s offset,5 s,88,1,0,87,day file,88,0
+microphones,current,audio,30,55 s offset,10 s,88,1,0,87,day file,88,0
+microphones,current,audio,30,55 s offset,day file,88,1,0,87,day file,88,0
+no_hum,current,audio,30,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,45,55 s offset,5 s,88,12,0,76,day file,88,0
+microphones,current,audio,45,55 s offset,10 s,88,12,0,76,day file,88,0
+microphones,current,audio,45,55 s offset,day file,88,12,0,76,day file,88,0
+no_hum,current,audio,45,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,60,55 s offset,5 s,88,36,0,52,day file,88,0
+microphones,current,audio,60,55 s offset,10 s,88,36,0,52,day file,88,0
+microphones,current,audio,60,55 s offset,day file,88,36,0,52,day file,88,0
+no_hum,current,audio,60,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,90,55 s offset,5 s,88,67,0,21,day file,88,0
+microphones,current,audio,90,55 s offset,10 s,88,67,0,21,day file,88,0
+microphones,current,audio,90,55 s offset,day file,88,67,0,21,day file,88,0
+no_hum,current,audio,90,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,120,55 s offset,5 s,88,76,0,12,day file,88,0
+microphones,current,audio,120,55 s offset,10 s,88,76,0,12,day file,88,0
+microphones,current,audio,120,55 s offset,day file,88,76,0,12,day file,88,0
+no_hum,current,audio,120,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,150,55 s offset,5 s,88,77,0,11,day file,88,0
+microphones,current,audio,150,55 s offset,10 s,88,77,0,11,day file,88,0
+microphones,current,audio,150,55 s offset,day file,88,77,0,11,day file,88,0
+no_hum,current,audio,150,55 s offset,no time expected,10,0,0,10,,,
+microphones,current,audio,180,55 s offset,5 s,88,76,0,12,day file,88,0
+microphones,current,audio,180,55 s offset,10 s,88,76,0,12,day file,88,0
+microphones,current,audio,180,55 s offset,day file,88,76,0,12,day file,88,0
+no_hum,current,audio,180,55 s offset,no time expected,10,0,0,10,,,
+mixtures,current,audio,60,unmixed,5 s,88,31,0,57,day file,88,0
+mixtures,current,audio,60,-6 dB,5 s,88,23,0,65,day file,88,0
+mixtures,current,audio,60,0 dB,5 s,88,15,0,73,day file,88,0
+mixtures,current,audio,60,6 dB,5 s,88,10,0,78,day file,88,0
+mixtures,current,audio,90,unmixed,5 s,88,63,0,25,day file,88,0
+mixtures,current,audio,90,-6 dB,5 s,88,52,0,36,day file,88,0
+mixtures,current,audio,90,0 dB,5 s,88,38,0,50,day file,88,0
+mixtures,current,audio,90,6 dB,5 s,88,19,0,69,day file,88,0
+mixtures,current,audio,120,unmixed,5 s,88,73,0,15,day file,88,0
+mixtures,current,audio,120,-6 dB,5 s,88,69,0,19,day file,88,0
+mixtures,current,audio,120,0 dB,5 s,88,55,0,33,day file,88,0
+mixtures,current,audio,120,6 dB,5 s,88,35,0,53,day file,88,0
+direct_voltage,initial,whole,10,,2 s,352,0,0,352,day file,350,0
+direct_voltage,initial,half,10,,2 s,352,60,0,292,day file,350,0
+direct_voltage,initial,whole,12,,2 s,352,0,0,352,day file,350,0
+direct_voltage,initial,half,12,,2 s,352,120,0,232,day file,350,0
+direct_voltage,initial,whole,15,,2 s,352,19,0,333,day file,350,0
+direct_voltage,initial,half,15,,2 s,352,305,0,47,day file,350,0
+direct_voltage,initial,whole,20,,2 s,352,132,0,220,day file,350,0
+direct_voltage,initial,half,20,,2 s,352,337,0,15,day file,350,0
+direct_voltage,initial,whole,24,,2 s,352,314,0,38,day file,350,1
+direct_voltage,initial,half,24,,2 s,352,339,0,13,day file,350,1
+direct_voltage,initial,whole,30,,2 s,352,338,0,14,day file,350,0
+direct_voltage,initial,half,30,,2 s,352,339,0,13,day file,350,0
+direct_voltage,retest,whole,10,,2 s,704,0,0,704,day file,702,0
+direct_voltage,retest,half,10,,2 s,704,104,0,600,day file,702,0
+direct_voltage,retest,whole,12,,2 s,704,0,0,704,day file,702,0
+direct_voltage,retest,half,12,,2 s,704,234,0,470,day file,702,0
+direct_voltage,retest,whole,15,,2 s,704,38,0,666,day file,702,0
+direct_voltage,retest,half,15,,2 s,704,620,0,84,day file,702,0
+direct_voltage,retest,whole,20,,2 s,704,262,0,442,day file,702,0
+direct_voltage,retest,half,20,,2 s,704,674,0,30,day file,702,0
+direct_voltage,retest,whole,24,,2 s,704,515,0,189,day file,700,0
+direct_voltage,retest,half,24,,2 s,704,677,0,27,day file,700,0
+direct_voltage,retest,whole,30,,2 s,704,675,0,29,day file,700,0
+direct_voltage,retest,half,30,,2 s,704,680,0,24,day file,700,0
+nordic_meter,initial,audio,20,,5 s,60,0,0,60,surrounding day,60,0
+nordic_meter,initial,video,20,,5 s,60,0,0,60,surrounding day,60,0
+nordic_meter,initial,auto,20,,5 s,60,0,0,60,surrounding day,60,0
+nordic_meter,initial,audio,24,,5 s,60,3,0,57,surrounding day,60,0
+nordic_meter,initial,video,24,,5 s,60,2,0,58,surrounding day,60,0
+nordic_meter,initial,auto,24,,5 s,60,3,0,57,surrounding day,60,0
+nordic_meter,initial,audio,30,,5 s,60,21,0,39,surrounding day,60,0
+nordic_meter,initial,video,30,,5 s,60,11,0,49,surrounding day,60,0
+nordic_meter,initial,auto,30,,5 s,60,24,0,36,surrounding day,60,0
+nordic_meter,initial,audio,45,,5 s,60,56,0,4,surrounding day,60,0
+nordic_meter,initial,video,45,,5 s,60,52,0,8,surrounding day,60,0
+nordic_meter,initial,auto,45,,5 s,60,57,0,3,surrounding day,60,0
+nordic_meter,initial,audio,60,,5 s,60,58,0,2,surrounding day,60,0
+nordic_meter,initial,video,60,,5 s,60,57,0,3,surrounding day,60,0
+nordic_meter,initial,auto,60,,5 s,60,59,0,1,surrounding day,60,0
+north_america,current,audio,primary,up to 180 s,UTC day,6,3,0,3,day,6,0
+north_america,current,audio,10,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,15,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,20,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,30,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,45,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,60,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,90,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,120,,UTC day,6,0,0,6,day,6,0
+north_america,current,audio,121,,UTC day,1,0,0,1,day,1,0
+north_america,current,audio,180,,UTC day,5,3,0,2,day,5,0
+north_america,current,audio,240,,UTC day,5,2,0,3,day,5,0
+north_america,current,audio,242,,UTC day,1,0,0,1,day,1,0
+north_america,current,audio,277,,UTC day,1,0,0,1,day,1,0
+north_america,current,audio,300,,UTC day,3,2,0,1,day,3,0
+north_america,current,audio,316,,UTC day,1,0,0,1,day,1,0
+north_america,current,audio,340,,UTC day,1,1,0,0,day,1,0
+north_america,current,audio,662,,UTC day,1,0,0,1,day,1,0
+synthetic_tone,validation,audio,10,eu,5 s,200,5,0,195,,,
+synthetic_tone,validation,audio,10,known,5 s,200,6,0,194,within 24 hours,200,0
+synthetic_tone,validation,audio,10,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,12,eu,5 s,200,9,0,191,,,
+synthetic_tone,validation,audio,12,known,5 s,200,14,0,186,within 24 hours,200,0
+synthetic_tone,validation,audio,12,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,15,eu,5 s,200,41,0,159,,,
+synthetic_tone,validation,audio,15,known,5 s,200,47,0,153,within 24 hours,200,0
+synthetic_tone,validation,audio,15,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,18,eu,5 s,200,61,0,139,,,
+synthetic_tone,validation,audio,18,known,5 s,200,68,0,132,within 24 hours,200,0
+synthetic_tone,validation,audio,18,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,20,eu,5 s,200,74,0,126,,,
+synthetic_tone,validation,audio,20,known,5 s,200,81,0,119,within 24 hours,200,0
+synthetic_tone,validation,audio,20,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,24,eu,5 s,200,98,0,102,,,
+synthetic_tone,validation,audio,24,known,5 s,200,103,0,97,within 24 hours,200,0
+synthetic_tone,validation,audio,24,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,30,eu,5 s,200,128,0,72,,,
+synthetic_tone,validation,audio,30,known,5 s,200,131,0,69,within 24 hours,200,0
+synthetic_tone,validation,audio,30,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,40,eu,5 s,200,148,0,52,,,
+synthetic_tone,validation,audio,40,known,5 s,200,152,0,48,within 24 hours,200,0
+synthetic_tone,validation,audio,40,wrong grid,no time expected,600,0,0,600,,,
+synthetic_tone,validation,audio,45,eu,5 s,200,159,0,41,,,
+synthetic_tone,validation,audio,45,known,5 s,200,159,0,41,within 24 hours,200,0
+synthetic_tone,validation,audio,45,wrong grid,no time expected,600,0,0,600,,,
+synthetic_motion,validation,video,90,walk,5 s,22,9,0,13,source region,22,0
+synthetic_motion,validation,video,90,mixed,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,offices,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,hall,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,lift,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,screen,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,pwm,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,90,dark,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,walk,5 s,22,15,0,7,source region,22,0
+synthetic_motion,validation,video,120,mixed,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,offices,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,hall,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,lift,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,screen,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,pwm,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,120,dark,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,150,walk,5 s,22,19,0,3,source region,22,0
+synthetic_motion,validation,video,150,mixed,5 s,22,2,0,20,source region,22,1
+synthetic_motion,validation,video,150,offices,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,150,hall,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,150,lift,5 s,22,1,0,21,source region,22,0
+synthetic_motion,validation,video,150,screen,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,150,pwm,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,150,dark,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,walk,5 s,22,18,0,4,source region,22,0
+synthetic_motion,validation,video,180,mixed,5 s,22,1,0,21,source region,22,0
+synthetic_motion,validation,video,180,offices,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,hall,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,lift,5 s,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,screen,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,pwm,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,validation,video,180,dark,no time expected,22,0,0,22,source region,22,0
+synthetic_motion,current,video,150,walk,5 s,16,14,0,2,source region,16,0
+synthetic_motion,current,video,150,mixed,5 s,16,0,0,16,source region,16,0
+synthetic_motion,current,video,180,walk,5 s,16,15,0,1,source region,16,0
+synthetic_motion,current,video,180,mixed,5 s,16,1,0,15,source region,16,0

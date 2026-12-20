@@ -272,8 +272,13 @@ def estimate(m, pts, te, rate, residual, times, base):
     if exposure is not None:
         info['exposure_fit'] = rounded(exposure, 4)
     profile = (1./(1.+np.interp(times, dt, sd)/5.)).reshape(n, 10).mean(1)
+    import motion_match
+    rotations = motion_match.observe(m,fine,z,info)
     return Trace('video', y, info, profile, quality, sigma=1.6, phase_path=phase_path(z),
+                 rotations=rotations,
                  notes=['A moving scene adds uncertainty to the light measurement.'])
+
+
 def phase_path(z):
     """Second measurement of frequency, using same-cell phase differences.
 
