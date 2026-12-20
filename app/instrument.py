@@ -300,9 +300,10 @@ def analyze(path=None, options=None, root=DEFAULT, companion=None, demo=None,
         frames = (a[idx].repeat(4, axis=1).repeat(4, axis=2), t[idx])
         media.update(duration=120., streams=['video'], demo='room')
     else:
-        if demo == 'tone':
-            path = BASE/'examples/tone.wav'
-            media['demo'] = 'tone'
+        if demo in ('pub', 'film', 'tone'):
+            filename = {'pub': 'pub.wav', 'film': 'pendulum.mp4', 'tone': 'tone.wav'}[demo]
+            path = BASE/'examples'/filename
+            media['demo'] = demo
         if path is None:
             raise ValueError('Choose a recording to analyze.')
         streams, duration = describe(path, cancel)

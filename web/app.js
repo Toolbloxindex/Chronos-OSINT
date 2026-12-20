@@ -76,8 +76,36 @@ $('error').querySelector('button').onclick=()=>error();
 function dialog(id) {
   const d=$(id);
   if(!d.open)d.showModal();
+  if(id==='examples')loadExamples();
   d.scrollTop=0;
 }
+// Preview only on demand. A local blob lets the native players seek without
+// a second download. The search reads the original files independently.
+let loadingExamples=false;
+async function loadExamples(){
+  if(loadingExamples)return;
+  loadingExamples=true;
+  show('sample-error',false);
+  const media=Array.from($('examples').querySelectorAll('[data-src]'));
+  await Promise.all(media.map(async player=>{
+    if(player.src)return;
+    try {
+      const response=await fetch(player.dataset.src);
+      if(!response.ok)throw Error('Missing example');
+      const blob=await response.blob();
+      player.preload='metadata';
+      player.src=URL.createObjectURL(blob);
+      player.onplay=()=>media.forEach(other=>{if(other!==player)other.pause();});
+      if(player.tagName==='AUDIO'){
+        ChronosDraw.waveform($('examples').querySelector('canvas'),await blob.arrayBuffer());
+      }
+    }catch{show('sample-error');}
+  }));
+  loadingExamples=false;
+}
+$('examples').addEventListener('close',()=>{
+  for(const player of $('examples').querySelectorAll('[data-src]'))player.pause();
+});
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',ev=>{
   if(ev.target===d)d.close();
@@ -111,7 +139,7 @@ async function configure() {
     $('na-group').hidden=$('na-group').disabled=!hasNorth;
     for(const g of [...north,'de','gb','ie','nordic','kr'])$('grid').querySelector('[value="'+g+'"]').disabled=!config.coverage[g];
     text('formats','MP4, MOV, WAV, MP3 and more'+(config.sparse?'':' · '+size(config.max_bytes)+' max'));
-    text('service',config.practice?'Practice archive · 3 months':config.native?'Local engine ready':'Local engine ready · standard speed');
+    text('service',config.practice?'Starter archive · 4 months':config.native?'Local engine ready':'Local engine ready · standard speed');
     if(!config.max_bytes)error('Local storage is low. Free some space before selecting a recording.');
     refresh();
   } catch {
@@ -153,7 +181,7 @@ function refresh() {
   show('settings-note',(kr||na||config?.practice)&&!busy);
   if($('settings-note').hidden)$('run').removeAttribute('aria-describedby');
   else $('run').setAttribute('aria-describedby','settings-note');
-  text('settings-note',config?.practice?'Practice data only · Ireland, July 2015 · Continental Europe, May 2019 · Great Britain, March 2025. Install Chronos.grid for wider coverage.':
+  text('settings-note',config?.practice?'Starter coverage includes Ireland in July 2015, Great Britain in March 2018 and March 2025, and continental Europe in May 2019.':
     kr?'Korea covers only 17, 19, 21, 23 and 25 September 2021 in Korean local time.':
     na?'20 March – 12 May 2026 only, with gaps. Times from archived gauge plots are approximate.':'');
   if(!busy)ChronosDraw.status(available?'ready':'idle');
@@ -416,7 +444,7 @@ async function forget() {
 }
 async function start(demo=null) {
   if(busy||(!demo&&!files.length)||!config)return;
-  const options=demo?{demo,mode:'auto',grid:'eu',seconds:demo==='tone'?24:120}:settings();
+  const options=demo?{demo,mode:'auto',grid:'eu',seconds:demo==='pub'?180:24}:settings();
   if(options.from&&options.to&&options.from>options.to)return error('Choose an end date on or after the start date.');
   error();busy=true;cancelled=false;currentDemo=demo;refresh();
   $('cancel').disabled=false;
@@ -677,7 +705,7 @@ function present(result) {
   show('warning',ok);
   const demo=result.media.demo;
   show('demo-note',Boolean(demo));
-  text('demo-note',demo==='room'?'Example · Real brightness measurements from a research camera in Spain. This sample skips video decoding.':demo==='tone'?'Example · A generated 24-second hum from a real British grid trace.':'');
+  text('demo-note',demo==='pub'?'Toby Cottrell recorded this conversation at The Mole Trap. The contributor reported the date. The exact second is unverified.':demo==='film'?'Calibration film. The simulated lamp and hum follow a measured Irish grid trace. The estimate refers to the trace, not the animation’s creation date.':'');
   $('readout').replaceChildren();
   details(ok?'Grid':'Search',gridName[ok?d.grid:result.options.grid]);
   const inspected=result.media.streams.filter(k=>result.options.mode==='auto'||result.options.mode===k);

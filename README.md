@@ -1,12 +1,34 @@
 # Chronos
 
-Estimate when an audio or video file started by matching electrical hum and light flicker to historical power grid measurements. Chronos runs locally and can withhold a time when the evidence is weak.
+**Estimate when a recording started from electrical hum and light flicker.** Chronos follows tiny changes in the frequency of the power grid and searches historical measurements for the same pattern. The analysis runs on your computer.
 
-![Chronos on the practice archive, with the measured spectrum of a calibration tone and controls for grid, signal, excerpt and date](docs/analyzer.png)
+[Watch the test film](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
 
-## Run the two examples
+![Chronos showing the spectrum of a calibration signal, search controls and monthly grid coverage](docs/analyzer.png)
 
-Start on macOS with Python 3.11 or newer, FFmpeg and ffprobe on your path. With Homebrew, `brew install python ffmpeg pkg-config` provides the main tools. Setup downloads Python dependencies into `.venv` and tries to build the optional native helpers. The examples work offline after setup.
+*The screenshot shows the research archive. The download includes four months of measurements so you can run the examples offline. [Build a larger archive](docs/reference.md) from public data.*
+
+## Two files to try
+
+[![A brass pendulum in the test film alongside the waveform of the recording from The Mole Trap pub](docs/examples.png)](https://www.tomdco.com/projects/chronos#demo)
+
+### The pendulum · 24 seconds
+
+[Watch in your browser](https://www.tomdco.com/projects/chronos#demo) · [Download MP4](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pendulum.mp4)
+
+The lamp and hum in this animation follow a real stretch of the Irish grid. The target is **14 July 2015 at 08:42:17 UTC**. The animation was made later. This checks whether the decoder and search can recover a known input.
+
+### The Mole Trap pub · 3 minutes
+
+[Play the audio](https://www.tomdco.com/projects/chronos#recording) · [Download WAV](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pub.wav) · [Original recording](https://archive.org/details/aporee_39464_45112)
+
+Toby Cottrell recorded a conversation on a Samsung S6 Edge in an English pub. Chronos placed the first three minutes at **12 March 2018, 12:48:53 UTC**. A separate search on the next 148 seconds placed that piece exactly three minutes later. The date agrees with the contributor’s record. The exact second is unverified.
+
+![Chronos comparing the pub audio in orange with the British grid in black](docs/pub-reading.png)
+
+## Run it locally
+
+Tested on macOS with Python 3.11 or newer, FFmpeg and ffprobe on the path. With Homebrew, `brew install python ffmpeg pkg-config` provides the main tools. Setup installs dependencies in `.venv` and builds optional native helpers when available.
 
 ```sh
 git clone https://github.com/Toolbloxindex/Chronos-OSINT.git
@@ -15,45 +37,62 @@ cd Chronos-OSINT
 ./chronos start
 ```
 
-Open [Chronos on this computer](http://127.0.0.1:8787/) and select **Try an example**. Both examples run the matcher. To stop the service, run `./chronos stop`.
+Open [the analyzer](http://127.0.0.1:8787/) and select **Try an example**. Both players use the files in this repository. Use `./chronos stop` to stop the service. You can also run the searches from a terminal.
 
-| Example | Input | Expected start in UTC |
-| --- | --- | --- |
-| Room lighting | Two minutes of measured brightness from a research camera in Spain | 8 May 2019, around 18:05:05 |
-| Calibration tone | 24 seconds of synthesized hum following a British grid measurement | 8 March 2025, 13:15:12 |
+```sh
+./chronos --example film --data examples/mini.grid
+./chronos --example pub --data examples/mini.grid
+```
 
-**The included archive covers three months.** It contains continental Europe in May 2019, Great Britain in March 2025 and Ireland in July 2015. The research archive used for the field tests is separate. [Build a larger archive from public measurements](docs/reference.md) or point Chronos at an existing `.grid` file.
+### Your own recordings
 
-## Analyze a recording
+1. Open **Coverage**. Check the region and month first. The starter archive has Ireland in July 2015, Great Britain in March 2018 and March 2025, and continental Europe in May 2019. A missing reference can produce a plausible wrong date.
+2. Drop in the original file. Try **Auto** and two or three uninterrupted minutes with original sound and steady electric light. Use **Custom excerpt** to avoid cuts.
+3. Choose **Analyze recording**. Inspect the curves and competing matches. **Save report** exports printable HTML, a CSV comparison or diagnostic JSON.
 
-1. Open **Coverage**. Check the grid and month where the recording was made. An uncovered date can lead to a convincing false match.
-2. Drop the original file into Chronos. Try **Auto** and two or three uninterrupted minutes with the original sound and steady electric light. For longer recordings, use **Custom excerpt** to avoid cuts.
-3. Choose **Analyze recording**. Inspect the traces and any competing matches. **Save report** exports a printable page, a CSV comparison or diagnostic JSON.
+The browser sends the recording to a local service bound to this computer. The matcher uses signal measurements and elapsed media time. It receives no file path, creation date or location tags. No cloud API is needed.
 
-![A real lookup of the room lighting example, showing the UTC estimate and the measured and reference frequency traces](docs/reading.png)
+An estimate refers to the start of the supplied file. Recorder drift, local grid variation, trimming or replaced audio can shift the result by seconds or more. A match cannot establish authenticity. A rejected candidate in a diagnostic export is unsuitable for dating a clip.
 
-The estimate refers to the start of the supplied file. Recorder drift, local grid variation, trimming or replaced audio can shift the result by seconds or more. A match cannot establish authenticity.
+[User guide](docs/guide.md) · [Reference archives](docs/reference.md) · [Development and testing](docs/development.md) · [Sources and terms](SOURCES.md)
 
-## How often does it work?
+Supported by National Energy SO Open Data.
 
-These are retests on the larger archive, searching four European grids together. Agreement means the **grid and calendar month** matched the label. The denominator includes withheld results. Some recordings informed development, and several groups reuse one phone or photographer.
+## How much recording is enough?
+
+The answer depends on the signal, the search range and the test. These are retests on separate research datasets. Each fraction includes the cases where Chronos withheld a time. [Explore the field tests locally](http://127.0.0.1:8787/benchmarks) or read the [evaluation notes](EVALUATION.md) and [raw counts](web/benchmarks.csv).
+
+### Audio length
+
+The same 88 microphone recordings were searched across 28 days. Each contained electrical hum. A match had to land within five seconds of the measured reference.
+
+| Audio used | Within 5 seconds |
+| --- | ---: |
+| 60 seconds | 31 / 88 |
+| 90 seconds | 63 / 88 |
+| 120 seconds | 73 / 88 |
+| 180 seconds | 75 / 88 |
+
+### Short video
+
+On four stationary study phones, Auto recovered **12 of 32** fifteen-second excerpts and **8 of 16** thirty-second excerpts within five seconds. At two minutes, all four matched. These windows reuse the same four videos and a small five-day reference archive.
+
+### Crowd noise
+
+With two minutes of audio, **55 of 88** searches landed within five seconds when an unrelated crowd recording was mixed in at equal power. Raising the crowd by 6 dB reduced that to **35 of 88**. Phone noise suppression and the strength of the original hum both matter.
+
+![The 120-second crowd experiment showing 73 original matches, 69 with a quieter crowd, 55 at equal levels and 35 with a louder crowd](docs/crowd.png)
+
+### Everyday media
+
+These retests searched four European grids together. Agreement here means the **grid and calendar month** matched the label. Some recordings informed development, and several groups reuse one phone or photographer. The zeroes in the disagreement column do not rule out false dates. [Other controls exposed errors](EVALUATION.md#what-went-wrong).
 
 | Recordings | Agreed | Disagreed | Withheld |
 | --- | ---: | ---: | ---: |
-| Public iPhone videos, two groups | 0 | 0 | 33 |
-| Phone soundscapes | 3 | 0 | 21 |
-| Moving iPhone, light only | 3 | 0 | 20 |
-| Stationary indoor phones | 3 | 0 | 11 |
 | Fixed research cameras | 7 | 0 | 0 |
+| Stationary indoor phones | 3 | 0 | 11 |
+| Moving iPhone, light only | 3 | 0 | 20 |
+| Phone soundscapes | 3 | 0 | 21 |
+| Public iPhone videos, two groups | 0 | 0 | 33 |
 
-Short, edited or outdoor phone clips often lack the signal. Controlled tests have also produced incorrect dates. [Read the evaluation](EVALUATION.md) for the first attempts, time errors and negative controls. The [interactive field tests](http://127.0.0.1:8787/benchmarks) run with the app. The [counts](web/benchmarks.csv) are available directly.
-
-## Privacy and implementation
-
-The browser sends recordings to a service bound to this computer. The matcher uses signal traces and elapsed media time. It receives no file path, creation date or location tags. Decoding and matching need no remote API. Review diagnostic exports before sharing them, especially rejected search candidates.
-
-Python coordinates the pipeline. C++ and optional Apple Metal accelerate the search. NumPy provides a fallback. Model weights and fonts ship with the project.
-
-[Use the interface and CLI](docs/guide.md) · [Install reference data](docs/reference.md) · [Run the checks](docs/development.md) · [Sources and terms](SOURCES.md)
-
-Supported by National Energy SO Open Data.
+Ordinary phone footage is still the hardest case. Chronos withheld a timestamp for all 33 public iPhone videos in these two groups.

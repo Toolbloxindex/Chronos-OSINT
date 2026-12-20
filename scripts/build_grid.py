@@ -42,14 +42,15 @@ def build(destination, databases):
         folder = Path(tmp)
         for grid, path in sources.items():
             (folder / archive.NAMES[grid]).symlink_to(path)
-        # Keep the samples usable. The DE database already covers its demo month.
+        # Keep the examples usable without adding duplicate observations
+        # to a month already covered by one of the source databases.
         sample = ROOT / "examples" / "mini.grid"
         bundle.verify(sample)
         for grid in archive.EUROPE:
-            if grid == "de" and grid in sources:
-                continue
             for block in bank.blocks(grid, sample):
                 month = bank.utc(block.start).strftime("%Y-%m")
+                if grid in sources and (grid == "de" or (grid == "gb" and month == "2018-03")):
+                    continue
                 (folder / grid).mkdir(exist_ok=True)
                 np.savez(folder / grid / f"{month}.npz", y=block.load())
         # Pack into a private directory. Only expose a fully verified volume,

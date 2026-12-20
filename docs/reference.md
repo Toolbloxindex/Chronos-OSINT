@@ -2,13 +2,13 @@
 
 Chronos needs measurements from the electrical grid that powered the scene at the time of recording. **Coverage** shows what this installation can actually search. Select a grid and a month to inspect gaps. Choose **Search month** to use that month as a UTC date filter.
 
-## Start with the practice archive
+## Start with the starter archive
 
-`examples/mini.grid` covers three months. This gives both examples a small, reproducible search space. It also contains July 2015 on the Irish grid for the generated calibration film. It cannot date a recent recording outside those months.
+`examples/mini.grid` covers four months. The pendulum film uses Ireland in July 2015. The pub recording uses Great Britain in March 2018. Continental Europe in May 2019 and Great Britain in March 2025 support the two additional calibration inputs. It cannot date a recent recording outside those months.
 
 ## Build from public Open-ENF releases
 
-After [setup](../README.md#run-the-two-examples), download either or both of Chris Hodges’s data files. Select the uncompressed `.freqdb` on each record. Keep the files outside the repository.
+After [setup](../README.md#run-it-locally), download either or both of Chris Hodges’s data files. Select the uncompressed `.freqdb` on each record. Keep the files outside the repository.
 
 | Published data | Input filename | Range used by Chronos |
 | --- | --- | --- |
@@ -43,6 +43,6 @@ Check the first and last months in **Coverage**. Gaps are normal. Some continent
 
 For a single command-line search, pass the same `--data` option to `./chronos recording.mov`. To switch back to the examples, stop the service and run `./chronos start --data examples/mini.grid`.
 
-Without an explicit path, the launcher checks `CHRONOS_GRID`, then looks for `Chronos.grid` in `data/`, the project root and its parent. If none exists, local unpacked references can take precedence over the practice archive. Explicit paths make comparisons repeatable.
+Without an explicit path, the launcher checks `CHRONOS_GRID`, then looks for `Chronos.grid` in `data/`, the project root and its parent. If none exists, local unpacked references can take precedence over the starter archive. Explicit paths make comparisons repeatable.
 
 The larger research volume combines several sources, clock adjustments and grids. The two public downloads reproduce only a subset. See [source credits and processing notes](../SOURCES.md) for the data terms, corrections, gaps and North American and Korean study samples.

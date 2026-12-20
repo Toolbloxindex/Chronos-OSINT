@@ -273,8 +273,9 @@ class Handler(BaseHTTPRequestHandler):
             doc = (STATIC/'index.html').read_text().replace('__LOCAL_TOKEN__', TOKEN)
             self.send_data(200, doc.encode(), 'text/html; charset=utf-8')
             return
-        if path == '/examples/tone.wav':
-            self.send_data(200, (BASE/'examples/tone.wav').read_bytes(), 'audio/wav')
+        if path in ('/examples/tone.wav', '/examples/pub.wav', '/examples/pendulum.mp4'):
+            mime = 'video/mp4' if path.endswith('.mp4') else 'audio/wav'
+            self.send_data(200, (BASE/path[1:]).read_bytes(), mime)
             return
         if path == '/sources':
             self.send_data(200, (BASE/'SOURCES.md').read_bytes(), 'text/plain; charset=utf-8')
@@ -363,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
             if (type(companion_bytes) is not int or companion_bytes < 0
                     or (companion_bytes and companion_bytes >= length)):
                 raise ValueError('Invalid companion file.')
-            if demo not in (None, 'room', 'tone') or bool(demo) != (length == 0):
+            if demo not in (None, 'film', 'pub', 'room', 'tone') or bool(demo) != (length == 0):
                 raise ValueError('Choose a recording or a sample.')
             main_ranges = layout(request.get('ranges'), length-companion_bytes, state.sparse)
             other_ranges = layout(request.get('companion_ranges'), companion_bytes, state.sparse)

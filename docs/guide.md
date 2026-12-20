@@ -1,6 +1,6 @@
 # Using Chronos
 
-After [setup](../README.md#run-the-two-examples), use `./chronos start` or double-click **Open Chronos.command** on macOS. The local service stays available after the browser tab closes. Use `./chronos status` to check it, then `./chronos stop` or **Stop Chronos.command** when finished.
+After [setup](../README.md#run-it-locally), use `./chronos start` or double-click **Open Chronos.command** on macOS. The local service stays available after the browser tab closes. Use `./chronos status` to check it, then `./chronos stop` or **Stop Chronos.command** when finished.
 
 ## Choose a recording
 
@@ -30,8 +30,8 @@ Chronos matched the contributor's calendar day for [Toby Cottrell's English pub 
 
 ```sh
 ./chronos check
-./chronos --example tone --data examples/mini.grid
-./chronos --example room --data examples/mini.grid
+./chronos --example film --data examples/mini.grid
+./chronos --example pub --data examples/mini.grid
 ./chronos recording.mov --grid eu --mode auto --seconds 120 --json
 ./chronos recording.wav --grid gb --offset 10 --seconds 45
 ./chronos recording.mov --companion recording.wav --grid de --from 2019-05-01 --to 2019-05-31

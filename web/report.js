@@ -97,7 +97,13 @@ window.ChronosReport=(()=>{
     }else{
       put(body,'p',d.reasons.join(' '));
     }
-    if(r.media.demo)put(body,'p',r.media.demo==='tone'?'Generated example using a British grid record.':'Example using brightness measurements from a research camera in Spain.');
+    const example={
+      pub:'The Mole Trap pub, recorded by Toby Cottrell. The contributor reported the date. The exact second is unverified.',
+      film:'Pendulum calibration film. The time refers to the Irish grid trace used to simulate hum and light.',
+      tone:'Generated example using a British grid record.',
+      room:'Example using brightness measurements from a research camera in Spain.'
+    };
+    if(example[r.media.demo])put(body,'p',example[r.media.demo]);
     const summary=put(body,'dl');
     const fact=(key,value)=>{const entry=put(summary,'div');put(entry,'dt',key);put(entry,'dd',value);};
     fact(ok?'Grid':'Search',ui.grids[ok?d.grid:r.options.grid]);

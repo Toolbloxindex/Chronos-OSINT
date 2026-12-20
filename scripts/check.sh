@@ -13,7 +13,10 @@ unset PYTHONHOME CHRONOS_GRID
 import json
 import subprocess
 
-checks = {"tone": "2025-03-08T13:15:12Z", "room": "2019-05-08T18:05:05Z"}
+checks = {
+    "film": "2015-07-14T08:42:17Z", "pub": "2018-03-12T12:48:53Z",
+    "tone": "2025-03-08T13:15:12Z", "room": "2019-05-08T18:05:05Z",
+}
 for name, expected in checks.items():
     command = ["./chronos", "--data", "examples/mini.grid", "--example", name, "--json"]
     result = json.loads(subprocess.check_output(command))["decision"]

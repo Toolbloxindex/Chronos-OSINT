@@ -21,14 +21,14 @@
     <section class="intro">
       <span class="kicker">December 2026</span>
       <h1>How often can Chronos find a time?</h1>
-      <p>Chronos withheld a time for all 33 public iPhone videos in the four-grid retest. All seven fixed-camera clips matched the grid and month. Neither result predicts the odds for a new recording.</p>
+      <p>One minute of audio gave 31 matches within five seconds. With two minutes, that rose to 73 of the same 88 microphone recordings. These study recordings were chosen for their electrical hum.</p>
     </section>
     <section aria-label="Compare results" id="explorer" hidden>
       <div id="groups" role="group" aria-label="Choose a test">
-        <button data-panel="field" aria-pressed="true">Everyday media</button>
-        <button data-panel="crowd" aria-pressed="false">Crowd noise</button>
-        <button data-panel="mic" aria-pressed="false">Audio length</button>
+        <button data-panel="mic" aria-pressed="true">Audio length</button>
         <button data-panel="phone" aria-pressed="false">Short video</button>
+        <button data-panel="crowd" aria-pressed="false">Crowd noise</button>
+        <button data-panel="field" aria-pressed="false">Everyday media</button>
       </div>
       <div class="plot">
         <div class="line">
@@ -88,23 +88,6 @@
           <p>When we repeated the test with shorter pieces, two of three 90-second pieces gave the same implied file start. Chronos withheld all five 60-second pieces and all ten 30-second pieces. Each duration reused the same recording.</p>
         </div>
       </details>
-      <details open>
-        <summary>First tests and later improvements</summary>
-        <div>
-          <p>The matcher received sound samples, brightness measurements and elapsed media time. The scorer checked results afterward against reference dates or voltage measurements. No recording names, location tags or calendar labels went into the lookup.</p>
-          <p>The earliest tests withheld all nine public iPhone clips, eight stationary phone clips and eighteen walking clips. The next locked version was tested on a separate group of 24 iPhone videos, 24 phone soundscapes and seven fixed-camera clips. Test results informed later revisions. Rerunning the same recordings shows the effect of those changes. It cannot measure performance on new sources.</p>
-          <div id="field-table"></div>
-          <p class="fine">The walking set includes five development recordings and 18 earlier tests. The stationary set includes three development clips, eight earlier tests and three later clips. The table separates recordings used during development from the first attempts on new groups.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Shorter excerpts in everyday recordings</summary>
-        <div>
-          <p>These additional searches used the earlier December build on the beginning of each file. A row includes only recordings long enough for that excerpt. The group gets smaller as the duration increases.</p>
-          <div id="short-field"></div>
-          <p class="fine">Both public iPhone groups are shown together. Lengths overlap. This was an exploratory comparison with the labels present in the archive. We only repeated the month removal test on the primary excerpts.</p>
-        </div>
-      </details>
       <details>
         <summary>What the negative controls found</summary>
         <div>
@@ -127,6 +110,26 @@
           </ul>
           <p id="gauge"></p>
           <p class="fine" id="fingerprint"></p>
+        </div>
+      </details>
+    </section>
+    <section class="essay">
+      <h2>Everyday media</h2>
+      <details open>
+        <summary>First tests and later improvements</summary>
+        <div>
+          <p>The matcher received sound samples, brightness measurements and elapsed media time. The scorer checked results afterward against reference dates or voltage measurements. No recording names, location tags or calendar labels went into the lookup.</p>
+          <p>The earliest tests withheld all nine public iPhone clips, eight stationary phone clips and eighteen walking clips. The next locked version was tested on a separate group of 24 iPhone videos, 24 phone soundscapes and seven fixed-camera clips. Test results informed later revisions. Rerunning the same recordings shows the effect of those changes. It cannot measure performance on new sources.</p>
+          <div id="field-table"></div>
+          <p class="fine">The walking set includes five development recordings and 18 earlier tests. The stationary set includes three development clips, eight earlier tests and three later clips. The table separates recordings used during development from the first attempts on new groups.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Shorter excerpts in everyday recordings</summary>
+        <div>
+          <p>These additional searches used the earlier December build on the beginning of each file. A row includes only recordings long enough for that excerpt. The group gets smaller as the duration increases.</p>
+          <div id="short-field"></div>
+          <p class="fine">Both public iPhone groups are shown together. Lengths overlap. This was an exploratory comparison with the labels present in the archive. We only repeated the month removal test on the primary excerpts.</p>
         </div>
       </details>
     </section>

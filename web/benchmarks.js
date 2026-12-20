@@ -12,14 +12,14 @@ const sum=(list,key)=>list.reduce((a,x)=>a+Number(x[key]),0);
 const measures=['total','agree','disagree','withheld','after_exclusion','exclusion_trials'];
 const combine=items=>Object.fromEntries(measures.map(key=>[key,sum(items,key)]));
 const fieldNames=[
-  ['everyday','Everyday iPhone videos'],['commons','Earlier iPhone videos'],
-  ['aporee','Phone soundscapes'],['handheld','Moving iPhone'],
-  ['vision','Indoor phones'],['vigo','Fixed-camera clips']
+  ['vigo','Fixed-camera clips'],['vision','Indoor phones'],
+  ['handheld','Moving iPhone'],['aporee','Phone soundscapes'],
+  ['commons','Earlier iPhone videos'],['everyday','Everyday iPhone videos']
 ];
 const members={
   handheld:['handheld','outdoor','motiondev'], vision:['vision','visiondev','visionextra']
 };
-let active='field',data=[];
+let active='mic',data=[];
 const settings={mode:'auto',scope:'eu',seconds:120,tolerance:'5 s',camera:'kr_phones',source:'auto'};
 function query(filters){
   return data.filter(r=>Object.entries(filters).every(([key,v])=>r[key]===v));
@@ -74,7 +74,8 @@ function chart(){
     for(const [key,name] of fieldNames)series(name,combine((members[key]||[key]).map(get)));
     title='Recordings with a matching grid and month';
     unit='Grid and calendar month · '+(s.scope==='eu'?'All four European grids':'Region supplied')+' · Latest retest';
-    take='All 24 everyday videos came from one photographer. The 24 soundscapes came from 16 contributors. All 23 walks were filmed on the same phone.';
+    const withheld=items.slice(-2).reduce((sum,[,r])=>sum+r.withheld,0);
+    take='Chronos withheld a time for '+withheld+' of 33 public iPhone videos. One photographer supplied 24 of them. The 24 soundscapes came from 16 contributors. All 23 walks were filmed on the same phone.';
     outline='Each recording counts once, including clips without the selected track. Auto can use hum, flicker or both. Moving iPhone clips have no sound. The first runs appear below. These retests include development material.';
     kind='month';
   } else if(active==='mic'){
@@ -144,11 +145,11 @@ function table(){
   }
   head.append(top);table.append(caption,head,body);
   const groups=[
-    ['Everyday iPhone videos',['everyday']],['Earlier iPhone videos',['commons']],
-    ['Phone soundscapes',['aporee']],['Fixed cameras',['vigo']],
+    ['Fixed cameras',['vigo']],
     ['Walking · first group',['handheld','outdoor']],['Walking · development',['motiondev']],
     ['Indoor phones · first group',['vision']],['Indoor phones · development',['visiondev']],
-    ['Indoor phones · later group',['visionextra']]
+    ['Indoor phones · later group',['visionextra']],['Phone soundscapes',['aporee']],
+    ['Earlier iPhone videos',['commons']],['Everyday iPhone videos',['everyday']]
   ];
   for(const [title,cohorts] of groups){
     const tr=el('tr'),h=el('th',title);h.scope='row';tr.append(h);
@@ -161,14 +162,14 @@ function table(){
   }
   $('field-table').append(table);
   const cuts=el('table'),columns=el('tr'),labels=el('thead'),samples=el('tbody');
-  for(const name of ['Length','iPhone video','Phone audio','Fixed camera']){
+  for(const name of ['Length','Fixed camera','Phone audio','iPhone video']){
     const h=el('th',name);h.scope='col';columns.append(h);
   }
   labels.append(columns);
   cuts.append(el('caption','Matching grid and month using Auto across Europe.','caption'),labels,samples);
   for(const seconds of [15,30,45,60,90,120]){
     const tr=el('tr'),h=el('th',seconds+' s');h.scope='row';tr.append(h);
-    for(const groups of [['everyday','commons'],['aporee'],['vigo']]){
+    for(const groups of [['vigo'],['aporee'],['everyday','commons']]){
       const r=combine(groups.flatMap(cohort=>query({cohort,phase:'duration',mode:'auto',seconds})));
       tr.append(el('td',r.total?(r.agree+' / '+r.total):'—'));
     }
@@ -192,7 +193,7 @@ async function initialize(){
   const buttons=Array.from(document.querySelectorAll('#groups button'));
   function fromLink(){
     const b=buttons.find(button=>button.dataset.panel===location.hash.slice(1));
-    switchTo(b?b.dataset.panel:'field');
+    switchTo(b?b.dataset.panel:buttons[0].dataset.panel);
   }
   for(const b of buttons)b.onclick=()=>{
     if(b.dataset.panel!==active)location.hash=b.dataset.panel;

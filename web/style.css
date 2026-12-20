@@ -210,6 +210,22 @@ dialog{background:var(--paper);max-width:min(550px,calc(100vw - 32px));width:100
 dialog::backdrop{background:#211e1959;backdrop-filter:blur(4px)}
 body:has(dialog[open]){overflow:hidden}
 .dialog-body{padding:30px}
+#examples{max-width:min(900px,calc(100vw - 28px))}
+.demo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.demo-pair section{display:flex;flex-direction:column;min-width:0}
+.demo-media{aspect-ratio:16/9;background:#222320;overflow:hidden;border-radius:4px;position:relative}
+.demo-media video{display:block;width:100%;height:100%}
+.demo-media canvas{position:absolute;inset:8% 5% auto;width:90%;height:52%}
+.demo-media audio{position:absolute;bottom:7%;left:5%;width:90%;max-height:30%;color-scheme:dark}
+.demo-actions{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:18px;justify-content:space-between}
+.demo-actions a{font-size:13px;font-weight:620}
+.demo-actions button{padding:0 15px;min-height:42px}
+.demo-pair h3{font-size:20px}
+@media(max-width:700px){
+ .demo-pair{grid-template-columns:1fr;gap:28px}
+ .demo-pair .pub{aspect-ratio:2.4;min-height:135px}
+ .demo-actions button{font-size:13px}
+}
 .dialog-head{justify-content:space-between;margin-bottom:16px}
 .dialog-head h2{font-size:24px}
 .dialog-body p,.dialog-body li{font-size:14px;line-height:1.65;color:#50504b}

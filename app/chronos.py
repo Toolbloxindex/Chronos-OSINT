@@ -98,7 +98,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__,
         epilog='Use --legacy as the first argument to reproduce the original prototype.')
     p.add_argument('media', type=Path, nargs='?', help='A local recording')
-    p.add_argument('--example', choices=['room', 'tone'])
+    p.add_argument('--example', choices=['film', 'pub', 'room', 'tone'],
+                   help='Pendulum video, pub recording, research light measurements or calibration tone')
     p.add_argument('--companion', type=Path, help='Separate audio beginning at the same instant as the video')
     p.add_argument('--grid', choices=[*instrument.GROUPS, *instrument.GRIDS], default='eu',
                    help='Default eu searches four European grids. na covers four North American grids '

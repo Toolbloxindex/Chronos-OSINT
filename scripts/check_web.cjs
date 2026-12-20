@@ -31,7 +31,7 @@ async function check() {
       console.log(name, 'passed');
     }
     await page.goto(base.href);
-    await get('#service').getByText(/Practice archive/).waitFor({ timeout: 8000 });
+    await get('#service').getByText(/Starter archive/).waitFor({ timeout: 8000 });
     await page.evaluate(() => document.fonts.ready);
     await layout('Analyzer', [320, 390, 768, 1280]);
 
@@ -49,9 +49,16 @@ async function check() {
     await get('#reset').click();
 
     await get('.example-open').click();
-    await get('[data-demo=room]').click();
+    for (const kind of ['video', 'audio']) {
+      const player = get('#examples ' + kind);
+      await player.evaluate(element => { element.muted = true; });
+      await page.waitForFunction(tag => document.querySelector('#examples ' + tag).readyState >= 1, kind);
+      await player.evaluate(element => element.play());
+      await player.evaluate(element => element.pause());
+    }
+    await get('[data-demo=film]').click();
     await get('#results').waitFor();
-    assert.match(await get('#outcome').textContent(), /8 May 2019/);
+    assert.match(await get('#outcome').textContent(), /14 July 2015/);
     await get('#difference').click();
     await get('#chart').focus();
     await page.keyboard.press('End');
@@ -60,9 +67,17 @@ async function check() {
     assert.equal(await get('#overlay').getAttribute('aria-pressed'), 'true');
     await layout('Reading', [1280, 960, 390, 320]);
 
-    await page.goto(new URL('/benchmarks#crowd', base).href);
+    await get('#new').click();
+    await get('.example-open').click();
+    await get('[data-demo=pub]').click();
+    await get('#results').waitFor();
+    assert.match(await get('#outcome').textContent(), /12 March 2018/);
+    await page.goto(new URL('/benchmarks', base).href);
     await get('#explorer').waitFor();
-    assert.match(await get('#takeaway').textContent(), /55 of 88/);
+    assert.equal(await get('#groups button[aria-pressed=true]').getAttribute('data-panel'), 'mic');
+    assert.equal(await get('#groups button').last().getAttribute('data-panel'), 'field');
+    await page.goto(new URL('/benchmarks#crowd', base).href);
+    await get('#takeaway').getByText(/55 of 88/).waitFor();
     for (const panel of ['crowd', 'mic', 'phone', 'field']) {
       await get('[data-panel=' + panel + ']').click();
       await get('[data-panel=' + panel + '][aria-pressed=true]').waitFor();

@@ -44,7 +44,7 @@
             <p id="formats">MP4, MOV, WAV, MP3 and more</p>
           </div>
           <div class="sample">
-            <span>Calibration tone <span aria-hidden="true">/</span> 24 s</span>
+            <span>50 Hz grid <span aria-hidden="true">/</span> Harmonics</span>
             <button type="button" class="example-open"><i data-icon="play"></i>Try an example</button>
           </div>
           <div class="input-state" id="selected" hidden>
@@ -226,10 +226,30 @@
   <dialog id="examples" aria-labelledby="ex-title">
     <div class="dialog-body">
       <div class="dialog-head"><h2 id="ex-title">Try an example</h2><button class="icon-btn close" aria-label="Close examples"><i data-icon="close"></i></button></div>
-      <p>Both examples search all European grids installed on this computer. Your own settings stay unchanged.</p>
-      <button class="example-card" data-demo="room"><i data-icon="video"></i><span><strong>Room lighting</strong><small>2 min · Real camera measurements</small></span><i data-icon="right"></i></button>
-      <button class="example-card" data-demo="tone"><i data-icon="audio"></i><span><strong>Calibration tone</strong><small>24 sec · Synthesized audio</small></span><i data-icon="right"></i></button>
-      <p class="fine">The first example uses brightness measurements from a research video by S. Fernández-Menduiña and F. Pérez-González, <a href="https://doi.org/10.5281/zenodo.3549379" target="_blank" rel="noreferrer">CC BY 4.0</a>. The second uses historical GB grid changes. <a href="/examples/tone.wav" download="Chronos-tone.wav">Download the WAV</a>.</p>
+      <p>Play either file or run a search across your installed European grids. Your own recording and settings stay in place.</p>
+      <div class="demo-pair">
+        <section>
+          <div class="demo-media"><video controls playsinline preload="none" aria-label="Pendulum calibration film" data-src="/examples/pendulum.mp4"></video></div>
+          <h3>The pendulum</h3>
+          <p>24 seconds of simulated light flicker and hum driven by measurements from the Irish grid.</p>
+          <div class="demo-actions">
+            <button type="button" class="secondary" data-demo="film">Analyze video <i data-icon="right"></i></button>
+            <a href="/examples/pendulum.mp4" download>Save MP4</a>
+          </div>
+        </section>
+        <section>
+          <div class="demo-media pub"><canvas width="820" height="250" aria-hidden="true"></canvas>
+            <audio controls preload="none" aria-label="Pub conversation recorded by Toby Cottrell" data-src="/examples/pub.wav"></audio>
+          </div>
+          <h3>The Mole Trap pub</h3>
+          <p>Three minutes of conversation in an English pub, recorded on a Samsung phone by <a href="https://archive.org/details/aporee_39464_45112" target="_blank" rel="noreferrer">Toby Cottrell</a>.</p>
+          <div class="demo-actions">
+            <button type="button" class="secondary" data-demo="pub">Analyze audio <i data-icon="right"></i></button>
+            <a href="/examples/pub.wav" download>Save WAV</a>
+          </div>
+        </section>
+      </div>
+      <p class="fine" id="sample-error" hidden>Preview unavailable. You can still run the search.</p>
     </div>
   </dialog>
   <dialog id="save-dialog" aria-labelledby="save-title">
@@ -270,7 +290,7 @@
         <li>Choose the correct power grid if you know it. A known date range can reduce the number of lookalikes. Check coverage first.</li>
         <li>Choose video and a matching audio file together if both begin at the same time. You can also analyze either file on its own.</li>
         <li>The minimum excerpt is eight seconds. Most real recordings need substantially longer. Try another part of the file if the signal is weak.</li>
-        <li>The practice archive includes one month each for Britain, Ireland and continental Europe. Other dates require a larger archive. Open Coverage to see the grids and dates installed here.</li>
+        <li>The starter archive includes two months for Britain and one each for Ireland and continental Europe. Open Coverage to see the grids and dates installed here.</li>
       </ul>
       <h3>What a candidate means</h3>
       <p>A candidate is an estimated start time for the file, based on the strongest distinguishable grid match. Edits, recorder drift and local variation can shift it by seconds or more. A match cannot establish authenticity or prove when the scene took place.</p>

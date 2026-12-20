@@ -143,7 +143,7 @@ python3 tests/fetch_aporee.py aporee_28788_33161 aporee_39464_45112 aporee_55531
 python3 tests/crowd.py research/validation/crowd-test.json --cohort test
 ```
 
-For European trials, point `CHRONOS_GRID` at a full volume. The small practice archive cannot evaluate the field cohorts. The following example repeats the 24-phone video comparison. Keep prediction and scoring separate.
+For European trials, point `CHRONOS_GRID` at a full volume. The small starter archive cannot evaluate the field cohorts. The following example repeats the 24-phone video comparison. Keep prediction and scoring separate.
 
 ```sh
 python3 tests/fetch_commons.py --everyday

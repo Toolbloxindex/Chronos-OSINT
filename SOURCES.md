@@ -1,6 +1,6 @@
 # Chronos · sources and changes
 
-The repository includes three practice months. The larger research volume used for evaluation is maintained separately. Original rights and licenses stay with each source. Do not republish it as a single openly licensed collection. No source has endorsed Chronos.
+The repository includes four example months. The larger research volume used for evaluation is maintained separately. Original rights and licenses stay with each source. Do not republish it as a single openly licensed collection. No source has endorsed Chronos.
 
 **Supported by National Energy SO Open Data**
 
@@ -49,6 +49,8 @@ Hyekyung Han, Youngbae Jeon, Baek-kyung Song and Ji Won Yoon, [A Phase-Based App
 
 ## Media and evaluation
 
+- Toby Cottrell, [The Mole Trap Public House](https://archive.org/details/aporee_39464_45112), 12 March 2018, radio aporee on the Internet Archive. The source lists [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/). The example is the first 180 seconds converted from stereo to 16 kHz, 16-bit mono PCM. The original file hash is recorded in [the source manifest](tests/aporee.json). The March 2018 reference comes from Chris Hodges’s British Open-ENF release credited above.
+
 - Samuel Fernández-Menduiña and Fernando Pérez-González, [ENF Moving Video Database](https://doi.org/10.5281/zenodo.3549379), 2020. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Room lighting sample contains only elapsed frame times and 16 × 8 spatial averages from the first two minutes of MOV2_20190508_200450A.mp4. The additional research camera recordings and voltage WAVs are evaluation inputs. Camera labels and voltage file times can differ.
 - The [Han et al. repository](https://github.com/hyekyunghan/Phase-based-ENF-extraction-method) links to the original study videos. The stationary phones are development material. Labeled recording starts come from study filenames. No timestamp or device name is passed to the production estimator.
 - G. Hua et al., [ENF-WHU](https://github.com/ghua-ac/ENF-WHU-Dataset), Wuhan University. A matched voltage recording supplies the evaluation day-file and offset independently of the microphone. No calendar date is claimed. These day records are used only in the benchmark.
@@ -58,7 +60,7 @@ Hyekyung Han, Youngbae Jeon, Baek-kyung Song and Ji Won Yoon, [A Phase-Based App
 - Wikimedia Commons provides two public iPhone cohorts. [The original nine](tests/commons.json) include several views of the same event. [The 24 additional videos](tests/everyday.json) were made by Benoît Prieur and marked CC0. The second sample was selected before decoding and contains 12 recordings in settings with possible electrical sources and 12 comparison scenes. The recordings were compressed or edited to varying degrees. Publication dates are never used as target dates.
 - [radio aporee ::: maps](https://aporee.org/maps/), founded by Udo Noll, [Internet Archive collection](https://archive.org/details/radio-aporee-maps). The [field recording list](tests/aporee.json) credits the individual contributors and links each original and its licence. The 24 public soundscapes have separate recording and upload dates. Device descriptions and calendar dates are contributor reports. No absolute clock calibration is assumed. The evaluation uses at most the first three minutes of each original. These are private, noncommercial measurements. No source audio, photographs or extracted microphone observations are included.
 - The lighting stress tests apply artificial fluctuations to local brightness measurements from the development collections. The dates being tested are those of the injected patterns. The original source videos, altered measurements and audio are excluded from the software archive.
-- The crowd experiment combines independent ENF-WHU measurements in memory with three radio aporee soundscapes. It uses [a restaurant in Krefeld](https://archive.org/details/aporee_28788_33161), [a pub in England](https://archive.org/details/aporee_39464_45112) and [an outdoor festival bar in Lorient](https://archive.org/details/aporee_55531_63474). Credits, licences and hashes are in [the source manifest](tests/aporee.json). The only exported results are aggregate counts. No mixtures are distributed.
+- The crowd experiment combines independent ENF-WHU measurements in memory with three radio aporee soundscapes. It uses [a restaurant in Krefeld](https://archive.org/details/aporee_28788_33161), [a pub in England](https://archive.org/details/aporee_39464_45112) and [an outdoor festival bar in Lorient](https://archive.org/details/aporee_55531_63474). Credits, licences and hashes are in [the source manifest](tests/aporee.json). The crowd experiment exports aggregate counts. No mixtures are distributed. The pub excerpt above is provided separately.
 
 ## Software and design
 

@@ -214,5 +214,27 @@ const ChronosDraw = (() => {
   new ResizeObserver(()=>standby()).observe(scope);
   new ResizeObserver(()=>drawChart()).observe(chart);
   document.fonts.ready.then(()=>{standby();drawChart();});
-  return {status,showPlot,axes};
+  // Peak envelope of the bundled 16-bit mono PCM excerpt. Skip RIFF
+  // metadata so each bar covers an equal span of recorded sound.
+  function waveform(canvas,buffer){
+    const wav=new DataView(buffer);
+    let offset=12;
+    while(offset+8<=buffer.byteLength&&wav.getUint32(offset)!==0x64617461){
+      const length=wav.getUint32(offset+4,true);
+      offset+=8+length+(length%2);
+    }
+    if(offset+8>buffer.byteLength)return;
+    const count=Math.floor(Math.min(buffer.byteLength-offset-8,wav.getUint32(offset+4,true))/2);
+    const c=canvas.getContext('2d'),n=144,step=canvas.width/n;
+    c.fillStyle='#ff784a';
+    for(let i=0;i<n;i++){
+      let peak=0;
+      for(let j=Math.floor(i*count/n);j<Math.floor((i+1)*count/n);j++){
+        peak=Math.max(peak,Math.abs(wav.getInt16(offset+8+j*2,true)));
+      }
+      const h=Math.max(2,canvas.height*Math.sqrt(peak/32768));
+      c.fillRect(Math.round(i*step),(canvas.height-h)/2,3,h);
+    }
+  }
+  return {status,showPlot,axes,waveform};
 })();
