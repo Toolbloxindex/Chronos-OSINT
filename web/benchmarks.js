@@ -55,9 +55,7 @@ function row(name,r){
   track.setAttribute('role','img');
   track.setAttribute('aria-label',outcome);
   for(const [kind,key] of [['yes','agree'],['no','disagree'],['hold','withheld']]){
-    const bar=el('span',undefined,kind);
-    bar.style.width=(100*r[key]/r.total)+'%';
-    track.append(bar);
+    for(let i=0;i<r[key];i++)track.append(el('i',undefined,kind));
   }
   const value=el('span',undefined,'value');
   value.setAttribute('aria-hidden','true');
@@ -108,6 +106,10 @@ function chart(){
   }
   set('chart-title',title);set('unit',unit);
   $('columns').replaceChildren();
+  // Counts are aggregates. Group squares by outcome, on one scale for the panel.
+  const slots=Math.max(...items.map(([,r])=>r.total));
+  $('columns').style.setProperty('--slots',slots);
+  $('columns').classList.toggle('dense',slots>32);
   for(const [label,r] of items)row(label,r);
   const totals=combine(items.map(pair=>pair[1]));
   const falseCount=totals.after_exclusion;
@@ -178,21 +180,6 @@ function table(){
   const us=query({cohort:'north_america',seconds:'primary'})[0];
   if(us)set('gauge','In a separate North American test, '+us.agree+' of '+us.total+' recordings matched the labeled day. Five clips supplied three minutes and one lasted 121 seconds. The grid readings cover parts of March to May 2026. Timing is approximate to the minute.');
 }
-function art(){
-  // Abstract marks only. The comparison above is drawn from actual counts.
-  for(const [i,name] of ['room-art','light-art'].entries()){
-    const paths=[];
-    for(let n=0;n<118;n++){
-      const x=n*4+1.5;
-      const amp=i?(.7+.3*Math.cos(.15*n))*(.5+.5*Math.sin(.85*n+.18*Math.sin(n*.08))):Math.pow(.5+.5*Math.sin(.38*n)*Math.cos(.1*n),2)*(.6+.4*Math.cos(1.7*n))+.09;
-      const h=2+amp*22;
-      paths.push('<path d="M'+x+' '+(28-h).toFixed(2)+'v'+(2*h).toFixed(2)+'"/>');
-    }
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 56" preserveAspectRatio="none" stroke="'+(i?'#dd5725':'#1a8b6a')+'" stroke-linecap="round" stroke-width="2.1">'+paths.join('')+'</svg>';
-    const img=el('img');img.alt='';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    $(name).append(img);
-  }
-}
 async function initialize(){
   const embedded=$('bench-data');
   const json=embedded?JSON.parse(embedded.textContent):await (await fetch('/benchmarks.json')).json();
@@ -211,7 +198,7 @@ async function initialize(){
     if(b.dataset.panel!==active)location.hash=b.dataset.panel;
   };
   window.addEventListener('hashchange',fromLink);
-  table();art();fromLink();
+  table();fromLink();
   $('explorer').hidden=false;
   $('pending').hidden=true;
 }

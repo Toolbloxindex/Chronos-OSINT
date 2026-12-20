@@ -87,9 +87,10 @@ $('privacy').onclick=$('foot-about').onclick=()=>dialog('privacy-dialog');
 $('coverage').onclick=()=>{
   if(!config){error('Coverage is loading. Try again in a moment.');return;}
   const key=$('grid').value;
-  coverage(key==='eu'?'de':key==='na'?north.find(g=>config.coverage[g])||'ei':key);
+  coverage(archiveKeys(key)[0]||Object.keys(config.coverage)[0]);
   dialog('coverage-dialog');
 };
+$('more-coverage').onclick=()=>$('coverage').click();
 document.querySelectorAll('.example-open').forEach(b=>b.onclick=()=>{if(!busy)dialog('examples');});
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{
   $('examples').close();
@@ -109,7 +110,7 @@ async function configure() {
     const hasNorth=north.some(g=>config.coverage[g]);
     $('na-group').hidden=$('na-group').disabled=!hasNorth;
     for(const g of [...north,'de','gb','ie','nordic','kr'])$('grid').querySelector('[value="'+g+'"]').disabled=!config.coverage[g];
-    text('formats','MP4, MOV, WAV, MP3 and more · '+size(config.max_bytes)+(config.sparse?' local buffer':' max'));
+    text('formats','MP4, MOV, WAV, MP3 and more'+(config.sparse?'':' · '+size(config.max_bytes)+' max'));
     text('service',config.practice?'Practice archive · 3 months':config.native?'Local engine ready':'Local engine ready · standard speed');
     if(!config.max_bytes)error('Local storage is low. Free some space before selecting a recording.');
     refresh();
@@ -123,11 +124,13 @@ function refresh() {
   const available=files.length>0;
   $('drop').dataset.state=busy?'working':available?'ready':'idle';
   $('drop').classList.toggle('can-drop',!busy&&!available);
-  text('status',busy?'Analyzing':available?'File ready':'Standby');
   const key=$('grid').value,kr=key==='kr',na=inAmerica(key);
   text('carrier',busy&&currentDemo?'50 Hz':kr||na?'60 Hz':'50 Hz');
   show('empty',!busy&&!available);show('selected',!busy&&available);show('running',busy);
   $('fields').disabled=busy;$('reset').disabled=busy;
+  for(const el of $('dates').querySelectorAll('input,button'))el.disabled=busy;
+  $('coverage').disabled=busy;
+  $('settings').hidden=busy;
   $('run').disabled=busy||!config||!available;
   $('run').querySelector('span').textContent=busy?'Analyzing…':'Analyze recording';
   document.querySelectorAll('.example-open').forEach(b=>b.disabled=busy||!config);
@@ -144,6 +147,9 @@ function refresh() {
   show('custom',custom);
   $('skip').disabled=$('seconds').disabled=!custom;
   updateExcerpt();
+  renderArchive(key);
+  show('reference',!busy&&!!config);
+  text('advice',available?(mode()==='auto'?'Auto checks both sound and light when available.':mode()==='audio'?'Audio checks for power grid hum and ignores the picture.':'Video checks for light flicker and ignores the sound.'):'For best results, use two uninterrupted minutes with original sound and steady electric light.');
   show('settings-note',(kr||na||config?.practice)&&!busy);
   if($('settings-note').hidden)$('run').removeAttribute('aria-describedby');
   else $('run').setAttribute('aria-describedby','settings-note');
@@ -161,7 +167,8 @@ function updateExcerpt() {
   const meta=summaries.get(files[0]), d=meta?.duration;
   const primary=$('length').querySelector('[value="180"]');
   primary.textContent=d&&d<=180?'Entire clip · '+elapsed(d):'First 3 minutes';
-  show('clip-window',!!d);
+  show('timeline',!!d&&!busy);
+  show('clip-window',!!d&&!busy);
   if(!d)return;
   const {offset,seconds}=settings(), start=Math.min(d,Math.max(0,offset));
   const stop=Math.max(start,Math.min(d,start+Math.max(0,seconds)));
@@ -183,6 +190,16 @@ function updateExcerpt() {
   show('clip-hint',!!hint);
   if($('clip-hint').textContent!==hint)text('clip-hint',hint);
 }
+$('edit-clip').onclick=()=>{
+  const d=summaries.get(files[0])?.duration;
+  if(!d||busy)return;
+  const {offset,seconds}=settings();
+  $('length').value='custom';
+  $('skip').value=offset;
+  $('seconds').value=Math.max(8,Math.min(seconds,Math.floor(d)-offset));
+  refresh();
+  $('skip').focus();
+};
 $('clip-seek').oninput=e=>{
   const d=summaries.get(files[0])?.duration;
   if(!d||busy)return;
@@ -322,7 +339,9 @@ function choose(input) {
 $('browse').onclick=$('change').onclick=()=>$('files').click();
 $('add').onclick=()=>$('companion').click();
 $('drop').onclick=e=>{
-  if(!busy&&!files.length&&!e.target.closest('button,input'))$('files').click();
+  if(busy||files.length||e.target.closest('button,input'))return;
+  if(e.target.closest('.scope,.sample'))dialog('examples');
+  else $('files').click();
 };
 $('files').onchange=e=>{if(e.target.files.length)choose(e.target.files);e.target.value='';};
 $('companion').onchange=e=>{if(e.target.files.length)choose([...files,e.target.files[0]]);e.target.value='';};
@@ -343,7 +362,7 @@ function dateToggle(on) {
   $('date-toggle').setAttribute('aria-expanded',String(on));
   const applied=on&&($('from').value||$('to').value);
   $('date-toggle').classList.toggle('active',Boolean(applied));
-  $('date-toggle').querySelector('span').textContent=applied?'Date filter applied':'Limit search by date';
+  $('date-toggle').querySelector('span').textContent=applied?'Date filter applied':on?'Set date range':'Any date';
 }
 $('date-toggle').onclick=()=>dateToggle($('dates').hidden);
 $('clear-dates').onclick=()=>{$('from').value=$('to').value='';dateToggle(false);};
@@ -478,10 +497,12 @@ function inspectPlot(key,difference=false) {
   });
   if(!row?.plot) {show('chart-wrap',false);ChronosDraw.showPlot(null);return;}
   show('chart-wrap');
-  show('chart-legend',!difference);
+  $('chart-legend').firstElementChild.textContent=difference?'Recording minus reference':'Recording';
+  $('chart-legend').lastElementChild.hidden=difference;
+  $('overlay').setAttribute('aria-pressed',String(!difference));
   $('difference').setAttribute('aria-pressed',String(difference));
   text('chart-title',!ok?'Rejected comparison':difference?'Frequency difference':'Frequency comparison');
-  const normal=row.relative?'Scaled changes in frequency, shown against elapsed time.':'Deviation from '+lastResult.nominal_hz+' Hz in millihertz, shown against elapsed time.';
+  const normal=row.relative?'Scaled changes in frequency, shown against elapsed time.':'Deviation from '+lastResult.nominal_hz+' Hz in millihertz (mHz), shown against elapsed time.';
   const delta=row.relative?'Recording minus reference after scaling each curve to unit variance.':'Recording minus reference, in millihertz. Recorder drift can shift the whole curve.';
   text('chart-hint',(ok?'':'This interval failed the checks. Unrelated signals can look very similar in a large search. ')+(difference?delta:normal));
   const cc='Correlation '+row.checks.correlation.toFixed(3);
@@ -489,7 +510,8 @@ function inspectPlot(key,difference=false) {
   text('chart-caption',[kinds[key],gridName[row.grid],ok?cc:gap,row.seconds+' s analyzed'].join('  /  '));
   ChronosDraw.showPlot(row,difference);
 }
-$('difference').onclick=()=>inspectPlot(showing,$('difference').getAttribute('aria-pressed')!=='true');
+$('overlay').onclick=()=>inspectPlot(showing,false);
+$('difference').onclick=()=>inspectPlot(showing,true);
 function signals(result) {
   const box=$('signals');box.replaceChildren();
   const keys=['audio','video','both'];
@@ -652,6 +674,7 @@ function present(result) {
     else explanation+=' Try a longer, uninterrupted excerpt with the original sound or steadier electric lighting.';
   }
   text('explanation',explanation);
+  show('warning',ok);
   const demo=result.media.demo;
   show('demo-note',Boolean(demo));
   text('demo-note',demo==='room'?'Example · Real brightness measurements from a research camera in Spain. This sample skips video decoding.':demo==='tone'?'Example · A generated 24-second hum from a real British grid trace.':'');
@@ -667,7 +690,8 @@ function present(result) {
   const more=!ok&&!demo&&files.length&&result.options.seconds<900&&(!result.media.duration||result.media.duration>result.options.offset+result.options.seconds+5);
   show('extend',more);
   show('check-both',!demo&&files.length===1&&result.options.mode!=='auto'&&result.media.streams.includes('audio')&&result.media.streams.includes('video'));
-  signals(result);audit(result);text('caveat',result.caveat+' All times refer to the current file, which may have been trimmed.');
+  signals(result);audit(result);
+  text('caveat','Missing references, editing, recorder drift and unrelated tones can produce false matches. Times refer to the current file, which may have been trimmed.');
   show('workspace',false);show('results');
   inspectPlot(ok?d.leading_channel:null);
   window.scrollTo(0,0);$('outcome').focus({preventScroll:true});
@@ -722,22 +746,11 @@ const zones={
   tx:'ERCOT covers most of Texas. Areas outside ERCOT may use the Eastern or Western Interconnection.',
   qc:'Québec Interconnection in eastern Canada.'
 };
-function coverage(grid) {
-  const tabs=$('coverage-tabs'),heat=$('heat'),detail=$('month-detail');
-  tabs.replaceChildren();heat.replaceChildren();detail.replaceChildren();
-  for(const [key,label] of Object.entries({de:'Continental',gb:'Britain',nordic:'Nordic',ie:'Ireland',kr:'Korea',ei:'Eastern',we:'Western',tx:'ERCOT',qc:'Québec'})) {
-    if(!config.coverage[key])continue;
-    const button=make('button',label);
-    button.setAttribute('aria-pressed',String(key===grid));
-    button.onclick=()=>coverage(key);tabs.append(button);
-  }
-  const record=config.coverage[grid];
-  text('zone-desc',zones[grid]+(inAmerica(grid)?' This 60 Hz sample uses FNET gauge images with approximate capture times.':''));
-  $('use-grid').disabled=!record;
-  $('use-grid').onclick=()=>applyGrid(grid);
-  if(!record){text('zone-summary','No local references are installed for this grid.');return;}
-  const first=new Date(record.first),last=new Date(record.last);
-  text('zone-summary',date(first)+' – '+date(last)+' · '+number(record.days)+' days with data');
+// Monthly fractions are shared by the timeline and month picker. Missing
+// samples remain blank even within an otherwise continuous run of months.
+const byMonth=new WeakMap();
+function calendar(record){
+  if(byMonth.has(record))return byMonth.get(record);
   const months={};
   for(const block of record.blocks) {
     const start=Date.parse(block.block);
@@ -751,6 +764,88 @@ function coverage(grid) {
       if(v>0)months[key].days++;
     });
   }
+  byMonth.set(record,months);
+  return months;
+}
+let shownRegion;
+function archiveKeys(region){
+  return (region==='eu'?['de','gb','nordic','ie']:region==='na'?north:[region])
+    .filter(k=>config.coverage[k]);
+}
+function renderArchive(region){
+  if(!config||region===shownRegion)return;
+  shownRegion=region;
+  const keys=archiveKeys(region);
+  const list=$('spans');
+  list.replaceChildren();
+  if(!keys.length){text('span-caption','No local references are installed for this grid.');return;}
+  const year=iso=>new Date(iso).getUTCFullYear();
+  const first=Math.min(...keys.map(k=>year(config.coverage[k].first)));
+  const last=Math.max(...keys.map(k=>year(config.coverage[k].last)));
+  const count=last-first+1;
+  list.style.setProperty('--year',100/(count===1?12:count)+'%');
+  const head=make('div',undefined,'axis');
+  const step=Math.ceil(count/9);
+  for(let i=0;i<count*12;i++){
+    const label=count===1?'JFMAMJJASOND'[i]:String(first+i/12);
+    if(count>1&&i%(12*step))continue;
+    const t=make('span',label);
+    t.style.left='min('+100*i/(count*12)+'%, 100% - '+(count===1?7:27)+'px)';head.append(t);
+  }
+  list.append(head);
+  for(const key of keys){
+    const record=config.coverage[key], months=calendar(record);
+    const button=make('button',undefined,'span-grid');
+    const label=gridName[key].split(' · ')[0];
+    const span=date(record.first)+' – '+date(record.last);
+    button.title=span;
+    button.setAttribute('aria-description',span+', inspect monthly coverage');
+    button.setAttribute('aria-haspopup','dialog');
+    const strip=make('span',undefined,'months');
+    strip.setAttribute('aria-hidden','true');
+    for(let i=0;i<12*count;i++){
+      const y=first+Math.floor(i/12),m=i%12;
+      const month=y+'-'+String(m+1).padStart(2,'0');
+      const c=months[month];
+      const frac=(c?.valid||0)/(new Date(Date.UTC(y,m+1,0)).getUTCDate()*86400);
+      const a=make('i');
+      a.dataset.month=month;
+      a.title=month+' · '+(c?.days||0)+' days with measurements';
+      if(frac)a.style.opacity=.32+.68*frac;
+      strip.append(a);
+    }
+    button.append(make('span',label),strip,make('span',number(record.days)+' days'));
+    button.onclick=event=>{
+      coverage(key,event.target.dataset.month);
+      dialog('coverage-dialog');
+    };
+    list.append(button);
+  }
+  text('span-caption',keys.length===1?date(config.coverage[keys[0]].first)+' – '+date(config.coverage[keys[0]].last)+'. Gaps are possible.':'Each mark represents a month with measurements. Individual days can have gaps.');
+}
+
+function coverage(grid,focusMonth) {
+  const tabs=$('coverage-tabs'),heat=$('heat'),detail=$('month-detail');
+  tabs.replaceChildren();heat.replaceChildren();detail.replaceChildren();
+  for(const [key,label] of Object.entries({de:'Continental',gb:'Britain',nordic:'Nordic',ie:'Ireland',kr:'Korea',ei:'Eastern',we:'Western',tx:'ERCOT',qc:'Québec'})) {
+    if(!config.coverage[key])continue;
+    const button=make('button',label);
+    button.setAttribute('aria-pressed',String(key===grid));
+    button.onclick=()=>{
+      coverage(key);
+      tabs.querySelector('[aria-pressed=true]').focus();
+    };
+    tabs.append(button);
+  }
+  const record=config.coverage[grid];
+  text('zone-desc',zones[grid]+(inAmerica(grid)?' This 60 Hz sample uses FNET gauge images with approximate capture times.':''));
+  $('use-grid').disabled=!record;
+  $('use-grid').onclick=()=>applyGrid(grid);
+  if(!record){text('zone-summary','No local references are installed for this grid.');return;}
+  const first=new Date(record.first),last=new Date(record.last);
+  text('zone-summary',date(first)+' – '+date(last)+' · '+number(record.days)+' days with data');
+  const months=calendar(record);
+  const cells=[];
   heat.append(make('span'));
   for(const letter of 'JFMAMJJASOND')heat.append(make('span',letter));
   for(let y=first.getUTCFullYear();y<=last.getUTCFullYear();y++) {
@@ -763,9 +858,14 @@ function coverage(grid) {
       const pct=frac===1?'100%':frac===0?'0%':frac>.9999?'>99.99%':frac<.0001?'<0.01%':(100*frac).toFixed(2)+'%';
       const desc=fmtDate(key+'-01T00:00:00Z',{year:'numeric',month:'long'})+' · '+pct+' measured · '+m.days+' of '+days+' days'+(m.sparse?' · 4 s samples · use at least 2 min':'')+(m.corrected?' · Some times approximate':'');
       const b=make('button');
+      const index=cells.push(b)-1;
+      b.tabIndex=index===0?0:-1;
       b.dataset.v=frac===1?'3':frac>=.8?'2':frac>0?'1':'0';
       b.title=desc;b.setAttribute('aria-label',desc);b.setAttribute('aria-pressed','false');
       function select() {
+        const stop=heat.querySelector('[tabindex="0"]');
+        if(stop)stop.tabIndex=-1;
+        b.tabIndex=0;
         const previous=heat.querySelector('[aria-pressed=true]');
         if(previous)previous.setAttribute('aria-pressed','false');
         b.setAttribute('aria-pressed','true');
@@ -777,11 +877,17 @@ function coverage(grid) {
         }
       }
       b.onclick=select;b.onfocus=select;
-      b.onmouseenter=()=>{if(!heat.matches(':focus-within'))select();};
+      b.onkeydown=e=>{
+        const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-12,ArrowDown:12}[e.key];
+        if(!step)return;
+        e.preventDefault();
+        cells[index+step]?.focus();
+      };
       heat.append(b);
+      if(focusMonth===key)select();
     }
   }
-  detail.append(make('span','Select a month to inspect its measured coverage.'));
+  if(!detail.childElementCount)detail.append(make('span','Select a month or use the arrow keys to inspect coverage.'));
 }
 function applyGrid(grid,from='',to='') {
   if(busy)return;

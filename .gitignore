@@ -34,3 +34,13 @@ private/
 *.freqdb
 *.wav
 !examples/tone.wav
+node_modules/
+*.aac
+*.aif
+*.aiff
+*.avi
+*.flac
+*.m4v
+*.mts
+*.ogg
+*.opus

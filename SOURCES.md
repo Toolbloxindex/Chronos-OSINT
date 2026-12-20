@@ -1,6 +1,6 @@
 # Chronos · sources and changes
 
-This is a private research build. The reference volume is a local working copy. Original rights and licenses stay with each source. Do not republish it as a single openly licensed collection. No source has endorsed Chronos.
+The repository includes three practice months. The larger research volume used for evaluation is maintained separately. Original rights and licenses stay with each source. Do not republish it as a single openly licensed collection. No source has endorsed Chronos.
 
 **Supported by National Energy SO Open Data**
 
