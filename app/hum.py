@@ -418,7 +418,74 @@ def reacquire(audio, original, v, h, db, snr, order):
                  notes=[f'A competing tone near {50*lead} Hz was left out of the initial fit.'])
 
 
+def stable_span(trace):
+    """Detect sustained loss of mains hum at either end of a short clip.
+
+    Compare local low-order coherence with the in-phase amplitude across
+    the coherent spectrum. Require both to fade before trimming. Changes
+    in average volume alone do not count as losing the phase reference.
+    No grid record or candidate score is used here.
+    """
+    n = trace.seconds
+    whole = 0,n
+    if not 44<=n<=100 or trace.sigma<1 or trace.spectrum is None:
+        return whole
+    profile = trace.profile
+    typical = np.median(profile)
+    if typical<.32:
+        return whole
+    phase,z,k,power,var = trace.spectrum
+    center = z.mean(0)
+    noise = np.mean(abs(z-center)**2,axis=0).clip(.003)
+    signal = abs(center)**2
+    ratio = n*signal/noise
+    weights = (1.-9./ratio.clip(.01)).clip(0,1)/noise
+    scale = weights@signal
+    if scale<1.e-6:
+        return whole
+    coherent = (z@(weights*center.conj())).real/scale
+    f = ndi.gaussian_filter1d(coherent,1.5)
+    if np.median(f)<.75:
+        return whole
+
+    def edge(amplitude,strength,reverse=False):
+        if strength[:4].mean()>.55*typical or amplitude[:4].mean()>.45:
+            return 0
+        ok = (strength>.70*typical) & (amplitude>.66)
+        i = int(np.argmax(ok))
+        if not 4<=i<=n*.32:
+            return 0
+        # A quieter stretch may still carry several of the very same
+        # tones, locked to the full-clip phase. Preserve that evidence.
+        part = slice(n-i,n) if reverse else slice(0,i)
+        if distinct_lines((phase[part],z[part],k,power,var))>=2:
+            return 0
+        # Leave one second between the transition and the new interval.
+        return i+1
+
+    a = edge(f,profile)
+    b = n-edge(f[::-1],profile[::-1],True)
+    return (a,b) if b-a>=max(36,n*.7) else whole
+
+
 def estimate(audio, hz=50, select=True):
+    initial = measure_hum(audio,hz,select)
+    if not select or hz!=50 or initial.start or initial.seconds<len(audio)//FS:
+        return initial
+    a,b = stable_span(initial)
+    if a or b<initial.seconds:
+        try:
+            result = measure_hum(audio[a*FS:b*FS],hz,False)
+        except WeakSignal:
+            return initial
+        result.start = a
+        result.info['hum_fade'] = True
+        result.notes.append(f'Used {a}–{b} s because the hum faded elsewhere in the clip.')
+        return result
+    return initial
+
+
+def measure_hum(audio, hz, select):
     if len(audio) < 8*FS:
         raise WeakSignal('Use at least eight seconds of continuous audio.')
     if np.max(np.abs(audio)) < 1.e-8:
@@ -458,7 +525,7 @@ def estimate(audio, hz=50, select=True):
     if select:
         a, b = useful_span(per_sec)
         if a or b < n:
-            best = estimate(audio[a*FS:b*FS], hz, select=False)
+            best = measure_hum(audio[a*FS:b*FS], hz, False)
             best.start = a
             best.notes.append(f'Used {a}–{b} s, where the hum was most continuous.')
             return best
