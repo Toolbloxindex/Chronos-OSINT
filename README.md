@@ -2,7 +2,7 @@
 
 **Estimate when a recording started from electrical hum and light flicker.** Chronos follows tiny changes in the frequency of the power grid and searches historical measurements for the same pattern. The analysis runs on your computer.
 
-[Watch the test film](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
+[Watch the camera footage](https://www.tomdco.com/projects/chronos#demo) · [Listen to the pub](https://www.tomdco.com/projects/chronos#recording) · [Read the field report](REPORT.md)
 
 ![Chronos showing the spectrum of a calibration signal, search controls and monthly grid coverage](docs/analyzer.png)
 
@@ -10,13 +10,17 @@
 
 ## Two files to try
 
-[![A brass pendulum in the test film alongside the waveform of the recording from The Mole Trap pub](docs/examples.png)](https://www.tomdco.com/projects/chronos#demo)
+[![A camera view of a person walking past an orange wall alongside the waveform of the recording from The Mole Trap pub](docs/examples.png)](https://www.tomdco.com/projects/chronos#demo)
 
-### The pendulum · 24 seconds
+### Light on a wall · 90 seconds
 
-[Watch in your browser](https://www.tomdco.com/projects/chronos#demo) · [Download MP4](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/pendulum.mp4)
+[Watch in your browser](https://www.tomdco.com/projects/chronos#demo) · [Download MP4](https://raw.githubusercontent.com/Toolbloxindex/Chronos-OSINT/main/examples/vigo.mp4) · [Original recording](https://doi.org/10.5281/zenodo.3549379)
 
-The lamp and hum in this animation follow a real stretch of the Irish grid. The target is **14 July 2015 at 08:42:17 UTC**. The animation was made later. This checks whether the decoder and search can recover a known input.
+For about a minute, the camera sees an orange wall and a stool. Then someone walks past. We removed the audio track so the only timing evidence comes from changes in the light. The 90-second clip gave **8 May 2019 at 18:05:05 UTC**, about 15 seconds later than the camera’s filename time. This is a worked example with an approximate clock.
+
+![Chronos tracing the electrical grid from changes in light in a silent recording](docs/light-reading.png)
+
+*Video and still from the [ENF Moving Video Database](https://doi.org/10.5281/zenodo.3549379) by Samuel Fernández-Menduiña and Fernando Pérez-González, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The first 90 seconds were resized and muted.*
 
 ### The Mole Trap pub · 3 minutes
 

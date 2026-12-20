@@ -273,8 +273,8 @@ class Handler(BaseHTTPRequestHandler):
             doc = (STATIC/'index.html').read_text().replace('__LOCAL_TOKEN__', TOKEN)
             self.send_data(200, doc.encode(), 'text/html; charset=utf-8')
             return
-        if path in ('/examples/tone.wav', '/examples/pub.wav', '/examples/pendulum.mp4'):
-            mime = 'video/mp4' if path.endswith('.mp4') else 'audio/wav'
+        if path in ('/examples/tone.wav', '/examples/pub.wav', '/examples/vigo.mp4', '/examples/vigo.png'):
+            mime = {'.mp4':'video/mp4', '.png':'image/png', '.wav':'audio/wav'}[Path(path).suffix]
             self.send_data(200, (BASE/path[1:]).read_bytes(), mime)
             return
         if path == '/sources':

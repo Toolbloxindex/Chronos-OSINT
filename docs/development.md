@@ -32,7 +32,7 @@ The two original calibration inputs are still available via `./chronos --example
 | `app/` | Python orchestration, signal extraction, matching, decision rules and local service |
 | `native/` | C++ search, Metal kernels and macOS movie decoding helpers |
 | `web/` | Interface, plots, exports, field-test explorer and local fonts |
-| `examples/` | Pendulum film, pub audio, calibration inputs and four example months |
+| `examples/` | Vigo camera footage, pub audio, calibration inputs and four example months |
 | `models/` | Numeric weights and covariance profiles |
 | `scripts/` | Local archive builder and release checks |
 | `experiments/` | Reference preparation, simulation, model training and analysis |

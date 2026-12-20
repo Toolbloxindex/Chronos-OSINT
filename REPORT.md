@@ -25,7 +25,11 @@ In Britain the grid runs close to 50 Hz. The small variations over time are what
 
 A camera offers a second way in. Electric lights can change brightness quickly enough for different rows of a frame to see slightly different light. Motion, exposure changes and the way a lamp is powered all affect how much of that variation survives.
 
-I built a [24-second pendulum film](https://www.tomdco.com/projects/chronos#demo) using measurements from the Irish grid. I could check the result against the precise interval I put in. That makes it useful for finding bugs in the decoder. I wouldn’t use it to predict how well Chronos works on someone’s phone.
+For the [video example](https://www.tomdco.com/projects/chronos#demo), I took 90 seconds from a fixed camera in Spain and removed the audio track. At first it looks like a picture of an empty room. A person walks past about a minute in. Chronos put the start at **8 May 2019, 18:05:05 UTC** using the light alone. That’s about 15 seconds later than the start suggested by the original filename, assuming Spanish summer time.
+
+![Light recovered from the silent camera clip compared with continental European grid measurements](docs/light-reading.png)
+
+I chose this clip after testing it. It’s separate from the seven fixed-camera clips in the field results. You can compare the excerpt with the [original files by Samuel Fernández-Menduiña and Fernando Pérez-González](https://doi.org/10.5281/zenodo.3549379). The video and still are from their ENF Moving Video Database, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I trimmed, resized and muted the footage.
 
 ## What held up in testing
 

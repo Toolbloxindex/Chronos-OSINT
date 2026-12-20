@@ -35,7 +35,7 @@ private/
 *.wav
 !examples/tone.wav
 !examples/pub.wav
-!examples/pendulum.mp4
+!examples/vigo.mp4
 node_modules/
 *.aac
 *.aif

@@ -58,7 +58,8 @@ async function check() {
     }
     await get('[data-demo=film]').click();
     await get('#results').waitFor();
-    assert.match(await get('#outcome').textContent(), /14 July 2015/);
+    assert.match(await get('#outcome').textContent(), /8 May 2019/);
+    assert.match(await get('#demo-note').textContent(), /light alone/);
     await get('#difference').click();
     await get('#chart').focus();
     await page.keyboard.press('End');

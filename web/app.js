@@ -444,7 +444,7 @@ async function forget() {
 }
 async function start(demo=null) {
   if(busy||(!demo&&!files.length)||!config)return;
-  const options=demo?{demo,mode:'auto',grid:'eu',seconds:demo==='pub'?180:24}:settings();
+  const options=demo?{demo,mode:'auto',grid:'eu',seconds:demo==='pub'?180:90}:settings();
   if(options.from&&options.to&&options.from>options.to)return error('Choose an end date on or after the start date.');
   error();busy=true;cancelled=false;currentDemo=demo;refresh();
   $('cancel').disabled=false;
@@ -705,7 +705,7 @@ function present(result) {
   show('warning',ok);
   const demo=result.media.demo;
   show('demo-note',Boolean(demo));
-  text('demo-note',demo==='pub'?'Toby Cottrell recorded this conversation at The Mole Trap. The contributor reported the date. The exact second is unverified.':demo==='film'?'Calibration film. The simulated lamp and hum follow a measured Irish grid trace. The estimate refers to the trace, not the animation’s creation date.':'');
+  text('demo-note',demo==='pub'?'Toby Cottrell recorded this conversation at The Mole Trap. The contributor reported the date. The exact second is unverified.':demo==='film'?'This silent recording was dated from changes in light alone. Camera and grid clocks can differ by several seconds.':'');
   $('readout').replaceChildren();
   details(ok?'Grid':'Search',gridName[ok?d.grid:result.options.grid]);
   const inspected=result.media.streams.filter(k=>result.options.mode==='auto'||result.options.mode===k);

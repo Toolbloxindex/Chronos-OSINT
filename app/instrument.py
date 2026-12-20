@@ -301,7 +301,7 @@ def analyze(path=None, options=None, root=DEFAULT, companion=None, demo=None,
         media.update(duration=120., streams=['video'], demo='room')
     else:
         if demo in ('pub', 'film', 'tone'):
-            filename = {'pub': 'pub.wav', 'film': 'pendulum.mp4', 'tone': 'tone.wav'}[demo]
+            filename = {'pub': 'pub.wav', 'film': 'vigo.mp4', 'tone': 'tone.wav'}[demo]
             path = BASE/'examples'/filename
             media['demo'] = demo
         if path is None:

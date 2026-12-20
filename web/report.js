@@ -99,7 +99,7 @@ window.ChronosReport=(()=>{
     }
     const example={
       pub:'The Mole Trap pub, recorded by Toby Cottrell. The contributor reported the date. The exact second is unverified.',
-      film:'Pendulum calibration film. The time refers to the Irish grid trace used to simulate hum and light.',
+      film:'Silent excerpt from the ENF Moving Video Database by Samuel Fernández-Menduiña and Fernando Pérez-González (CC BY 4.0, doi.org/10.5281/zenodo.3549379). Only the picture was used.',
       tone:'Generated example using a British grid record.',
       room:'Example using brightness measurements from a research camera in Spain.'
     };

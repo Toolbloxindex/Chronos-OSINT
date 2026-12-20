@@ -117,7 +117,6 @@ On the development Mac with an Apple M4, each file below was analyzed three time
 | Input | Excerpt | Processing | End to end |
 | --- | ---: | ---: | ---: |
 | Real pub recording | 180 s | 2.08 s | 2.86 s |
-| Generated calibration film | 24 s | 1.71 s | 2.44 s |
 | Generated calibration tone | 24 s | 0.90 s | 1.61 s |
 
 The Python process orchestrates decoding, signal processing and decisions. NumPy and SciPy perform numerical operations in compiled code. The rolling archive search runs in C++ or on the Apple GPU using Metal. Rewriting the orchestration in another language would leave most of this work unchanged.

@@ -14,7 +14,7 @@ import json
 import subprocess
 
 checks = {
-    "film": "2015-07-14T08:42:17Z", "pub": "2018-03-12T12:48:53Z",
+    "film": "2019-05-08T18:05:05Z", "pub": "2018-03-12T12:48:53Z",
     "tone": "2025-03-08T13:15:12Z", "room": "2019-05-08T18:05:05Z",
 }
 for name, expected in checks.items():

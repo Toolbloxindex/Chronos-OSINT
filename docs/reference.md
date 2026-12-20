@@ -4,7 +4,7 @@ Chronos needs measurements from the electrical grid that powered the scene at th
 
 ## Start with the starter archive
 
-`examples/mini.grid` covers four months. The pendulum film uses Ireland in July 2015. The pub recording uses Great Britain in March 2018. Continental Europe in May 2019 and Great Britain in March 2025 support the two additional calibration inputs. It cannot date a recent recording outside those months.
+`examples/mini.grid` covers four months. The camera clip uses continental Europe in May 2019. The pub recording uses Great Britain in March 2018. The archive also includes July 2015 in Ireland and March 2025 in Great Britain. It cannot date a recent recording outside those months.
 
 ## Build from public Open-ENF releases
 
