@@ -10,6 +10,7 @@ from scipy import ndimage as ndi
 from scipy import fft, linalg
 
 import aperture
+import isolate
 import motion
 from traces import Trace, WeakSignal, rounded, useful_span, corr, rms
 
@@ -422,6 +423,27 @@ def synchronous(m, t, rate, ts, info):
 
 
 def estimate(m, pts, hz=50, select=True):
+    q = initial_measurement(m,pts,hz,select)
+    if hz!=50 or not select:
+        return q
+    try:
+        improved = isolate.recover(m,pts,q)
+    except (FloatingPointError,np.linalg.LinAlgError):
+        return q
+    if improved is None:
+        return q
+    phase, profile, info = improved
+    slow = velocity(phase,1.6)
+    if not (.55<slow.std()<55 and abs(slow.mean())<180):
+        return q
+    detail = velocity(phase,.525)
+    short = q.seconds<27
+    return Trace('video',detail if short else slow,info,profile,
+                 min(.98,info['coherence']),sigma=.525 if short else 1.6,
+                 start=q.start,notes=q.notes[:] if q.start else [],optical=detail)
+
+
+def initial_measurement(m, pts, hz=50, select=True):
     if len(pts) < 70 or len(m) != len(pts):
         raise WeakSignal('Too few frames for flicker analysis.')
     if m.shape[1:] != (64, 32) or np.any(np.diff(pts) <= 0):

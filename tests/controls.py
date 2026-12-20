@@ -20,9 +20,10 @@ from traces import WeakSignal
 from instrument import compact
 
 
-def sample(grid, rng, seconds, before='2024-01-01'):
+def sample(grid, rng, seconds, before='2024-01-01', root=None):
     earliest = '2014-01-01' if grid=='ie' else '2016-01-01'
-    choices = list(blocks(grid, begin=parse_day(earliest), end=parse_day(before)))
+    args = {} if root is None else dict(root=root)
+    choices = list(blocks(grid, begin=parse_day(earliest), end=parse_day(before), **args))
     if not choices:
         raise ValueError(f'No reference data for {grid}.')
     for _ in range(500):
