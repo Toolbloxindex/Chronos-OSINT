@@ -76,6 +76,19 @@ main.wrap{flex:1}
 .file-item strong,.file-item small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .file-item strong{font-size:15px;letter-spacing:-.015em}
 .file-item small{font:12px var(--mono);color:#b4c0bb;margin-top:4px}
+/* Track and duration details may wrap to a second line. Spans keep each part whole. */
+.file-item small{white-space:normal;overflow-wrap:anywhere}
+.file-item .peek-file{display:flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;background:#36574c;border-radius:10px;color:#c6feed;font-size:18px}
+.file-item .peek-file:hover,.file-item .peek-file:focus-visible{color:#15271f;background:var(--mint)}
+#preview-image{width:100%;height:min(45dvh,310px);display:block;border-radius:12px;background:#121b17;object-fit:contain}
+#preview-controls{display:flex;align-items:center;gap:12px;margin:6px 0}
+#preview-play{flex:none}
+#preview-time{flex:1;min-width:0;height:44px;accent-color:#237b62;cursor:pointer}
+#preview-clock{font:12px var(--mono);letter-spacing:-.03em}
+#preview-use{width:100%;margin-top:14px}
+#preview-use:disabled{opacity:.6;cursor:default}
+.file-item small span{white-space:nowrap}
+.file-item small+small{margin-top:1px}
 .file-actions{justify-content:center;flex-wrap:wrap;gap:4px 23px;margin-top:16px}
 .screen .text-btn{color:#b6c4bd;font-weight:580;font-size:13px;gap:6px}
 .screen .text-btn:hover{color:#fff}
@@ -125,6 +138,35 @@ select:hover,input[type=date]:hover,input[type=number]:hover{border-color:#aeb9b
 .pair label{min-width:0;padding:0;font-size:12px}
 .pair input{display:block;margin-top:6px;padding:0 8px;font-size:13px;height:39px}
 #clear-dates{font-size:12px;min-height:28px}
+/* Excerpt window. Teal marks the analyzed span. The grip thumb shows it can be dragged. */
+.clip-window{--clip:#1f8a6b;--thumb:18px;margin-top:10px;padding:8px 12px 3px;border:1px solid #e1e7e2;border-radius:10px;background:#f2f6f3}
+.clip-window:has(#clip-seek[hidden]):has(#clip-hint[hidden]){padding-bottom:8px}
+.clip-summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;font:12.5px/1.6 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+#clip-times{display:inline-flex;align-items:center;gap:8px}
+#clip-times::before{content:'';width:13px;height:4px;border-radius:2px;background:var(--clip)}
+#clip-extent{font-size:12px;color:var(--muted)}
+#clip-extent:empty{display:none}
+#clip-seek{appearance:none;-webkit-appearance:none;display:block;width:100%;height:34px;margin:0;padding:0;border:0;border-radius:0;cursor:grab;forced-color-adjust:none;
+ background:linear-gradient(90deg,transparent var(--clip-from,0%),var(--clip) var(--clip-from,0%) var(--clip-to,0%),transparent var(--clip-to,0%)) center/calc(100% - var(--thumb)) 6px no-repeat,linear-gradient(#d9e0db,#d9e0db) center/calc(100% - var(--thumb)) 6px no-repeat}
+#clip-seek:active{cursor:grabbing}
+#clip-seek:disabled{cursor:default}
+#clip-seek:focus-visible{outline:none}
+#clip-seek::-webkit-slider-runnable-track{height:34px;background:transparent;border:0}
+#clip-seek::-moz-range-track{height:6px;background:transparent;border:0}
+#clip-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:var(--thumb);height:26px;margin-top:4px;border:1.5px solid var(--clip);border-radius:7px;box-shadow:0 1px 3px #1a2a2030;background:linear-gradient(90deg,transparent 30%,#7a8680 30% 40%,transparent 40% 60%,#7a8680 60% 70%,transparent 70%) center/100% 10px no-repeat,#fff;transition:box-shadow .15s}
+#clip-seek::-moz-range-thumb{box-sizing:border-box;width:var(--thumb);height:26px;border:1.5px solid var(--clip);border-radius:7px;box-shadow:0 1px 3px #1a2a2030;background:linear-gradient(90deg,transparent 30%,#7a8680 30% 40%,transparent 40% 60%,#7a8680 60% 70%,transparent 70%) center/100% 10px no-repeat,#fff;transition:box-shadow .15s}
+#clip-seek:hover::-webkit-slider-thumb{box-shadow:0 1px 5px #1a2a2040,0 0 0 4px #1f8a6b1f}
+#clip-seek:hover::-moz-range-thumb{box-shadow:0 1px 5px #1a2a2040,0 0 0 4px #1f8a6b1f}
+#clip-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #fff,0 0 0 5px #2978b5}
+#clip-seek:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px #fff,0 0 0 5px #2978b5}
+#clip-hint{font-size:12px;line-height:1.45;color:var(--muted);padding:1px 0 6px;letter-spacing:-.005em}
+#clip-hint[data-tone=error]{color:#8e3617}
+@media(pointer:coarse){
+ .clip-window{--thumb:22px}#clip-seek{height:44px}
+ #clip-seek::-webkit-slider-runnable-track{height:44px}
+ #clip-seek::-webkit-slider-thumb{height:30px;margin-top:7px}
+ #clip-seek::-moz-range-thumb{height:30px}
+}
 #settings-note{font-size:13px;color:#6b756e}
 /* Orange always marks the next step. Choose file first, then Analyze. */
 .run{justify-content:center;color:#171a18;background:var(--orange);min-height:50px;gap:13px;font-weight:760;width:100%;box-shadow:inset 0 1px 0 #ffffff35}
@@ -237,7 +279,7 @@ summary::-webkit-details-marker{display:none}
 @media(min-height:950px) and (min-width:1050px){
  .intro{margin-top:82px;margin-bottom:43px}.screen{min-height:516px}.controls{padding:32px}.input-state{padding-top:252px}
 }
-@media(min-width:831px) and (max-height:820px){
+@media(min-width:831px) and (max-height:924px){
  .bar{height:68px}.intro{margin-top:32px;margin-bottom:26px}
  .intro p{margin-top:9px}.controls{gap:16px;padding-block:20px}
  .control-hint{margin-top:-9px}.input-state{padding-top:198px}

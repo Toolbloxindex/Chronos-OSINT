@@ -125,7 +125,7 @@ const ChronosExcerpt = (() => {
     }
     return out;
   }
-  async function movie(file,offset,seconds) {
+  async function movieTable(file) {
     let mdat=null, meta=null;
     for(let i=0,n=0;i<file.size;) {
       check(++n<=48);
@@ -144,13 +144,17 @@ const ChronosExcerpt = (() => {
     const table=boxes(meta), tracks=table.get('trak');
     check(!table.has('mvex')&&tracks?.length&&tracks.length<=12);
     const mv=one(table,'mvhd'), master=u32(mv,mv.getUint8(0)===1?20:12);
+    return {tracks,master,mdat,mv};
+  }
+  async function movie(file,offset,seconds) {
+    const {tracks,master,mdat}=await movieTable(file);
     const windows=tracks.map(t=>track(t,offset,seconds,mdat,master)).filter(Boolean);
     check(windows.length);
     // Keep probes at the beginning and the end, and all non-media boxes.
     return merge([[0,Math.min(file.size,mdat[0]+2*MiB)],
                   [Math.max(0,mdat[1]-512*1024),file.size],...windows]);
   }
-  async function wave(file,offset,seconds) {
+  async function waveTable(file) {
     const header=await read(file,0,Math.min(file.size,MiB));
     check(u32(header,0)===0x52494646&&u32(header,8)===0x57415645); // RIFF WAVE
     let rate=0;
@@ -163,13 +167,58 @@ const ChronosExcerpt = (() => {
       if(tag===0x64617461) {
         check(rate>0&&size&&i+8+size<=file.size);
         const a=i+8, b=a+size;
-        return merge([[0,Math.min(file.size,a+MiB)],
-                      [Math.min(b,a+Math.max(0,offset-3)*rate),Math.min(b,a+(offset+seconds+3)*rate)],
-                      [Math.max(0,b-65536),file.size]]);
+        return {a,b,rate};
       }
       i+=8+size+(size&1);
     }
     throw Error('Use full input');
+  }
+  async function wave(file,offset,seconds) {
+    const {a,b,rate}=await waveTable(file);
+    return merge([[0,Math.min(file.size,a+MiB)],
+                  [Math.min(b,a+Math.max(0,offset-3)*rate),Math.min(b,a+(offset+seconds+3)*rate)],
+                  [Math.max(0,b-65536),file.size]]);
+  }
+  // Read only track types and elapsed time. The recording date is never
+  // requested. This summary stays in the page and cannot affect ranking.
+  async function probe(file) {
+    if(file.size<16||file.size>maxFile)return null;
+    try {
+      const start=await read(file,0,16), magic=u32(start,0);
+      if(magic===0x52494646&&u32(start,8)===0x57415645) {
+        const {a,b,rate}=await waveTable(file);
+        return {audio:true,video:false,duration:(b-a)/rate};
+      }
+      if([0x66747970,0x6d6f6f76,0x6d646174,0x77696465,0x66726565].includes(u32(start,4))) {
+        const {mv,master,tracks}=await movieTable(file);
+        const ticks=mv.getUint8(0)===1?u64(mv,24):u32(mv,16);
+        const kinds=tracks.map(t=>u32(one(boxes(one(boxes(t),'mdia')),'hdlr'),8));
+        const audio=kinds.includes(0x736f756e),video=kinds.includes(0x76696465);
+        const duration=ticks/master;
+        check((audio||video)&&duration>0&&duration<7*86400);
+        return {audio,video,duration,movie:video};
+      }
+      // Only ask the browser for the running time of known binary audio.
+      // Do not open arbitrary file URIs or playlists.
+      const mime=(magic>>>8)===0x494433||(magic>>>20)===0xfff?'audio/mpeg':
+        magic===0x664c6143?'audio/flac':
+        magic===0x464f524d&&[0x41494646,0x41494643].includes(u32(start,8))?'audio/aiff':null;
+      if(mime)return await new Promise(resolve=>{
+        const el=document.createElement('audio');
+        const url=URL.createObjectURL(file.slice(0,file.size,mime));
+        const done=()=>{
+          clearTimeout(timer);
+          const d=el.duration;
+          el.onloadedmetadata=el.onerror=null;
+          el.removeAttribute('src');el.load();URL.revokeObjectURL(url);
+          resolve(Number.isFinite(d)&&d>0?{audio:true,video:false,duration:d}:null);
+        };
+        const timer=setTimeout(done,4500);
+        el.onloadedmetadata=el.onerror=done;
+        el.muted=true;el.preload='metadata';el.src=url;
+      });
+    } catch { /* Leave identification of other inputs to the decoder. */ }
+    return null;
   }
   async function prepare(file,{offset,seconds},limit) {
     if(file.size>maxFile||file.size<Math.min(32*MiB,limit))return {body:file};
@@ -182,6 +231,6 @@ const ChronosExcerpt = (() => {
     } catch { /* Standard upload handles other formats, including WebM. */ }
     return {body:file};
   }
-  return {prepare};
+  return {prepare,probe};
 })();
 if(typeof module!=='undefined')module.exports=ChronosExcerpt;

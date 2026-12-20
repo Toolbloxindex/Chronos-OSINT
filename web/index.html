@@ -113,6 +113,11 @@
                 <option value="900">Full file · up to 15 minutes</option>
                 <option value="custom">Custom excerpt</option>
               </select><i data-icon="down"></i></div>
+              <div class="clip-window" id="clip-window" hidden>
+                <p class="clip-summary"><span id="clip-times"></span><span id="clip-extent"></span></p>
+                <input type="range" id="clip-seek" min="0" step="1" value="0" aria-label="Start of excerpt in seconds">
+                <p id="clip-hint" aria-live="polite" hidden></p>
+              </div>
               <div class="pair" id="custom" hidden>
                 <label>Start (seconds)<input id="skip" type="number" step="1" min="0" max="86399" value="0" required></label>
                 <label>Length (seconds)<input id="seconds" type="number" step="1" min="8" max="900" value="120" required></label>
@@ -188,6 +193,20 @@
     <span><span class="live"></span><span id="service">Connecting to local engine</span></span>
     <button class="quiet" id="foot-about"><i data-icon="shield"></i>How your files stay private</button>
   </footer>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="preview-title">Video preview</h2><button class="icon-btn close" aria-label="Close preview"><i data-icon="close"></i></button></div>
+      <video id="preview-image" muted playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="Muted local preview"></video>
+      <div id="preview-controls">
+        <button type="button" class="icon-btn" id="preview-play" aria-label="Play preview"><i data-icon="play"></i></button>
+        <input type="range" id="preview-time" min="0" step="1" value="0" aria-label="Preview position in seconds">
+        <span id="preview-clock"></span>
+      </div>
+      <p class="fine" id="preview-note" role="status"></p>
+      <button type="button" class="primary" id="preview-use">Start here</button>
+    </div>
+  </dialog>
 
   <dialog id="examples" aria-labelledby="ex-title">
     <div class="dialog-body">

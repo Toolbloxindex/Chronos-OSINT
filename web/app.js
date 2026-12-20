@@ -6,6 +6,7 @@ const icons={
   help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.4 9a2.7 2.7 0 1 1 4.2 2.3c-1.1.7-1.6 1-1.6 2.2M12 17h.01',
   lock:'M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',
   play:'M20 12 6.5 20V4Z',
+  pause:'M8 5v14M16 5v14',
   upload:'M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M7 8.5 12 3l5 5.5M12 3v12',
   download:'M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M7 10l5 5 5-5M12 15V3',
   add:'M5 12h14M12 5v14',close:'M6 6l12 12M6 18 18 6',stop:'M6 6h12v12H6z',
@@ -57,7 +58,9 @@ const mode=()=>$('settings').elements.mode.value;
 // Some pickers call a MOV with multiple sound tracks audio/quicktime.
 // The decoder inspects the actual streams. Keep Video available here.
 const isMovie=f=>/\.(mov|mp4|m4v|mkv|avi|webm|mts|m2ts|3gp|mpg|mpeg)$/i.test(f.name);
-const isSound=f=>!isMovie(f)&&(f.type.startsWith('audio/')||/\.(wav|mp3|m4a|aac|flac|aiff?|opus|ogg|wma|amr|aifc|ac3|caf)$/i.test(f.name));
+const summaries=new WeakMap();
+const isSound=f=>summaries.get(f)?.video?false:summaries.get(f)?.audio?true:
+  !isMovie(f)&&(f.type.startsWith('audio/')||/\.(wav|mp3|m4a|aac|flac|aiff?|opus|ogg|wma|amr|aifc|ac3|caf)$/i.test(f.name));
 const fmtDate=(d,opts,local=false)=>new Intl.DateTimeFormat('en-GB',{...opts,...local?{}:{timeZone:'UTC'}}).format(new Date(d));
 const date=d=>fmtDate(d,{day:'numeric',month:'short',year:'numeric'});
 const timeOf=(d,local)=>typeof d==='string'&&d.length===17&&d.endsWith('Z')
@@ -129,14 +132,17 @@ function refresh() {
   document.querySelectorAll('.example-open').forEach(b=>b.disabled=busy||!config);
   const audioOnly=available&&isSound(files[0]);
   const paired=files.length===2;
+  const pictureOnly=!paired&&summaries.get(files[0])?.audio===false;
+  if((pictureOnly&&mode()==='audio')||(audioOnly&&mode()==='video'))$('settings').elements.mode.value='auto';
   for(const input of document.querySelectorAll('input[name=mode]')) {
-    input.disabled=paired&&input.value!=='auto'||audioOnly&&input.value==='video';
+    input.disabled=paired&&input.value!=='auto'||audioOnly&&input.value==='video'||pictureOnly&&input.value==='audio';
   }
   show('add',available&&!audioOnly&&!paired&&mode()==='auto');
   show('align-note',paired);
   const custom=$('length').value==='custom';
   show('custom',custom);
   $('skip').disabled=$('seconds').disabled=!custom;
+  updateExcerpt();
   show('settings-note',(kr||na||config?.practice)&&!busy);
   if($('settings-note').hidden)$('run').removeAttribute('aria-describedby');
   else $('run').setAttribute('aria-describedby','settings-note');
@@ -145,6 +151,135 @@ function refresh() {
     na?'20 March – 12 May 2026 only, with gaps. Times from archived gauge plots are approximate.':'');
   if(!busy)ChronosDraw.status(available?'ready':'idle');
 }
+function elapsed(seconds) {
+  const total=Math.max(0,Math.round(seconds)),hr=Math.floor(total/3600),min=Math.floor(total/60)%60;
+  const two=x=>String(x).padStart(2,'0');
+  return (hr?hr+':'+two(min):String(min))+':'+two(total%60);
+}
+function updateExcerpt() {
+  const meta=summaries.get(files[0]), d=meta?.duration;
+  const primary=$('length').querySelector('[value="180"]');
+  primary.textContent=d&&d<=180?'Entire clip · '+elapsed(d):'First 3 minutes';
+  show('clip-window',!!d);
+  if(!d)return;
+  const {offset,seconds}=settings(), start=Math.min(d,Math.max(0,offset));
+  const stop=Math.max(start,Math.min(d,start+Math.max(0,seconds)));
+  const other=summaries.get(files[1])?.duration;
+  const whole=start===0&&stop>=d;
+  text('clip-times',elapsed(start)+' – '+elapsed(stop));
+  text('clip-extent',whole?'Entire clip':elapsed(stop-start)+' of '+elapsed(d));
+  const seek=$('clip-seek');
+  const canSeek=seconds>=8&&seconds<=900&&(Math.floor(d)>seconds||offset>0);
+  show('clip-seek',canSeek);
+  seek.max=Math.max(1,Math.floor(d));seek.value=Math.floor(start);
+  seek.style.setProperty('--clip-from',100*start/d+'%');
+  seek.style.setProperty('--clip-to',100*stop/d+'%');
+  seek.setAttribute('aria-valuetext',elapsed(start)+' to '+elapsed(stop));
+  const hint=stop-start<8?'Chronos needs at least 8 seconds of continuous recording.':
+    other&&other<stop-.5?'Matching audio ends at '+elapsed(other)+'.':
+    canSeek?'Drag to move the excerpt.':'';
+  $('clip-hint').dataset.tone=stop-start<8?'error':'info';
+  show('clip-hint',!!hint);
+  if($('clip-hint').textContent!==hint)text('clip-hint',hint);
+}
+$('clip-seek').oninput=e=>{
+  const d=summaries.get(files[0])?.duration;
+  if(!d||busy)return;
+  const n=settings().seconds;
+  $('skip').value=Math.min(86399,Math.max(0,Math.floor(d)-n),Number(e.target.value));
+  $('length').value='custom';$('seconds').value=n;
+  error();refresh();
+};
+$('skip').oninput=$('seconds').oninput=updateExcerpt;
+async function fileSummary(f,i,desc,glyph) {
+  if(!summaries.has(f))summaries.set(f,await ChronosExcerpt.probe(f));
+  const m=summaries.get(f);
+  if(!m||files[i]!==f||!desc.isConnected)return;
+  const tracks=i===1?'Matching audio':m.video?(m.audio?'Video + audio':'Video only'):'Audio only';
+  desc.replaceChildren(make('span',tracks),' · ',make('span',elapsed(m.duration)),' · ',make('span',size(f.size)));
+  if(m.movie&&i===0) {
+    const showPreview=make('button',undefined,'peek-file');
+    showPreview.title='Preview video without sound';showPreview.type='button';
+    showPreview.setAttribute('aria-label',showPreview.title);
+    showPreview.setAttribute('aria-haspopup','dialog');
+    showPreview.append(icon('play'));
+    showPreview.onclick=()=>openPreview(f,m);
+    glyph.replaceWith(showPreview);
+  }else glyph.replaceChildren(icon(m.video?'video':'audio'));
+  if(!busy) {
+    refresh();
+    if(document.activeElement===$('run'))$('run').scrollIntoView({block:'nearest'});
+  }
+}
+// No frame is loaded in the page until the viewer is explicitly opened.
+// The local blob has no URL outside this document and is released on close.
+let releasePreview=null;
+function openPreview(file,meta) {
+  if(busy||files[0]!==file||!meta.movie)return;
+  releasePreview?.();
+  const player=$('preview-image'),learn=$('preview-use'),play=$('preview-play'),bar=$('preview-time');
+  const url=URL.createObjectURL(file.slice(0,file.size,'video/mp4'));
+  const stop=()=>{player.pause();};
+  const length=meta.duration;
+  const start=()=>Math.min(Math.max(0,Math.floor(player.currentTime||0)),Math.floor(length));
+  const at=t=>{
+    const ok=t<=86399&&length-t>=8;
+    text('preview-clock',elapsed(t)+' / '+elapsed(length));
+    bar.setAttribute('aria-valuetext',elapsed(t)+' of '+elapsed(length));
+    learn.disabled=!ok;
+    text('preview-use','Start at '+elapsed(t));
+    const msg=ok?'Muted preview. Choose a continuous section under electric lights.':
+      t>86399?'Choose a start within the first day.':'Choose an earlier start to include at least 8 seconds.';
+    if($('preview-note').textContent!==msg)text('preview-note',msg);
+  };
+  const state=()=>{
+    play.replaceChildren(icon(player.paused?'play':'pause'));
+    play.setAttribute('aria-label',player.paused?'Play preview':'Pause preview');
+  };
+  const failed=()=>{
+    show('preview-image',false);show('preview-controls',false);show('preview-use',false);
+    text('preview-note','The browser could not preview this file. You can still analyze it with the local decoder.');
+  };
+  let ready=false;
+  const timer=setTimeout(()=>{if(!ready)failed();},12000);
+  player.muted=true;
+  bar.value=0;bar.max=Math.floor(length);
+  show('preview-image');show('preview-controls');show('preview-use');
+  learn.disabled=true;play.disabled=bar.disabled=true;state();
+  text('preview-note','Opening local preview…');text('preview-use','Choose start');text('preview-clock',elapsed(length));
+  player.onloadedmetadata=()=>{
+    if(!player.videoWidth||!player.videoHeight)return failed();
+    ready=true;clearTimeout(timer);
+    show('preview-image');show('preview-controls');show('preview-use');
+    const t=Math.floor(Math.min(Math.max(0,settings().offset),Math.max(0,length-8)));
+    bar.value=t;player.currentTime=t;play.disabled=bar.disabled=false;at(t);
+  };
+  player.onplay=player.onpause=state;
+  player.onerror=failed;
+  player.ontimeupdate=()=>{if(ready){bar.value=start();at(start());}};
+  play.onclick=()=>{if(player.paused)player.play().catch(()=>{if(releasePreview===release)failed();});else stop();};
+  bar.oninput=()=>{stop();player.currentTime=Number(bar.value);at(Number(bar.value));};
+  learn.onclick=()=>{
+    if(!ready||learn.disabled||files[0]!==file)return;
+    stop();
+    const t=start(),n=Math.max(8,Math.min(900,Math.trunc(settings().seconds)||120));
+    $('length').value='custom';$('skip').value=t;$('seconds').value=Math.min(n,Math.floor(length-t));
+    $('preview').close();error();refresh();
+    $('skip').focus({preventScroll:true});$('clip-window').scrollIntoView({block:'nearest'});
+  };
+  function release() {
+    clearTimeout(timer);
+    player.onloadedmetadata=player.onplay=player.onpause=player.ontimeupdate=player.onerror=null;
+    play.onclick=bar.oninput=learn.onclick=null;
+    stop();player.removeAttribute('src');player.load();URL.revokeObjectURL(url);
+    releasePreview=null;
+  }
+  releasePreview=release;
+  dialog('preview');
+  player.src=url;
+}
+$('preview').addEventListener('close',()=>releasePreview?.());
+window.addEventListener('pagehide',()=>{if($('preview').open)$('preview').close();releasePreview?.();});
 function listFiles() {
   const list=$('filelist');list.replaceChildren();
   files.forEach((f,i)=>{
@@ -152,15 +287,18 @@ function listFiles() {
     const glyph=make('div');glyph.append(icon(isSound(f)?'audio':'video'));
     const name=make('span');
     const title=make('strong',f.name);title.title=f.name;
-    name.append(title,make('small',size(f.size)+(i===1?' · Matching audio':'')));
+    const desc=make('small',size(f.size)+(i===1?' · Matching audio':''));
+    name.append(title,desc);
     const remove=make('button',undefined,'icon-btn');
     remove.type='button';remove.setAttribute('aria-label','Remove '+f.name);remove.append(icon('close'));
     remove.onclick=()=>choose(files.filter((_,j)=>i!==j));
     row.append(glyph,name,remove);list.append(row);
+    fileSummary(f,i,desc,glyph);
   });
 }
 function choose(input) {
   if(busy)return;
+  if($('preview').open)$('preview').close();
   const next=Array.from(input);
   if(next.length>2)return error('Choose one recording, or one video and one matching audio file.');
   if(next.some(f=>!f.size))return error('This file is empty. Choose another recording.');
