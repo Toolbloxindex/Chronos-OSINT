@@ -245,7 +245,7 @@ def catalog(root=DEFAULT,workers=3):
     for key,label in GRIDS.items():
         rows=list(filter(None,bounded_map(inspect_block,blocks(key,root),workers)))
         if not rows:continue
-        if key in NORTH_AMERICA:
+        if key == 'mx' or key in NORTH_AMERICA:
             for block in rows:
                 block['clock_estimated'] = True
         if key == 'de' and (extras := bundle.corrections(root)):

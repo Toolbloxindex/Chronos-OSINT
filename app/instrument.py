@@ -27,6 +27,8 @@ SOURCES = {
            ' · Rydin Gorjão et al. · Thiesen et al., WETI.'),
     'nordic': 'Fingrid open data · Nikoltchovska et al.',
     'ie': 'University College Dublin · Open Access Power-Grid Frequency Database.',
+    'mx': ('Á. Benediktsdóttir et al., Acoculco field survey, doi:10.5281/zenodo.3802051, '
+           'CC BY 4.0. Experimental 60 Hz estimates from electric fields.'),
     'kr': 'Han et al., IEEE Signal Processing Letters, 2022.',
     **{g:'University of Tennessee FNET/GridEye · historical plots processed by nate-griff/enf. '
          'Axis corrected. Approximate capture times.' for g in NORTH_AMERICA},
@@ -98,7 +100,7 @@ def measure(x=None, frames=None, hz=50, mode='auto', cancel=None, progress=None)
 
 
 def approximate(grid, epoch, trace, clock=None):
-    if grid in NORTH_AMERICA:
+    if grid == 'mx' or grid in NORTH_AMERICA:
         return True
     first = epoch+trace.start
     return grid=='de' and clock is not None and any(
@@ -199,7 +201,10 @@ def compare(readings, options, root=DEFAULT, cancel=None, progress=None, exhaust
         decision.update(candidate_start_utc=result, grid=best['grid'],
                         matched_excerpt_utc=stamp(first, corrected),
                         time_resolution='minute' if corrected else 'second')
-        if best['grid'] in NORTH_AMERICA:
+        if best['grid'] == 'mx':
+            decision['clock_note'] = ('Acoculco field recorder timestamps are approximate. '
+                                      'The absolute clock has not been independently verified.')
+        elif best['grid'] in NORTH_AMERICA:
             decision['clock_note'] = ('These North American readings came from archived gauge plots. '
                                       'The plot capture clock is approximate and could differ by minutes or more.')
         elif corrected:

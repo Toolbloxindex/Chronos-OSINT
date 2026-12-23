@@ -46,3 +46,22 @@ For a single command-line search, pass the same `--data` option to `./chronos re
 Without an explicit path, the launcher checks `CHRONOS_GRID`, then looks for `Chronos.grid` in `data/`, the project root and its parent. If none exists, local unpacked references can take precedence over the starter archive. Explicit paths make comparisons repeatable.
 
 The larger research volume combines several sources, clock adjustments and grids. The two public downloads reproduce only a subset. See [source credits and processing notes](../SOURCES.md) for the data terms, corrections, gaps and North American and Korean study samples.
+
+## Mexico · Acoculco study
+
+Add the optional 60 Hz sample to the four starter months. You can also combine `--mx` with the Open-ENF options above.
+
+```sh
+.venv/bin/python scripts/build_grid.py --mx -o data/acoculco.grid
+./chronos verify data/acoculco.grid
+./chronos stop
+./chronos start --data data/acoculco.grid
+```
+
+Choose **Mexico · Acoculco study** or pass `--grid mx`. Only parts of 9–10, 13–14 and 17–18 May 2018 UTC are searchable. Check **Coverage** first. This experimental reference comes from electric fields in Puebla. It has no demonstrated accuracy at distant sites or on consumer recordings. Exclude the Baja California peninsula. The separate North America sample uses different sources and dates.
+
+To reproduce the estimates, download `AC021_TS.zip`, `AC022_TS.zip`, `AC024_TS.zip`, `AC026_TS.zip`, `AC027_TS.zip` and `AC028_TS.zip` from [Benediktsdóttir et al.](https://doi.org/10.5281/zenodo.3802051) into one folder. Run the command below with a fresh output path. Compare the `y` arrays with NumPy. See [sources and validation](../SOURCES.md#acoculco-mexico) for limitations.
+
+```sh
+.venv/bin/python scripts/acoculco.py /path/to/archives rebuilt.npz
+```

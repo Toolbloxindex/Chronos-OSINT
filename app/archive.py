@@ -80,10 +80,11 @@ GROUPS = {'eu':EUROPE, 'na':NORTH_AMERICA}
 GRIDS={'de':'Continental Europe','gb':'Great Britain','nordic':'Nordic grid',
        'ie':'Island of Ireland','kr':'Korea · five study days',
        'ei':'Eastern Interconnection','we':'Western Interconnection',
-       'tx':'Texas · ERCOT','qc':'Québec'}
+       'tx':'Texas · ERCOT','qc':'Québec',
+       'mx':'Mexico · Acoculco study'}
 
 def nominal(key):
-    return 60 if key in ('na','kr',*NORTH_AMERICA) else 50
+    return 60 if key in ('na','kr','mx',*NORTH_AMERICA) else 50
 
 def locations(root,key):
     root=Path(root)

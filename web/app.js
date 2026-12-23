@@ -49,7 +49,7 @@ const size=n=>n>=1024**3?(n/1024**3).toFixed(1)+' GB':n>=1024**2?(n/1024**2).toF
 const north=['ei','we','tx','qc'];
 const inAmerica=key=>key==='na'||north.includes(key);
 const gridName={eu:'All European grids',de:'Continental Europe',gb:'Great Britain',nordic:'Nordic grid',ie:'Island of Ireland',kr:'Korea · study set',
-  na:'North America · sample',ei:'Eastern Interconnection',we:'Western Interconnection',tx:'Texas · ERCOT',qc:'Québec'};
+  na:'North America · sample',ei:'Eastern Interconnection',we:'Western Interconnection',tx:'Texas · ERCOT',qc:'Québec',mx:'Mexico · Acoculco study'};
 const kinds={audio:'Audio',video:'Video',both:'Audio and video'};
 const six=s=>s===1?'second':'seconds';
 let config, files=[],busy=false, active=null, upload=null, lastResult=null, showing=null, currentDemo=null;
@@ -135,6 +135,7 @@ async function configure() {
   try {
     config=await api('/api/config');
     for(const link of document.querySelectorAll('a[href^="/benchmarks"]'))link.hidden=!config.benchmarks;
+    $('mx-group').hidden=$('mx-group').disabled=!config.coverage.mx;
     const hasNorth=north.some(g=>config.coverage[g]);
     $('na-group').hidden=$('na-group').disabled=!hasNorth;
     for(const g of [...north,'de','gb','ie','nordic','kr'])$('grid').querySelector('[value="'+g+'"]').disabled=!config.coverage[g];
@@ -152,8 +153,8 @@ function refresh() {
   const available=files.length>0;
   $('drop').dataset.state=busy?'working':available?'ready':'idle';
   $('drop').classList.toggle('can-drop',!busy&&!available);
-  const key=$('grid').value,kr=key==='kr',na=inAmerica(key);
-  text('carrier',busy&&currentDemo?'50 Hz':kr||na?'60 Hz':'50 Hz');
+  const key=$('grid').value,kr=key==='kr',mx=key==='mx',na=inAmerica(key);
+  text('carrier',busy&&currentDemo?'50 Hz':kr||mx||na?'60 Hz':'50 Hz');
   show('empty',!busy&&!available);show('selected',!busy&&available);show('running',busy);
   $('fields').disabled=busy;$('reset').disabled=busy;
   for(const el of $('dates').querySelectorAll('input,button'))el.disabled=busy;
@@ -178,10 +179,11 @@ function refresh() {
   renderArchive(key);
   show('reference',!busy&&!!config);
   text('advice',available?(mode()==='auto'?'Auto checks both sound and light when available.':mode()==='audio'?'Audio checks for power grid hum and ignores the picture.':'Video checks for light flicker and ignores the sound.'):'For best results, use two uninterrupted minutes with original sound and steady electric light.');
-  show('settings-note',(kr||na||config?.practice)&&!busy);
+  show('settings-note',(kr||mx||na||config?.practice)&&!busy);
   if($('settings-note').hidden)$('run').removeAttribute('aria-describedby');
   else $('run').setAttribute('aria-describedby','settings-note');
   text('settings-note',config?.practice?'Starter coverage includes Ireland in July 2015, Great Britain in March 2018 and March 2025, and continental Europe in May 2019.':
+    mx?'Experimental Acoculco measurements for parts of May 2018 only. Check coverage before searching. Times are approximate.':
     kr?'Korea covers only 17, 19, 21, 23 and 25 September 2021 in Korean local time.':
     na?'20 March – 12 May 2026 only, with gaps. Times from archived gauge plots are approximate.':'');
   if(!busy)ChronosDraw.status(available?'ready':'idle');
@@ -768,6 +770,7 @@ const zones={
   gb:'England, Scotland and Wales. For Northern Ireland choose Island of Ireland.',
   ie:'The Republic of Ireland and Northern Ireland. Measurements from University College Dublin, with gaps.',
   nordic:'Norway, Sweden, Finland and eastern Denmark. Western Denmark uses the continental grid.',
+  mx:'Acoculco, Puebla. Experimental 60 Hz estimates from electric fields on the Mexican mainland. Excludes the Baja California peninsula. Survey clocks are approximate.',
   kr:'A 60 Hz research sample covering five days in September 2021, each starting at midnight in Korea. Times in this view use UTC.',
   ei:'Eastern Interconnection, including parts of the US and Canada.',
   we:'Western Interconnection, including parts of the US and Canada.',
@@ -855,7 +858,7 @@ function renderArchive(region){
 function coverage(grid,focusMonth) {
   const tabs=$('coverage-tabs'),heat=$('heat'),detail=$('month-detail');
   tabs.replaceChildren();heat.replaceChildren();detail.replaceChildren();
-  for(const [key,label] of Object.entries({de:'Continental',gb:'Britain',nordic:'Nordic',ie:'Ireland',kr:'Korea',ei:'Eastern',we:'Western',tx:'ERCOT',qc:'Québec'})) {
+  for(const [key,label] of Object.entries({de:'Continental',gb:'Britain',nordic:'Nordic',ie:'Ireland',kr:'Korea',ei:'Eastern',we:'Western',tx:'ERCOT',qc:'Québec',mx:'Mexico'})) {
     if(!config.coverage[key])continue;
     const button=make('button',label);
     button.setAttribute('aria-pressed',String(key===grid));
