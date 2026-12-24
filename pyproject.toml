@@ -1,0 +1,90 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chronos-osint"
+version = "2.0.0"
+description = "Estimate when audio and video recordings began by matching electrical hum and light flicker to historical power grid measurements. Runs locally."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Tomás Correia", email = "tomas@tomdco.com" }
+]
+keywords = [
+  "osint",
+  "chronolocation",
+  "enf",
+  "electric-network-frequency",
+  "audio-forensics",
+  "video-forensics",
+  "digital-forensics",
+  "signal-processing",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Security",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+]
+
+[project.urls]
+Homepage = "https://www.tomdco.com/projects/chronos"
+Repository = "https://github.com/Toolbloxindex/Chronos-OSINT"
+Issues = "https://github.com/Toolbloxindex/Chronos-OSINT/issues"
+Releases = "https://github.com/Toolbloxindex/Chronos-OSINT/releases"
+Documentation = "https://github.com/Toolbloxindex/Chronos-OSINT/blob/main/REPORT.md"
+
+[project.scripts]
+chronos-osint = "chronos_osint.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["chronos_osint"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"app" = "chronos_osint/_bundle/app"
+"web" = "chronos_osint/_bundle/web"
+"models" = "chronos_osint/_bundle/models"
+"native" = "chronos_osint/_bundle/native"
+"scripts/build_grid.py" = "chronos_osint/_bundle/scripts/build_grid.py"
+"scripts/acoculco.py" = "chronos_osint/_bundle/scripts/acoculco.py"
+"examples/mini.grid" = "chronos_osint/_bundle/examples/mini.grid"
+"examples/tone.wav" = "chronos_osint/_bundle/examples/tone.wav"
+"examples/room.npz" = "chronos_osint/_bundle/examples/room.npz"
+"examples/acoculco.npz" = "chronos_osint/_bundle/examples/acoculco.npz"
+"SOURCES.md" = "chronos_osint/_bundle/SOURCES.md"
+"LICENSE" = "chronos_osint/_bundle/LICENSE"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "chronos_osint/**",
+  "app/**",
+  "web/**",
+  "models/**",
+  "native/**",
+  "scripts/build_grid.py",
+  "scripts/acoculco.py",
+  "examples/mini.grid",
+  "examples/tone.wav",
+  "examples/room.npz",
+  "examples/acoculco.npz",
+  "SOURCES.md",
+  "REPORT.md",
+  "LICENSE",
+  "README.md",
+  "CITATION.cff",
+  "pyproject.toml",
+]
