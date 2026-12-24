@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use or write about Chronos, please credit Tomas Correia and cite the repository or project page."
+title: "Chronos: Local Audio and Video Chronolocation from Power Grid Hum and Light Flicker (ENF)"
+type: software
+version: "2.0.0"
+date-released: "2026-12-20"
+license: MIT
+authors:
+  - family-names: Correia
+    given-names: "Tomás"
+    website: "https://www.tomdco.com/"
+repository-code: "https://github.com/Toolbloxindex/Chronos-OSINT"
+url: "https://www.tomdco.com/projects/chronos"
+keywords:
+  - osint
+  - chronolocation
+  - enf
+  - electric-network-frequency
+  - audio-forensics
+  - video-forensics
+  - digital-forensics
+  - signal-processing

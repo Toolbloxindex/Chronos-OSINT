@@ -104,3 +104,8 @@ These retests searched four European grids together. Agreement here means the **
 | Public iPhone videos, two groups | 0 | 0 | 33 |
 
 Ordinary phone footage is still the hardest case. Chronos withheld a timestamp for all 33 public iPhone videos in these two groups.
+## Related projects, Citation & License
+
+- **Companion geolocation tool:** [RouteKey](https://github.com/Toolbloxindex/ROUTEKEY) ([project page](https://www.tomdco.com/projects/routekey)) recovers **where** a GPS-free driving video was filmed purely from OpenStreetMap road geometry (Chronos recovers **when**; RouteKey recovers **where**).
+- **Author:** Tomás Correia ([GitHub](https://github.com/Toolbloxindex) · [X](https://x.com/tomdcore) · [tomdco.com](https://www.tomdco.com/projects/chronos)).
+- **Citation & License:** Please cite [`CITATION.cff`](CITATION.cff) or link to `https://github.com/Toolbloxindex/Chronos-OSINT`. Original code released under the [MIT License](LICENSE); reference datasets retain their source terms in [`SOURCES.md`](SOURCES.md).
