@@ -42,6 +42,20 @@ The Irish and Nordic archives also store paired means when both halves contain a
 - The [image reader](https://github.com/nate-griff/enf/blob/6c91f229ff76b3f95350c0ad2362f0246db83ea8/freqgauge_extract.py) maps a crop to the full ±50 mHz range. Chronos recovers the ordinate on the 1,600 × 1,200 plot and uses the printed ticks at 36 pixels per 20 mHz to estimate the frequency. Plot geometry may have changed since capture. The importer skips missing, overlapping contradictory, duplicate and saturated readings. It rounds frequency to millihertz. Timing follows the screenshot clock. Display latency, gaps and uncertain time labels limit accuracy. A reported minute is approximate.
 - Six [microphone examples](https://github.com/nate-griff/enf/tree/6c91f229ff76b3f95350c0ad2362f0246db83ea8/sample_data/audio_samples) include signals the source author identified as successes and failures. The fan times in the [original benchmark](https://github.com/nate-griff/enf/blob/6c91f229ff76b3f95350c0ad2362f0246db83ea8/enf_benchmark.py) test agreement with other software using the same data. The recordings remain outside the software package. No redistribution rights are assumed for this source.
 
+### Acoculco, Mexico
+
+Ásdís Benediktsdóttir, Gylfi Páll Hersir, Claudia Arango-Galván, Sebastian Held and Jose Manuel Romo, [Magneto-telluric data from the Acoculco area in Mexico: time series and edi-files](https://doi.org/10.5281/zenodo.3802051). The derived month in `examples/acoculco.npz` is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The field survey received support from EU Horizon 2020 grant 727550 and the Mexican Energy Sustainability Fund CONACYT-SENER project 2015-04-268074.
+
+The [reproduction script](scripts/acoculco.py) checks the six 128 Hz TEx channels by SHA-256. It treats Metronix ATS start times as Unix seconds, applies a forward-backward fourth-order Butterworth bandpass at 59.7–60.3 Hz and estimates millihertz relative to 60 Hz from the phase advance between adjacent one-second windows. Each estimate is centred on their shared boundary. The script trims ten seconds at each end of the overlap, excludes readings beyond ±150 mHz and drops pairs differing by more than 10 mHz. It rounds the two-site mean to millihertz and leaves gaps unfilled. These are experimental screening thresholds. The source is a local geophysical survey, with no independent grid operator or absolute clock verification.
+
+| Sites | May 2018 UTC | Correlation before screening | Retained seconds |
+| --- | --- | ---: | ---: |
+| AC024 / AC026 | 9–10 | 0.99945 | 72,690 |
+| AC027 / AC028 | 13–14 | 0.96343 | 71,771 |
+| AC021 / AC022 | 17–18 | 0.99954 | 72,937 |
+
+A pipeline check used the separate 4096 Hz TEy channels at AC024, AC028 and AC021 starting at 23:00 UTC on 9, 13 and 17 May respectively. Each half hour was split into ten consecutive 180-second clips, resampled with SciPy `resample_poly(125, 64)` to 8 kHz, normalized to a peak of 30000 and written as signed 16-bit WAV. Searching the entire sample with `--grid mx` returned the expected minute for 10/10, 1/10 and 10/10 clips respectively. The other nine returned insufficient evidence. The instruments and clocks are shared with the reference. This checks internal consistency only. No phone audio, video, distant-site accuracy or false-positive rate was evaluated.
+
 ### Korean study sample
 
 Hyekyung Han, Youngbae Jeon, Baek-kyung Song and Ji Won Yoon, [A Phase-Based Approach for ENF Signal Extraction From Rolling Shutter Videos](https://github.com/hyekyunghan/Phase-based-ENF-extraction-method), IEEE Signal Processing Letters 29, 1724–1728, 2022. The [FDR files](https://github.com/hyekyunghan/Phase-based-ENF-extraction-method/tree/main/code/FDR) span five Korean days in September 2021. Local clock labels use UTC+9. Chronos resamples to 10 Hz relative to 60 Hz within measured runs, breaking gaps over 0.32 s. The separate study selector is required. Only the local research volume contains these derived logger records.

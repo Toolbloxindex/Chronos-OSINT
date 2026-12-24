@@ -1,4 +1,4 @@
-"""Build a verified local Chronos volume from the two supported Open-ENF releases."""
+"""Build a verified local Chronos volume from Open-ENF releases or the Acoculco sample."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -22,7 +22,7 @@ EXPECTED = {
 }
 
 
-def build(destination, databases):
+def build(destination, databases, *, mx=False):
     if destination.suffix != ".grid":
         raise ValueError("Choose a destination ending in .grid.")
     if destination.exists() or destination.is_symlink():
@@ -53,6 +53,9 @@ def build(destination, databases):
                     continue
                 (folder / grid).mkdir(exist_ok=True)
                 np.savez(folder / grid / f"{month}.npz", y=block.load())
+        if mx:
+            (folder / "mx").mkdir()
+            (folder / "mx" / "2018-05.npz").symlink_to((ROOT / "examples" / "acoculco.npz").resolve(strict=True))
         # Pack into a private directory. Only expose a fully verified volume,
         # and fail if another builder created the destination in the meantime.
         finished = folder / "assembled.grid"
@@ -65,13 +68,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gb", type=Path, help="British Open-ENF .freqdb, 2014–2021")
     parser.add_argument("--de", type=Path, help="Continental European Open-ENF .freqdb, 2010–2020")
+    parser.add_argument("--mx", action="store_true", help="Include the experimental Acoculco sample (May 2018)")
     parser.add_argument("-o", "--output", type=Path, default=ROOT / "data" / "Chronos.grid")
     args = parser.parse_args()
     inputs = {grid: getattr(args, grid) for grid in EXPECTED if getattr(args, grid)}
-    if not inputs:
-        parser.error("Supply --gb, --de or both. See docs/reference.md for the two downloads.")
+    if not inputs and not args.mx:
+        parser.error("Supply --gb, --de or --mx. See docs/reference.md.")
     try:
-        build(args.output.expanduser(), inputs)
+        build(args.output.expanduser(), inputs, mx=args.mx)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

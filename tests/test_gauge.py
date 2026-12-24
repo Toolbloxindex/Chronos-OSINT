@@ -44,8 +44,8 @@ class GaugeTests(unittest.TestCase):
         trace=Trace('audio',np.arange(100.),{},np.ones(10),1.,start=12)
         for g in (*GRIDS,*GROUPS):
             self.assertEqual(instrument.parse_options({'grid':g})['grid'],g)
-            self.assertEqual(nominal(g),60 if g in ('na','ei','we','tx','qc','kr') else 50)
-            self.assertEqual(instrument.approximate(g,86430,trace),g in ('ei','we','tx','qc'))
+            self.assertEqual(nominal(g),60 if g in ('na','ei','we','tx','qc','kr','mx') else 50)
+            self.assertEqual(instrument.approximate(g,86430,trace),g in ('ei','we','tx','qc','mx'))
         clock = [dict(start=86443,end=86483)]
         self.assertTrue(instrument.approximate('de',86430,trace,clock))
         self.assertFalse(instrument.approximate('de',86421,trace,clock))
